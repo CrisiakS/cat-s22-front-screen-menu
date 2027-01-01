@@ -14,17 +14,9 @@
 
 ## Screenshots (Real Cat S22 Flip Captures)
 
-<p align="center">
-  <img src="docs/screenshots/mockup_idle.png" width="145" alt="USPF-97 Idle Clock HUD with Charging Bolt" />
-  <img src="docs/screenshots/mockup_menu.png" width="145" alt="USPF-97 Counted Folder Menu" />
-  <img src="docs/screenshots/mockup_gps.png" width="145" alt="Offline Vector GPS '97 with A* Walking Route" />
-  <img src="docs/screenshots/mockup_call.png" width="145" alt="Hands-Free Speakerphone Call HUD" />
-  <img src="docs/screenshots/mockup_maze.png" width="145" alt="Maze '97 Tilt-Ball Labyrinth" />
-</p>
-
-<p align="center">
-  <sub><b>1.</b> Idle Clock + Charging · <b>2.</b> Folder Menu · <b>3.</b> Offline GPS '97 + A* Route · <b>4.</b> Speakerphone Call HUD · <b>5.</b> Tilt-Ball Maze '97</sub>
-</p>
+| <img src="docs/screenshots/mockup_idle.png" width="150" alt="USPF-97 Idle Clock HUD with Charging Bolt" /> | <img src="docs/screenshots/mockup_menu.png" width="150" alt="USPF-97 Counted Folder Menu" /> | <img src="docs/screenshots/mockup_gps.png" width="150" alt="Offline Vector GPS '97 with A* Walking Route" /> | <img src="docs/screenshots/mockup_call.png" width="150" alt="Hands-Free Speakerphone Call HUD" /> | <img src="docs/screenshots/mockup_maze.png" width="150" alt="Maze '97 Tilt-Ball Labyrinth" /> |
+| :---: | :---: | :---: | :---: | :---: |
+| **Idle Clock + Charging** | **Folder Menu** | **Offline GPS '97 + A\*** | **Speakerphone Call** | **Tilt-Ball Maze '97** |
 
 ---
 
@@ -44,11 +36,11 @@ Everything is neatly organized into a 6-item root menu with **counted subfolders
 - Scroll alerts with `Vol+` / `Vol−`, double-click `Yellow` to dismiss with a retro **pixel-dust disintegration animation** and subtle haptic feedback.
 - **Hands-Free Incoming & Active Call HUD (Closed-Lid Speakerphone):** When someone calls while the flip is closed, the cover screen switches to a retro USPF-97 Caller ID screen showing the contact name & number. Press **Yellow** to answer **directly on speakerphone** without opening the lid (`Vol+` silences ringer, `Vol−` declines). During the call, see the live `MM:SS` timer and Speaker/Mic badges (`Vol+` toggles speaker, `Vol−` mutes mic, `Yellow` hangs up).
 
-<p align="left">
-  <img src="docs/screenshots/notif_card.png" width="150" alt="Notification Card" />
-  <img src="docs/screenshots/call_hud.png" width="150" alt="Incoming Speakerphone Call" />
-  <img src="docs/screenshots/call_active.png" width="150" alt="Active Call HUD" />
-</p>
+| <img src="docs/screenshots/notif_card.png" width="160" alt="Notification Card" /> | <img src="docs/screenshots/call_hud.png" width="160" alt="Incoming Speakerphone Call" /> | <img src="docs/screenshots/call_active.png" width="160" alt="Active Call HUD" /> |
+| :---: | :---: | :---: |
+| **Notification Card** | **Incoming Call (Speaker)** | **Active Call HUD** |
+
+---
 
 ### 2. Offline Vector `GPS '97`
 - **100% offline vector map engine** (`.c22map` binary format) showing roads, footpaths, parks, water, wireframe buildings, road shields, and street labels.
@@ -56,22 +48,22 @@ Everything is neatly organized into a 6-item root menu with **counted subfolders
 - **Offline A\* walking router:** pick any target using the 3-button panning X/Y radar crosshair and get a glowing crimson walking route along real streets and footpaths.
 - **On-device OSM downloader:** download a 5 km local walking map right from the cover screen (`2× Yellow → Vol+`), or download huge multi-sector regions in the companion main-screen app.
 
-<p align="left">
-  <img src="docs/screenshots/gps_offline.png" width="150" alt="Offline Vector Map + A* Route" />
-  <img src="docs/screenshots/gps_picker.png" width="150" alt="3-Button Radar Target Picker" />
-  <img src="docs/screenshots/gps_telemetry.png" width="150" alt="GNSS Telemetry HUD" />
-</p>
+| <img src="docs/screenshots/gps_offline.png" width="160" alt="Offline Vector Map + A* Route" /> | <img src="docs/screenshots/gps_picker.png" width="160" alt="3-Button Radar Target Picker" /> | <img src="docs/screenshots/gps_telemetry.png" width="160" alt="GNSS Telemetry HUD" /> |
+| :---: | :---: | :---: |
+| **Offline Map + A\* Route** | **3-Button Target Picker** | **GNSS Telemetry** |
+
+---
 
 ### 3. `GAMES [3]`
 - **`TETRIS '97`:** Classic 3-button Tetris (`Vol+` left, `Vol−` right, `Yellow` rotate, short-hold `Yellow` = Hard Drop) with persistent high score.
 - **`ESCAPE '97`:** Sideways rooftop platformer (rotate the closed phone 90° clockwise: `Vol−` left, `Vol+` right, `Yellow` instant Jump + Double Jump) with moving platforms, patrolling drones, laser spikes, and extraction helipads.
 - **`MAZE '97`:** 6 handcrafted **accelerometer tilt-ball labyrinth levels** — tilt the phone to roll the steel ball past crimson trap holes to the target. Press `Yellow` anytime to calibrate your current angle as flat zero.
 
-<p align="left">
-  <img src="docs/screenshots/tetris_game.png" width="150" alt="Tetris '97" />
-  <img src="docs/screenshots/escape_game.png" width="150" alt="Escape '97 Rooftop Platformer" />
-  <img src="docs/screenshots/maze_game.png" width="150" alt="Maze '97 Tilt-Ball Labyrinth" />
-</p>
+| <img src="docs/screenshots/tetris_game.png" width="160" alt="Tetris '97" /> | <img src="docs/screenshots/escape_game.png" width="160" alt="Escape '97 Rooftop Platformer" /> | <img src="docs/screenshots/maze_game.png" width="160" alt="Maze '97 Tilt-Ball Labyrinth" /> |
+| :---: | :---: | :---: |
+| **Tetris '97 (Hard Drop)** | **Escape '97 (Sideways)** | **Maze '97 (Tilt-Ball)** |
+
+---
 
 ### 4. `TOOLS [4]`
 - **`ALARM`:** 100% native integration with the built-in **Google Clock** (`AlarmManager.getNextAlarmClock()`, `ACTION_SET_ALARM`, `ACTION_DISMISS_ALARM`) — supports multiple alarms with zero overlap.
@@ -79,23 +71,22 @@ Everything is neatly organized into a 6-item root menu with **counted subfolders
 - **`WEATHER`:** Open-Meteo current conditions, wind, rain probability, local barometer reading, and 3-day forecast.
 - **`WALK`:** Step counter, distance, elapsed time, calories, and live **ICP-10100 barometer** pressure & elevation delta.
 
-<p align="left">
-  <img src="docs/screenshots/alarm_screen.png" width="150" alt="Native Google Clock Alarm Sync" />
-  <img src="docs/screenshots/timer_clock.png" width="150" alt="Kitchen Timer '97" />
-  <img src="docs/screenshots/weather_screen.png" width="150" alt="Open-Meteo Weather" />
-  <img src="docs/screenshots/walk_screen.png" width="150" alt="Walk Pedometer & Barometer" />
-</p>
+| <img src="docs/screenshots/alarm_screen.png" width="150" alt="Native Google Clock Alarm Sync" /> | <img src="docs/screenshots/timer_clock.png" width="150" alt="Kitchen Timer '97" /> | <img src="docs/screenshots/weather_screen.png" width="150" alt="Open-Meteo Weather" /> | <img src="docs/screenshots/walk_screen.png" width="150" alt="Walk Pedometer & Barometer" /> |
+| :---: | :---: | :---: | :---: |
+| **Google Clock Alarm** | **Kitchen Timer** | **Open-Meteo Weather** | **Walk + Barometer** |
+
+---
 
 ### 5. `MEDIA [3]`
 - **`SELFIE 5MP`:** Live rear-camera optical viewfinder right on the 128×128 cover screen (`Vol+` 0s/3s timer, `Vol−` flash, `Yellow` snap).
 - **`RECORDER`:** One-press `.m4a` voice note recorder with live 10-column LED VU meter.
 - **`SAND 360°`:** Real-time 2D accelerometer sand particle physics with adjustable density and grain size.
 
-<p align="left">
-  <img src="docs/screenshots/selfie_hud.png" width="150" alt="Selfie 5MP Cover HUD" />
-  <img src="docs/screenshots/recorder_screen.png" width="150" alt="Voice Recorder with LED VU Meter" />
-  <img src="docs/screenshots/sand_screen.png" width="150" alt="Sand 360° Accelerometer Physics" />
-</p>
+| <img src="docs/screenshots/selfie_hud.png" width="160" alt="Selfie 5MP Cover HUD" /> | <img src="docs/screenshots/recorder_screen.png" width="160" alt="Voice Recorder with LED VU Meter" /> | <img src="docs/screenshots/sand_screen.png" width="160" alt="Sand 360° Accelerometer Physics" /> |
+| :---: | :---: | :---: |
+| **Selfie 5MP HUD** | **Voice Recorder (VU)** | **Sand 360° Physics** |
+
+---
 
 ### 6. `SYSTEM` Settings
 - **`THEME`:** Switch live between **9 retro themes** (*Escape '97 NY*, *Nokia 3310 LCD*, *Casio F-91W*, *Mac OS 1984*, *Nothing / TE*, *Pager Amber*, *Playdate 1-Bit*, *Leica / Braun*, *Keitai '04 VFD*).
@@ -104,11 +95,9 @@ Everything is neatly organized into a 6-item root menu with **counted subfolders
 - **`SCREEN`:** Cover display timeout (`6s / 10s / 15s / 30s`).
 - **`INFO`:** Live battery % and temperature readout.
 
-<p align="left">
-  <img src="docs/screenshots/system_screen.png" width="150" alt="System Settings" />
-  <img src="docs/screenshots/theme_nokia.png" width="150" alt="Nokia 3310 LCD Theme" />
-  <img src="docs/screenshots/theme_pager.png" width="150" alt="Pager Amber Theme" />
-</p>
+| <img src="docs/screenshots/system_screen.png" width="160" alt="System Settings" /> | <img src="docs/screenshots/theme_nokia.png" width="160" alt="Nokia 3310 LCD Theme" /> | <img src="docs/screenshots/theme_pager.png" width="160" alt="Pager Amber Theme" /> |
+| :---: | :---: | :---: |
+| **System Settings** | **Nokia 3310 LCD Theme** | **Pager Amber Theme** |
 
 ---
 
