@@ -89,15 +89,29 @@ Everything is neatly organized into a 6-item root menu with **counted subfolders
 ---
 
 ### 6. `SYSTEM` Settings
-- **`THEME`:** Switch live between **9 retro themes** (*Escape '97 NY*, *Nokia 3310 LCD*, *Casio F-91W*, *Mac OS 1984*, *Nothing / TE*, *Pager Amber*, *Playdate 1-Bit*, *Leica / Braun*, *Keitai '04 VFD*).
+- **`THEME`:** Switch live between **9 retro themes** *(full gallery below!)*.
 - **`LANG`:** Instant **`EN` / `PL`** language switch across all cover apps.
 - **`ROAD SNAP`:** Toggle GPS Snap-to-Road.
 - **`SCREEN`:** Cover display timeout (`6s / 10s / 15s / 30s`).
 - **`INFO`:** Live battery % and temperature readout.
 
-| <img src="docs/screenshots/system_screen.png" width="160" alt="System Settings" /> | <img src="docs/screenshots/theme_nokia.png" width="160" alt="Nokia 3310 LCD Theme" /> | <img src="docs/screenshots/theme_pager.png" width="160" alt="Pager Amber Theme" /> |
+| <img src="docs/screenshots/system_screen.png" width="160" alt="System Settings" /> | <img src="docs/screenshots/menu_folders.png" width="160" alt="USPF-97 Folder Menu" /> |
+| :---: | :---: |
+| **System Settings** | **Counted Folder Menu** |
+
+---
+
+## 9 Switchable Retro Themes
+
+Switch themes live right from **`SYSTEM → THEME`** on the cover screen:
+
+| <img src="docs/screenshots/theme_escape97.png" width="160" alt="Escape '97 NY" /> | <img src="docs/screenshots/theme_nokia.png" width="160" alt="Nokia 3310 LCD" /> | <img src="docs/screenshots/theme_casio.png" width="160" alt="Casio F-91W LCD" /> |
 | :---: | :---: | :---: |
-| **System Settings** | **Nokia 3310 LCD Theme** | **Pager Amber Theme** |
+| **Escape '97 NY** | **Nokia 3310 LCD** | **Casio F-91W LCD** |
+| <img src="docs/screenshots/theme_mac84.png" width="160" alt="Mac OS 1984" /> | <img src="docs/screenshots/theme_nothing.png" width="160" alt="Nothing / TE" /> | <img src="docs/screenshots/theme_pager.png" width="160" alt="Pager Amber" /> |
+| **Mac OS 1984** | **Nothing / TE** | **Pager Amber** |
+| <img src="docs/screenshots/theme_playdate.png" width="160" alt="Playdate 1-Bit" /> | <img src="docs/screenshots/theme_leica.png" width="160" alt="Leica / Braun" /> | <img src="docs/screenshots/theme_keitai.png" width="160" alt="Keitai '04 VFD" /> |
+| **Playdate 1-Bit** | **Leica / Braun** | **Keitai '04 VFD** |
 
 ---
 
