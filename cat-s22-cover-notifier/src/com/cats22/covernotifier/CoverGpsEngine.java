@@ -184,36 +184,6 @@ public class CoverGpsEngine {
         isGpsLocked = false;
         statusMsg = AppConfig.tr(appCtxRef, "SZUKAM GPS + SIEĆ...", "SEARCHING GPS...");
 
-        // Fake Map Demo Mode: instant Manhattan '97 navigation demo (buildings, streets & A* walking route!)
-        if (AppConfig.isFakeMapEnabled(appCtxRef)) {
-            rawLat = lat = 40.7138;
-            rawLon = lon = -74.0062;
-            hasFix = true;
-            isGpsLocked = true;
-            fixSource = "DEMO";
-            accuracyM = 4f;
-            satsUsed = 9;
-            satsVisible = 12;
-            headingDeg = 28f;
-            speedKmh = 4.2f;
-            activeRegionName = "MANHATTAN '97";
-            usingDemoMap = true;
-            statusMsg = "DEMO MANHATTAN '97";
-            if (!hasWaypoint) {
-                wpLat = 40.7176;
-                wpLon = -74.0040;
-                wpLabel = "BROADWAY";
-                hasWaypoint = true;
-            }
-            OfflineVectorMap.ensureLoadedAsync(appCtxRef, new Runnable() {
-                @Override public void run() {
-                    updateMapMatch(appCtxRef, true);
-                    recomputeRouteAsync(appCtxRef, true);
-                }
-            });
-            return;
-        }
-
         try {
             Intent svc = new Intent(appCtxRef, CoverCameraService.class);
             svc.setAction(CoverCameraService.ACTION_GPS);

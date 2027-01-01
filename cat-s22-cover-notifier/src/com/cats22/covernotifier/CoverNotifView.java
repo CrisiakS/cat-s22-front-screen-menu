@@ -799,7 +799,7 @@ public class CoverNotifView extends View {
         if (idx == ID_FOLDER_MEDIA) return "[3]>";
         switch (idx) {
             case 0: return unreadCount > 0 ? ("[" + unreadCount + "]") : "";
-            case 1: return AppConfig.isFakeMapEnabled(getContext()) ? "DEMO" : (CoverGpsEngine.hasWaypoint ? "◆CEL" : "N↑");
+            case 1: return CoverGpsEngine.hasWaypoint ? "◆CEL" : "N↑";
             case 2: return CoverWeather.hasData ? (CoverWeather.tempC + "°") : "";
             case 3: return CoverAlarm.enabled ? CoverAlarm.getTimeString() : (en ? "OFF" : "WYŁ");
             case 4:
@@ -827,11 +827,9 @@ public class CoverNotifView extends View {
             case 0: return unreadCount > 0
                     ? (unreadCount + (en ? " NEW ALERTS" : " NOWE ALERTY"))
                     : (en ? "NO ALERTS" : "BRAK ALERTÓW");
-            case 1: return AppConfig.isFakeMapEnabled(getContext())
-                    ? "DEMO MANHATTAN '97"
-                    : (CoverGpsEngine.hasWaypoint
+            case 1: return CoverGpsEngine.hasWaypoint
                     ? ("◆ " + CoverGpsEngine.formatDistance(CoverGpsEngine.getWaypointDistanceM()))
-                    : (en ? "OFFLINE MAP · N↑" : "MAPA OFFLINE · N↑"));
+                    : (en ? "OFFLINE MAP · N↑" : "MAPA OFFLINE · N↑");
             case 2: return CoverWeather.hasData
                     ? (CoverWeather.tempC + "°C " + CoverWeather.getConditionLabel(getContext()))
                     : (en ? "FETCH METEO" : "POBIERZ METEO");
@@ -860,7 +858,7 @@ public class CoverNotifView extends View {
                     : (en ? "VOICE .M4A" : "NOTATKA .M4A");
             case 10: return en ? "360° PHYSICS" : "FIZYKA 360°";
             case 12: return en ? ("TILT BALL · L" + CoverMazeEngine.bestLevel + "/6") : ("KULKA 360° · P" + CoverMazeEngine.bestLevel + "/6");
-            default: return en ? "THEME · LANG · DEMO" : "MOTYW · PL/EN · DEMO";
+            default: return en ? "THEME · LANG · INFO" : "MOTYW · PL/EN · INFO";
         }
     }
 
@@ -1449,50 +1447,46 @@ public class CoverNotifView extends View {
                 : (en ? "VOL± ±1m  |  HOLD ● MENU" : "VOL± ±1m  |  DŁUGI ● MENU"), 64, 121, monoP);
     }
 
-    /** USPF-97 Interactive System Settings Terminal (Themes, PL/EN, Fake Map Demo, Road Snap, Timeout, Info)! */
+    /** USPF-97 Interactive System Settings Terminal (Themes, PL/EN, Road Snap, Timeout, Info)! */
     private void drawToolsBody(Canvas c, int bg, int ink, int acc, int muted, int selBg, int selTxt) {
         final boolean isEsc = (theme == AppConfig.THEME_ESCAPE97);
         final boolean en = AppConfig.isEn(getContext());
-        final int cur = Math.max(0, Math.min(5, CoverModules.sysMenuCursor));
+        final int cur = Math.max(0, Math.min(4, CoverModules.sysMenuCursor));
 
         String themeShort = AppConfig.THEME_NAMES[AppConfig.getTheme(getContext())];
         if (themeShort.length() > 11) themeShort = themeShort.substring(0, 11);
-        boolean fakeOn = AppConfig.isFakeMapEnabled(getContext());
         boolean snapOn = CoverGpsEngine.snapToRoadEnabled;
         int durSec = AppConfig.getDurationSec(getContext());
 
         String[] labels = en
-                ? new String[]{"THEME", "LANG", "FAKE MAP", "ROAD SNAP", "SCREEN", "INFO"}
-                : new String[]{"MOTYW", "JĘZYK", "FAKE MAPA", "ROAD SNAP", "EKRAN", "INFO"};
+                ? new String[]{"THEME", "LANG", "ROAD SNAP", "SCREEN", "INFO"}
+                : new String[]{"MOTYW", "JĘZYK", "ROAD SNAP", "EKRAN", "INFO"};
         String[] vals = new String[]{
                 themeShort,
                 en ? "EN" : "PL",
-                fakeOn ? (en ? "ON·NY97" : "WŁ·NY97") : (en ? "OFF" : "WYŁ"),
                 snapOn ? (en ? "ON" : "WŁ") : (en ? "OFF" : "WYŁ"),
                 durSec + "s",
                 Math.max(0, batInfo.pct) + "% " + Math.round(batInfo.tempC) + "°"
         };
 
-        // 6 compact rows (y: 19..110, 15px each!)
-        for (int i = 0; i < 6; i++) {
-            float top = 19f + i * 15f;
+        // 5 spacious rows (y: 21..106, 17px each!)
+        for (int i = 0; i < 5; i++) {
+            float top = 21f + i * 17f;
             boolean sel = (i == cur);
             if (sel) {
                 p.setColor(isEsc ? 0xFF0A2E17 : selBg);
-                c.drawRect(3, top, 125, top + 14, p);
+                c.drawRect(3, top, 125, top + 15, p);
                 p.setColor(acc);
-                c.drawRect(3, top, 6, top + 14, p);
+                c.drawRect(3, top, 6, top + 15, p);
             }
-            monoP.setFakeBoldText(true); monoP.setTextSize(8.2f);
+            monoP.setFakeBoldText(true); monoP.setTextSize(8.5f);
             monoP.setTextAlign(Paint.Align.LEFT);
             monoP.setColor(sel ? (isEsc ? 0xFFC8FFD8 : selTxt) : ink);
-            c.drawText(labels[i], 9, top + 10.5f, monoP);
+            c.drawText(labels[i], 9, top + 11.2f, monoP);
 
             monoP.setTextAlign(Paint.Align.RIGHT);
-            int valCol = sel ? (isEsc ? 0xFFFACC15 : selTxt) : muted;
-            if (i == 2 && fakeOn) valCol = 0xFFFF2A2A;
-            monoP.setColor(valCol);
-            c.drawText(clip(vals[i], monoP, 62), 122, top + 10.5f, monoP);
+            monoP.setColor(sel ? (isEsc ? 0xFFFACC15 : selTxt) : muted);
+            c.drawText(clip(vals[i], monoP, 62), 122, top + 11.2f, monoP);
         }
 
         // Bottom hint bar

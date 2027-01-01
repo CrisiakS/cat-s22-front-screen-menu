@@ -397,7 +397,7 @@ public class CoverPopupController {
                     ensureAttachedAndDraw(appCtx, true, 25000L);
                 } else if (currentMode == CoverNotifView.MODE_TOOLS) {
                     if (delta != 0) {
-                        CoverModules.sysMenuCursor = (CoverModules.sysMenuCursor + delta + 6) % 6;
+                        CoverModules.sysMenuCursor = (CoverModules.sysMenuCursor + delta + 5) % 5;
                     }
                     CoverModules.ensureSensorsActive(appCtx, true);
                     ensureAttachedAndDraw(appCtx, true, 20000L);
@@ -624,22 +624,8 @@ public class CoverPopupController {
         } else if (cur == 1) {
             AppConfig.setEn(appCtx, !AppConfig.isEn(appCtx));
         } else if (cur == 2) {
-            boolean nextFake = !AppConfig.isFakeMapEnabled(appCtx);
-            AppConfig.setFakeMapEnabled(appCtx, nextFake);
-            CoverGpsEngine.stop(appCtx);
-            if (!nextFake) {
-                CoverGpsEngine.clearWaypoint(appCtx);
-            } else {
-                // Immediately launch GPS '97 in Manhattan '97 Demo Mode so user can demo navigation!
-                currentMode = CoverNotifView.MODE_GPS;
-                CoverGpsEngine.viewPage = CoverGpsEngine.PAGE_MAP_NORTH;
-                CoverGpsEngine.start(appCtx);
-                ensureAttachedAndDraw(appCtx, true, 45000L);
-                return;
-            }
-        } else if (cur == 3) {
             CoverGpsEngine.setSnapToRoad(appCtx, !CoverGpsEngine.snapToRoadEnabled);
-        } else if (cur == 4) {
+        } else if (cur == 3) {
             int d = AppConfig.getDurationSec(appCtx);
             int nextD = (d < 10) ? 10 : (d < 15 ? 15 : (d < 30 ? 30 : 6));
             AppConfig.setDurationSec(appCtx, nextD);

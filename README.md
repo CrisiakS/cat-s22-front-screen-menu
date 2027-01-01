@@ -2,8 +2,8 @@
 
 > **Turn the tiny 128×128 external cover display of the Cat S22 Flip into a full-featured, 3-button retro CRT Mini-OS** — inspired by *Escape from New York (1981 / USPF-97)*, with offline vector GPS & A\* walking navigation, 3-button & accelerometer arcade games, native Google Clock alarm sync, kitchen timer, weather, 5MP cover selfie camera, voice recorder, and 9 switchable themes.
 
-[![Device](https://img.shields.io/badge/Device-Cat%20S22%20Flip%20(Android%2011%20Go)-33FF66?style=for-the-badge&logo=android&logoColor=000)](APK/CatS22FrontScreenMenu-v4.6.1.apk)
-[![Version](https://img.shields.io/badge/Release-v4.6.1-FF2A2A?style=for-the-badge)](APK/CatS22FrontScreenMenu-v4.6.1.apk)
+[![Device](https://img.shields.io/badge/Device-Cat%20S22%20Flip%20(Android%2011%20Go)-33FF66?style=for-the-badge&logo=android&logoColor=000)](APK/CatS22FrontScreenMenu-v4.6.2.apk)
+[![Version](https://img.shields.io/badge/Release-v4.6.2-FF2A2A?style=for-the-badge)](APK/CatS22FrontScreenMenu-v4.6.2.apk)
 [![Languages](https://img.shields.io/badge/Languages-EN%20%2F%20PL-FACC15?style=for-the-badge)](#-system-settings)
 [![License](https://img.shields.io/badge/License-MIT-2CF2FF?style=for-the-badge)](LICENSE)
 
@@ -44,7 +44,6 @@ Everything is neatly organized into a 6-item root menu with **counted subfolders
 - **High-accuracy fused GNSS + Cellular positioning**, north-up orientation, tactical mini-compass, and optional **Snap-to-Road**.
 - **Offline A\* walking router:** pick any target using the 3-button panning X/Y radar crosshair and get a glowing crimson walking route along real streets and footpaths.
 - **On-device OSM downloader:** download a 5 km local walking map right from the cover screen (`2× Yellow → Vol+`), or download huge multi-sector regions in the companion main-screen app.
-- **Fake Map Demo Mode (`SYSTEM → FAKE MAP`):** instantly launches a live **Manhattan '97** demo (13,341 preloaded vector ways + A\* route) so you can showcase offline navigation anywhere indoors.
 
 ### 3. `GAMES [3]`
 - **`TETRIS '97`:** Classic 3-button Tetris (`Vol+` left, `Vol−` right, `Yellow` rotate, short-hold `Yellow` = Hard Drop) with persistent high score.
@@ -65,7 +64,6 @@ Everything is neatly organized into a 6-item root menu with **counted subfolders
 ### 6. `SYSTEM` Settings
 - **`THEME`:** Switch live between **9 retro themes** (*Escape '97 NY*, *Nokia 3310 LCD*, *Casio F-91W*, *Mac OS 1984*, *Nothing / TE*, *Pager Amber*, *Playdate 1-Bit*, *Leica / Braun*, *Keitai '04 VFD*).
 - **`LANG`:** Instant **`EN` / `PL`** language switch across all cover apps.
-- **`FAKE MAP`:** Toggle Manhattan '97 offline GPS demo mode.
 - **`ROAD SNAP`:** Toggle GPS Snap-to-Road.
 - **`SCREEN`:** Cover display timeout (`6s / 10s / 15s / 30s`).
 - **`INFO`:** Live battery % and temperature readout.
@@ -86,7 +84,7 @@ Everything is neatly organized into a 6-item root menu with **counted subfolders
 
 ## Installation (USB / ADB)
 
-1. Download **[CatS22FrontScreenMenu-v4.6.1.apk](APK/CatS22FrontScreenMenu-v4.6.1.apk)** (or clone this repo).
+1. Download **[CatS22FrontScreenMenu-v4.6.2.apk](APK/CatS22FrontScreenMenu-v4.6.2.apk)** (or clone this repo).
 2. Connect your Cat S22 Flip with **USB Debugging** enabled and run:
 
 ```powershell
