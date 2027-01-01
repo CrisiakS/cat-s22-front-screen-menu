@@ -119,6 +119,7 @@ public class CoverKeyAccessibilityService extends AccessibilityService {
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
         if (event == null || !AppConfig.isEnabled(this)) return false;
+        if (AppConfig.isDisplayOnlyMode(this)) return false;
         if (!CoverPopupController.isLidClosed(this)) return false;
 
         int code = event.getKeyCode();

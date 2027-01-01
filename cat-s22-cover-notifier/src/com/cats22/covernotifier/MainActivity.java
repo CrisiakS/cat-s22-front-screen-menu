@@ -286,6 +286,23 @@ public class MainActivity extends Activity {
         root.addView(durBtn, fullLp);
 
         // Options
+        CheckBox displayOnlyCb = new CheckBox(this);
+        displayOnlyCb.setText(AppConfig.tr(this,
+                "Tryb samego ekranu (wyłącz przyciski/menu pod KeyMapper)",
+                "Display-only mode (disable side buttons/menus for KeyMapper)"));
+        displayOnlyCb.setTextColor(0xFFFACC15);
+        displayOnlyCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        displayOnlyCb.setChecked(AppConfig.isDisplayOnlyMode(this));
+        displayOnlyCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                AppConfig.setDisplayOnlyMode(MainActivity.this, isChecked);
+                refreshUi();
+            }
+        });
+        root.addView(displayOnlyCb, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
         CheckBox soundCb = new CheckBox(this);
         soundCb.setText("Krótka wibracja przy odhaczeniu i w menu");
         soundCb.setTextColor(Color.WHITE);

@@ -10,6 +10,7 @@ public class AppConfig {
     private static final String KEY_DURATION = "duration_sec";
     private static final String KEY_SOUND = "sound_enabled";
     private static final String KEY_MANUAL_ONLY = "manual_only_mode";
+    private static final String KEY_DISPLAY_ONLY = "display_only_mode";
     private static final String KEY_THEME = "cover_theme";
     private static final String KEY_LANG_EN = "lang_en";
     private static final String KEY_FAKE_MAP = "fake_map_demo";
@@ -105,6 +106,14 @@ public class AppConfig {
 
     public static void setManualOnlyMode(Context ctx, boolean v) {
         prefs(ctx).edit().putBoolean(KEY_MANUAL_ONLY, v).apply();
+    }
+
+    public static boolean isDisplayOnlyMode(Context ctx) {
+        return ctx != null && prefs(ctx).getBoolean(KEY_DISPLAY_ONLY, false);
+    }
+
+    public static void setDisplayOnlyMode(Context ctx, boolean v) {
+        if (ctx != null) prefs(ctx).edit().putBoolean(KEY_DISPLAY_ONLY, v).apply();
     }
 
     public static int getTheme(Context ctx) {
