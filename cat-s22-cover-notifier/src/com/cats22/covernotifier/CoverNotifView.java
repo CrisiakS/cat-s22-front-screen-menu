@@ -80,13 +80,14 @@ public class CoverNotifView extends View {
     public static final int ID_FOLDER_GAMES = 100;
     public static final int ID_FOLDER_TOOLS = 101;
     public static final int ID_FOLDER_MEDIA = 102;
+    public static final int ID_SOUND_TOGGLE = 103;
 
     public static final int FOLDER_ROOT = 0;
     public static final int FOLDER_GAMES = 1;
     public static final int FOLDER_TOOLS = 2;
     public static final int FOLDER_MEDIA = 3;
 
-    public static final int[] ITEMS_ROOT  = new int[]{0, 1, ID_FOLDER_GAMES, ID_FOLDER_TOOLS, ID_FOLDER_MEDIA, 11};
+    public static final int[] ITEMS_ROOT  = new int[]{0, ID_SOUND_TOGGLE, 1, ID_FOLDER_GAMES, ID_FOLDER_TOOLS, ID_FOLDER_MEDIA, 11};
     public static final int[] ITEMS_GAMES = new int[]{ID_BACK, 5, 6, 12};
     public static final int[] ITEMS_TOOLS = new int[]{ID_BACK, 3, 4, 2, 7};
     public static final int[] ITEMS_MEDIA = new int[]{ID_BACK, 8, 9, 10};
@@ -118,6 +119,7 @@ public class CoverNotifView extends View {
         if (itemId == ID_FOLDER_GAMES) return en ? "GAMES" : "GRY";
         if (itemId == ID_FOLDER_TOOLS) return en ? "TOOLS" : "NARZĘDZIA";
         if (itemId == ID_FOLDER_MEDIA) return "MEDIA";
+        if (itemId == ID_SOUND_TOGGLE) return en ? "SOUND" : "DŹWIĘK";
         if (itemId < 0 || itemId >= MENU_LABELS.length) return "";
         return en ? MENU_LABELS_EN[itemId] : MENU_LABELS[itemId];
     }
@@ -739,6 +741,12 @@ public class CoverNotifView extends View {
         } else if (curId == 4) {
             iconColor = CoverModules.timerRinging ? (isDark ? 0xFFFF2A2A : acc)
                     : (CoverModules.timerRunning ? (isDark ? 0xFFFACC15 : acc) : iconColor);
+        } else if (curId == ID_SOUND_TOGGLE) {
+            String rl = ringerLabel != null ? ringerLabel.toUpperCase(Locale.US) : "";
+            boolean isSilent = rl.contains("CICH") || rl.contains("MUTE") || rl.contains("SIL");
+            boolean isVib = rl.contains("WIB") || rl.contains("VIB");
+            iconColor = isSilent ? (isDark ? 0xFFFF3344 : acc)
+                    : (isVib ? (isDark ? 0xFFFACC15 : acc) : (isDark ? 0xFF33FF66 : acc));
         } else if (curId >= 100) {
             iconColor = isDark ? 0xFFFACC15 : acc; // Folders glow amber!
         } else if (curId == 0 && unreadCount > 0) {
@@ -765,7 +773,13 @@ public class CoverNotifView extends View {
         if (curId == 3 && CoverAlarm.enabled) subCol = isDark ? 0xFFFACC15 : selTxt;
         else if (curId == 4 && CoverModules.timerRinging) subCol = isDark ? 0xFFFF4444 : selTxt;
         else if (curId == 4 && CoverModules.timerRunning) subCol = isDark ? 0xFFFACC15 : selTxt;
-        else if (curId >= 100) subCol = isDark ? 0xFFFACC15 : selTxt;
+        else if (curId == ID_SOUND_TOGGLE) {
+            String rl = ringerLabel != null ? ringerLabel.toUpperCase(Locale.US) : "";
+            boolean isSilent = rl.contains("CICH") || rl.contains("MUTE") || rl.contains("SIL");
+            boolean isVib = rl.contains("WIB") || rl.contains("VIB");
+            subCol = isSilent ? (isDark ? 0xFFFF4444 : selTxt)
+                    : (isVib ? (isDark ? 0xFFFACC15 : selTxt) : (isDark ? 0xFF33FF66 : selTxt));
+        } else if (curId >= 100) subCol = isDark ? 0xFFFACC15 : selTxt;
         else if (curId == 0 && unreadCount > 0) subCol = isDark ? 0xFFFF5555 : selTxt;
         monoP.setColor(subCol); monoP.setFakeBoldText(true); monoP.setTextSize(8.2f);
         monoP.setTextAlign(Paint.Align.LEFT);
@@ -817,6 +831,7 @@ public class CoverNotifView extends View {
         if (idx == ID_FOLDER_GAMES) return "[3]>";
         if (idx == ID_FOLDER_TOOLS) return "[4]>";
         if (idx == ID_FOLDER_MEDIA) return "[3]>";
+        if (idx == ID_SOUND_TOGGLE) return ringerLabel != null ? ringerLabel : "";
         switch (idx) {
             case 0: return unreadCount > 0 ? ("[" + unreadCount + "]") : "";
             case 1: return CoverGpsEngine.hasWaypoint ? "◆CEL" : "N↑";
@@ -843,6 +858,7 @@ public class CoverNotifView extends View {
         if (idx == ID_FOLDER_GAMES) return en ? "3 GAMES · ● OPEN" : "3 GRY · ● OTWÓRZ";
         if (idx == ID_FOLDER_TOOLS) return en ? "4 TOOLS · ● OPEN" : "4 NARZĘDZIA · ● OTW.";
         if (idx == ID_FOLDER_MEDIA) return en ? "3 APPS · ● OPEN" : "3 APKI · ● OTWÓRZ";
+        if (idx == ID_SOUND_TOGGLE) return (ringerLabel != null ? ringerLabel : "RING") + (en ? " · ● CYCLE" : " · ● ZMIEŃ");
         switch (idx) {
             case 0: return unreadCount > 0
                     ? (unreadCount + (en ? " NEW ALERTS" : " NOWE ALERTY"))
@@ -893,6 +909,16 @@ public class CoverNotifView extends View {
         if (idx == ID_BACK) {
             // Back arrow
             g = new String[]{"00010000","00110000","01111111","11111111","01111111","00110000","00010000","00000000"};
+        } else if (idx == ID_SOUND_TOGGLE) {
+            String rl = ringerLabel != null ? ringerLabel.toUpperCase(Locale.US) : "";
+            boolean isSilent = rl.contains("CICH") || rl.contains("MUTE") || rl.contains("SIL");
+            if (isSilent) {
+                // Speaker muted (with X)
+                g = new String[]{"00010000","00110000","11110101","11110010","11110101","00110000","00010000","00000000"};
+            } else {
+                // Speaker with sound waves
+                g = new String[]{"00010010","00110001","11110101","11110101","11110101","00110001","00010010","00000000"};
+            }
         } else if (idx >= 100) {
             // Crisp Folder icon
             g = new String[]{"01110000","11111110","10000001","10111101","10000001","10000001","11111111","00000000"};

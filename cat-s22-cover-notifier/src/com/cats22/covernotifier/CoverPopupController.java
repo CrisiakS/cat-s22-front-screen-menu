@@ -717,7 +717,13 @@ public class CoverPopupController {
         int safePos = Math.max(0, Math.min(items.length - 1, menuIndex));
         int itemId = items[safePos];
 
-        // Subfolder navigation!
+        // Subfolder & quick-toggle navigation!
+        if (itemId == CoverNotifView.ID_SOUND_TOGGLE) {
+            CoverModules.cycleRingerMode(appCtx);
+            RetroSound.hapticTick(appCtx);
+            ensureAttachedAndDraw(appCtx, true, 12000L);
+            return;
+        }
         if (itemId == CoverNotifView.ID_BACK) {
             CoverNotifView.activeFolder = CoverNotifView.FOLDER_ROOT;
             menuIndex = 0;
