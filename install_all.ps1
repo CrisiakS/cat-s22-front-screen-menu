@@ -1,8 +1,8 @@
 $ErrorActionPreference = "Continue"
 $root = $PSScriptRoot
 
-Write-Host "=== Installing Cat S22 Front-Screen Menu v4.7.3 ==="
-adb install -r "$root\APK\CatS22FrontScreenMenu-v4.7.3.apk"
+Write-Host "=== Installing Cat S22 Front-Screen Menu v4.7.4 ==="
+adb install -r "$root\APK\CatS22FrontScreenMenu-v4.7.4.apk"
 
 Write-Host "=== Granting runtime permissions ==="
 @'

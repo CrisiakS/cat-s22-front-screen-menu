@@ -64,10 +64,11 @@ public class OfflineRouter {
     }
 
     private static float walkWeight(byte type) {
-        if (type == OfflineVectorMap.TYPE_FOOTPATH) return 0.94f;
-        if (type == OfflineVectorMap.TYPE_RESIDENTIAL) return 1.00f;
-        if (type == OfflineVectorMap.TYPE_SECONDARY) return 1.12f;
-        return 1.28f; // Primary: routable if needed, but prefers footpaths & quiet streets
+        // Strictly >= 1.0f so A* Euclidean heuristic is 100% admissible (guaranteed optimal shortest route!)
+        if (type == OfflineVectorMap.TYPE_FOOTPATH) return 1.00f;
+        if (type == OfflineVectorMap.TYPE_RESIDENTIAL) return 1.02f;
+        if (type == OfflineVectorMap.TYPE_SECONDARY) return 1.06f;
+        return 1.12f; // Primary: slightly higher cost so quiet streets & footpaths are preferred
     }
 
     /**
@@ -217,11 +218,12 @@ public class OfflineRouter {
     private static synchronized RoadGraph getOrBuildGraph(OfflineVectorMap.MapRegion r) {
         if (cachedGraph != null && cachedGraph.regionRef == r) return cachedGraph;
 
-        // 1. Collect unique walkable vertices by exact (latE6, lonE6)
+        // 1. Collect unique walkable vertices by exact (latE6, lonE6) + track first wayId for proximity stitching
         HashMap<Long, Integer> nodeMap = new HashMap<Long, Integer>(4096);
         int capNodes = 4096;
         int[] nLat = new int[capNodes];
         int[] nLon = new int[capNodes];
+        int[] nWay = new int[capNodes];
         int nodeCnt = 0;
 
         // Count undirected edges first
@@ -255,9 +257,11 @@ public class OfflineRouter {
                         capNodes *= 2;
                         nLat = Arrays.copyOf(nLat, capNodes);
                         nLon = Arrays.copyOf(nLon, capNodes);
+                        nWay = Arrays.copyOf(nWay, capNodes);
                     }
                     nLat[curNode] = la;
                     nLon[curNode] = lo;
+                    nWay[curNode] = i;
                     nodeMap.put(key, curNode);
                 } else {
                     curNode = idObj;
@@ -284,6 +288,63 @@ public class OfflineRouter {
         }
 
         if (nodeCnt < 2 || pairCnt == 0) return null;
+
+        // 1b. Spatial Grid Proximity Stitching (~6.5m cells): weld nearby sidewalks, footpaths & crosswalks
+        // from different OSM ways within 6.0m so disconnected pedestrian islands never cause wild detours!
+        final int cellLatStep = 60; // ~6.6m in microdegrees
+        final int cellLonStep = Math.max(60, (int) Math.round(60.0 / cosLat));
+        HashMap<Long, int[]> grid = new HashMap<Long, int[]>(nodeCnt);
+        for (int u = 0; u < nodeCnt; u++) {
+            int cx = nLon[u] / cellLonStep;
+            int cy = nLat[u] / cellLatStep;
+            long gKey = (((long) cy) << 32) | (cx & 0xFFFFFFFFL);
+            int[] bucket = grid.get(gKey);
+            if (bucket == null) {
+                grid.put(gKey, new int[]{1, u});
+            } else {
+                int cnt = bucket[0];
+                if (cnt + 1 >= bucket.length) {
+                    bucket = Arrays.copyOf(bucket, bucket.length * 2);
+                    grid.put(gKey, bucket);
+                }
+                bucket[cnt + 1] = u;
+                bucket[0] = cnt + 1;
+            }
+        }
+        for (int u = 0; u < nodeCnt; u++) {
+            int cx = nLon[u] / cellLonStep;
+            int cy = nLat[u] / cellLatStep;
+            int bridgesAdded = 0;
+            for (int dy = -1; dy <= 1 && bridgesAdded < 3; dy++) {
+                for (int dx = -1; dx <= 1 && bridgesAdded < 3; dx++) {
+                    long gKey = (((long) (cy + dy)) << 32) | ((cx + dx) & 0xFFFFFFFFL);
+                    int[] bucket = grid.get(gKey);
+                    if (bucket == null) continue;
+                    int cnt = bucket[0];
+                    for (int k = 1; k <= cnt && bridgesAdded < 3; k++) {
+                        int v = bucket[k];
+                        if (v >= u || nWay[v] == nWay[u]) continue;
+                        float dM = heuristic(nLat[u], nLon[u], nLat[v], nLon[v], cosLat);
+                        if (dM <= 6.0f) {
+                            if (dM < 0.2f) dM = 0.2f;
+                            if (pairCnt >= edgePairsCap) {
+                                edgePairsCap *= 2;
+                                eu = Arrays.copyOf(eu, edgePairsCap);
+                                ev = Arrays.copyOf(ev, edgePairsCap);
+                                ed = Arrays.copyOf(ed, edgePairsCap);
+                                ec = Arrays.copyOf(ec, edgePairsCap);
+                            }
+                            eu[pairCnt] = u;
+                            ev[pairCnt] = v;
+                            ed[pairCnt] = dM;
+                            ec[pairCnt] = dM * 1.08f;
+                            pairCnt++;
+                            bridgesAdded++;
+                        }
+                    }
+                }
+            }
+        }
 
         // 2. Build CSR adjacency list
         int[] deg = new int[nodeCnt];
