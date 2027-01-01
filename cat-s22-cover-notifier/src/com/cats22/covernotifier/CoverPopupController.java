@@ -1026,7 +1026,17 @@ public class CoverPopupController {
         try {
             if (activePresentation == null || !activePresentation.isShowing()) {
                 dismissPresentation();
-                activePresentation = new CoverNotifPresentation(appCtx, cover);
+                Context presCtx = appCtx;
+                if (android.os.Build.VERSION.SDK_INT >= 31) {
+                    try {
+                        Context dispCtx = appCtx.createDisplayContext(cover);
+                        presCtx = dispCtx.createWindowContext(
+                                android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
+                    } catch (Throwable ignored) {
+                        presCtx = appCtx;
+                    }
+                }
+                activePresentation = new CoverNotifPresentation(presCtx, cover);
                 activePresentation.show();
             }
 
