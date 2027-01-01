@@ -51,6 +51,7 @@ public class CoverGpsEngine {
 
     public static volatile boolean active = false;
     public static volatile boolean hasFix = false;
+    public static volatile boolean waitingFreshFix = false;
     public static volatile boolean isGpsLocked = false;
     public static volatile String fixSource = "SZUKAM";
     public static volatile double rawLat = 40.7128;
@@ -182,6 +183,7 @@ public class CoverGpsEngine {
         if (active) return;
         active = true;
         isGpsLocked = false;
+        waitingFreshFix = true;
         statusMsg = AppConfig.tr(appCtxRef, "SZUKAM GPS + SIEĆ...", "SEARCHING GPS...");
 
         try {
@@ -311,6 +313,9 @@ public class CoverGpsEngine {
 
         hasFix = true;
         if (acc <= 65f) lastAccurateFixElapsedMs = now;
+        if (!isCachedSeed && (fromGps || acc <= 65f)) {
+            waitingFreshFix = false;
+        }
         if (fromGps || (fromFused && acc <= 45f)) isGpsLocked = true;
 
         if (fromGps) fixSource = "GPS";

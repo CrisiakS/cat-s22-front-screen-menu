@@ -2296,6 +2296,21 @@ public class CoverNotifView extends View {
             monoP.setColor(CoverGpsEngine.downloadBusy ? AMBER : GREEN);
             monoP.setTextSize(7.6f); monoP.setTextAlign(Paint.Align.CENTER);
             c.drawText(clip(CoverGpsEngine.downloadMsg, monoP, 120), 64, 110, monoP);
+        } else if (!pickingTarget && !browsing && (CoverGpsEngine.waitingFreshFix || !CoverGpsEngine.hasFix)) {
+            boolean pulseFix = ((System.currentTimeMillis() / 420L) & 1L) == 0;
+            p.setColor(0xE608120B); c.drawRect(3, 97, 125, 112, p);
+            strokeP.setColor(pulseFix ? AMBER : DIM); strokeP.setStrokeWidth(0.9f);
+            c.drawRect(3.5f, 97.5f, 124.5f, 111.5f, strokeP);
+            monoP.setColor(pulseFix ? AMBER : BRIGHT);
+            monoP.setFakeBoldText(true); monoP.setTextSize(7.8f); monoP.setTextAlign(Paint.Align.CENTER);
+            String fixLbl;
+            if (CoverGpsEngine.satsVisible > 0) {
+                fixLbl = (enGps ? "◎ FIXING… SAT " : "◎ USTALAM… SAT ")
+                        + CoverGpsEngine.satsUsed + "/" + CoverGpsEngine.satsVisible;
+            } else {
+                fixLbl = enGps ? "◎ ACQUIRING GPS..." : "◎ USTALAM POZYCJĘ...";
+            }
+            c.drawText(clip(fixLbl, monoP, 118), 64, 107.5f, monoP);
         }
 
         // Live walking breadcrumb trail (amber glowing footsteps behind you!)
