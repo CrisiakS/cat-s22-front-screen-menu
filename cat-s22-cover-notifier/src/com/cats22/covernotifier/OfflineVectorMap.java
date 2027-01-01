@@ -393,7 +393,7 @@ public class OfflineVectorMap {
         if (r == null || r.wayCount == 0) return;
 
         final long startMs = SystemClock.uptimeMillis();
-        final long BUDGET_MS = fastPan ? 16L : 28L;
+        final long BG_BUDGET_MS = fastPan ? 6L : 12L;
 
         double cosLat = Math.max(0.15, Math.cos(Math.toRadians(centerLat)));
         float pxPerMeter = 64f / Math.max(20f, halfRadiusMeters);
@@ -414,15 +414,15 @@ public class OfflineVectorMap {
 
         lineP.setPathEffect(null);
 
-        // 1. Parks & Water Polygons (skip during active finger drag or huge overview zoom > 1600m)
+        // 1. Parks & Water Polygons (strict 12ms background budget so roads NEVER get starved!)
         if (!fastPan && halfRadiusMeters <= 1600f) {
             int polyDrawn = 0;
-            for (int passBg = 0; passBg < 2 && polyDrawn < 140; passBg++) {
+            for (int passBg = 0; passBg < 2 && polyDrawn < 120; passBg++) {
                 int wantType = (passBg == 0) ? TYPE_PARK : TYPE_WATER_POLY;
-                fillP.setColor(passBg == 0 ? 0xFF041C0F : 0xFF042624);
-                lineP.setColor(passBg == 0 ? 0xFF0D4E27 : 0xFF14A38C);
-                lineP.setStrokeWidth(0.85f);
-                for (int i = 0; i < r.wayCount && polyDrawn < 140; i++) {
+                fillP.setColor(passBg == 0 ? 0xFF03180C : 0xFF042224);
+                lineP.setColor(passBg == 0 ? 0xFF0A3E20 : 0xFF128A7A);
+                lineP.setStrokeWidth(0.75f);
+                for (int i = 0; i < r.wayCount && polyDrawn < 120; i++) {
                     if (r.wayType[i] != wantType) continue;
                     if (r.wMaxLat[i] < vMinLat || r.wMinLat[i] > vMaxLat
                             || r.wMaxLon[i] < vMinLon || r.wMinLon[i] > vMaxLon) continue;
@@ -441,18 +441,18 @@ public class OfflineVectorMap {
                     c.drawPath(polyPath, fillP);
                     c.drawPath(polyPath, lineP);
                     polyDrawn++;
-                    if ((polyDrawn & 31) == 0 && (SystemClock.uptimeMillis() - startMs) > BUDGET_MS) break;
+                    if ((polyDrawn & 15) == 0 && (SystemClock.uptimeMillis() - startMs) > BG_BUDGET_MS) break;
                 }
             }
         }
 
-        // 2. Wireframe Building Polygons (only at walking zoom <= 240m, capped at 260 buildings!)
-        if (!fastPan && halfRadiusMeters <= 240f && (SystemClock.uptimeMillis() - startMs) < BUDGET_MS) {
-            fillP.setColor(0xFF072D16);
-            lineP.setColor(0xFF188540);
-            lineP.setStrokeWidth(0.85f);
+        // 2. Subtle Background Building Polygons (muted dark green so roads POP cleanly on 128x128!)
+        if (!fastPan && halfRadiusMeters <= 240f && (SystemClock.uptimeMillis() - startMs) < BG_BUDGET_MS) {
+            fillP.setColor(0xFF041C0E);
+            lineP.setColor(0xFF0D4D25);
+            lineP.setStrokeWidth(0.65f);
             int bDrawn = 0;
-            for (int i = 0; i < r.wayCount && bDrawn < 260; i++) {
+            for (int i = 0; i < r.wayCount && bDrawn < 220; i++) {
                 if (r.wayType[i] != TYPE_BUILDING) continue;
                 if (r.wMaxLat[i] < vMinLat || r.wMinLat[i] > vMaxLat
                         || r.wMaxLon[i] < vMinLon || r.wMinLon[i] > vMaxLon) continue;
@@ -471,37 +471,36 @@ public class OfflineVectorMap {
                 c.drawPath(polyPath, fillP);
                 c.drawPath(polyPath, lineP);
                 bDrawn++;
-                if ((bDrawn & 31) == 0 && (SystemClock.uptimeMillis() - startMs) > BUDGET_MS) break;
+                if ((bDrawn & 15) == 0 && (SystemClock.uptimeMillis() - startMs) > BG_BUDGET_MS) break;
             }
         }
 
-        // 3. Batched GPU Line Passes (ONE native drawLines call per road tier -> 50x faster, zero freeze!)
-        // Priority order: Water/Rail -> Footpaths (bright mint-cyan!) -> Residential -> Secondary -> Primary
+        // 3. ALWAYS Draw ALL Road Tiers (never skipped by building budget!) with clear contrast hierarchy:
         boolean showFootpaths = halfRadiusMeters <= 600f;
         boolean showResidential = halfRadiusMeters <= 1200f;
 
-        if ((SystemClock.uptimeMillis() - startMs) < BUDGET_MS) {
-            drawTypeBatched(c, r, TYPE_WATER, vMinLat, vMaxLat, vMinLon, vMaxLon, cLatE6, cLonE6, scaleX, scaleY,
-                    0xFF14A38C, 1.5f, 400, lineP);
-        }
-        if (showFootpaths && (SystemClock.uptimeMillis() - startMs) < BUDGET_MS) {
-            // Distinct bright mint-cyan walking trails, forest tracks & footpaths (NO slow DashPathEffect!)
+        drawTypeBatched(c, r, TYPE_WATER, vMinLat, vMaxLat, vMinLon, vMaxLon, cLatE6, cLonE6, scaleX, scaleY,
+                0xFF14A38C, 1.5f, 800, lineP);
+        if (showFootpaths) {
+            // Crisp teal-mint walking paths & footpaths (distinct from car streets!)
             drawTypeBatched(c, r, TYPE_FOOTPATH, vMinLat, vMaxLat, vMinLon, vMaxLon, cLatE6, cLonE6, scaleX, scaleY,
-                    halfRadiusMeters <= 250f ? 0xFF3BF5B0 : 0xFF1EC485,
-                    halfRadiusMeters <= 250f ? 1.15f : 0.85f,
-                    fastPan ? 350 : 750, lineP);
+                    halfRadiusMeters <= 250f ? 0xFF1EC48A : 0xFF158A62,
+                    halfRadiusMeters <= 250f ? 1.0f : 0.75f,
+                    fastPan ? 600 : 1400, lineP);
         }
-        if (showResidential && (SystemClock.uptimeMillis() - startMs) < BUDGET_MS) {
+        if (showResidential) {
+            // Bright phosphor green residential streets
             drawTypeBatched(c, r, TYPE_RESIDENTIAL, vMinLat, vMaxLat, vMinLon, vMaxLon, cLatE6, cLonE6, scaleX, scaleY,
-                    0xFF22C955, 1.2f, fastPan ? 450 : 900, lineP);
+                    0xFF2EE866, 1.55f, fastPan ? 800 : 1800, lineP);
         }
+        // Bold secondary & primary arterial roads
         drawTypeBatched(c, r, TYPE_SECONDARY, vMinLat, vMaxLat, vMinLon, vMaxLon, cLatE6, cLonE6, scaleX, scaleY,
-                0xFF33FF6E, 1.6f, 600, lineP);
+                0xFF6BFF96, 2.1f, 1400, lineP);
         drawTypeBatched(c, r, TYPE_PRIMARY, vMinLat, vMaxLat, vMinLon, vMaxLon, cLatE6, cLonE6, scaleX, scaleY,
-                0xFF8CFFAA, 2.15f, 500, lineP);
+                0xFFC8FFD8, 2.65f, 1200, lineP);
 
-        // 4. Crisp Road Badges & Mini Street Labels (skip during active finger drag or if over budget)
-        if (fastPan || (SystemClock.uptimeMillis() - startMs) > BUDGET_MS) return;
+        // 4. Crisp Road Badges & Mini Street Labels (skip during active finger drag)
+        if (fastPan) return;
 
         int placed = 0;
         final int MAX_LABELS = 4;
@@ -601,6 +600,13 @@ public class OfflineVectorMap {
                 float px1 = 64f + (r.ptsLon[off + j] - cLonE6) * scaleX;
                 float py1 = 64f + (r.ptsLat[off + j] - cLatE6) * scaleY;
 
+                // Skip completely off-screen segments so long roads never waste maxSegs budget!
+                if ((px0 < -12f && px1 < -12f) || (px0 > 140f && px1 > 140f)
+                        || (py0 < -12f && py1 < -12f) || (py0 > 140f && py1 > 140f)) {
+                    px0 = px1;
+                    py0 = py1;
+                    continue;
+                }
                 // Skip sub-pixel noise segments when zoomed out
                 if (j < len - 1 && Math.abs(px1 - px0) < 1.1f && Math.abs(py1 - py0) < 1.1f) {
                     continue;
