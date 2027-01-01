@@ -7,6 +7,9 @@
 [![Languages](https://img.shields.io/badge/Languages-EN%20%2F%20PL-FACC15?style=for-the-badge)](#-system-settings)
 [![License](https://img.shields.io/badge/License-MIT-2CF2FF?style=for-the-badge)](LICENSE)
 
+> [!NOTE]
+> **100% Vibecoded Personal Project:** This app was 100% vibecoded as a personal side project to cut down on screentime and make it possible to handle most everyday tasks on the Cat S22 Flip **without even opening the phone**. Feel free to download, use, or modify it if it's useful to you — shared as-is!
+
 ---
 
 ## Screenshots
