@@ -76,7 +76,7 @@ public class AppConfig {
     }
 
     public static boolean isAllApps(Context ctx) {
-        return prefs(ctx).getBoolean(KEY_ALL_APPS, false);
+        return prefs(ctx).getBoolean(KEY_ALL_APPS, true);
     }
 
     public static void setAllApps(Context ctx, boolean v) {
@@ -108,8 +108,8 @@ public class AppConfig {
     }
 
     public static int getTheme(Context ctx) {
-        int t = prefs(ctx).getInt(KEY_THEME, THEME_NOKIA);
-        if (t < 0 || t >= THEME_NAMES.length) return THEME_NOKIA;
+        int t = prefs(ctx).getInt(KEY_THEME, THEME_ESCAPE97);
+        if (t < 0 || t >= THEME_NAMES.length) return THEME_ESCAPE97;
         return t;
     }
 
@@ -118,7 +118,9 @@ public class AppConfig {
     }
 
     public static boolean isEn(Context ctx) {
-        return ctx != null && prefs(ctx).getBoolean(KEY_LANG_EN, false);
+        if (ctx == null) return true;
+        boolean defaultEn = !"pl".equalsIgnoreCase(java.util.Locale.getDefault().getLanguage());
+        return prefs(ctx).getBoolean(KEY_LANG_EN, defaultEn);
     }
 
     public static void setEn(Context ctx, boolean en) {
