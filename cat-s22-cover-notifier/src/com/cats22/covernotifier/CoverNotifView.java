@@ -42,6 +42,7 @@ public class CoverNotifView extends View {
     public static final int MODE_ALARM = 12;
     public static final int MODE_PLATFORMER = 13;
     public static final int MODE_MAZE = 14;
+    public static final int MODE_CALL = 15;
 
     public static final String[] MENU_LABELS = new String[]{
             "POWIADOMIENIA",
@@ -371,6 +372,14 @@ public class CoverNotifView extends View {
         invalidate();
     }
 
+    public void setCallState(int theme, int batteryPct) {
+        this.screenMode = MODE_CALL;
+        this.theme = theme;
+        this.batteryPct = batteryPct;
+        this.snapping = false;
+        invalidate();
+    }
+
     /** Captures the current 128x128 card and prepares ~110 chunky retro dust blocks strictly below top bar (y >= 17). */
     public void beginDustSnap() {
         if (snapBuffer == null || snapBuffer.isRecycled()) {
@@ -522,6 +531,10 @@ public class CoverNotifView extends View {
     }
 
     private void renderCardAt128(Canvas c) {
+        if (screenMode == MODE_CALL) {
+            renderCallScreen(c);
+            return;
+        }
         if (screenMode == MODE_SELFIE) {
             renderSelfieOverlay(c);
             return;
@@ -2671,5 +2684,203 @@ public class CoverNotifView extends View {
         }
         if (current.length() > 0 && out.size() < maxLines) out.add(clip(current.toString(), paint, maxWidth));
         return out;
+    }
+
+    /** USPF-97 / Escape '97 CRT Incoming & Active Hands-Free Speakerphone Call HUD (128x128). */
+    private void renderCallScreen(Canvas c) {
+        boolean en = AppConfig.isEn(getContext());
+        boolean ringing = (CoverCallController.callState == CoverCallController.STATE_RINGING);
+        boolean blink = ((System.currentTimeMillis() / 420L) % 2L) == 0L;
+
+        int bg = 0xFF000703;
+        int green = 0xFF2CFF68;
+        int greenDim = 0xFF0F4A24;
+        int greenDark = 0xFF062010;
+        int red = 0xFFFF3344;
+        int redDark = 0xFF3A070D;
+        int amber = 0xFFFFCC33;
+        int cyan = 0xFF38BDF8;
+
+        // 1. CRT phosphor background + scanlines
+        p.setColor(bg);
+        c.drawRect(0, 0, 128, 128, p);
+        p.setColor(0xFF04140A);
+        for (int sy = 16; sy < 126; sy += 3) {
+            c.drawRect(0, sy, 128, sy + 1, p);
+        }
+
+        // Outer tactical frame
+        strokeP.setColor(ringing ? (blink ? red : green) : green);
+        strokeP.setStrokeWidth(1f);
+        c.drawRect(0.5f, 0.5f, 127.5f, 127.5f, strokeP);
+
+        // 2. Top status header bar (y = 0..16)
+        int hdrBg = ringing ? (blink ? red : greenDark) : greenDark;
+        int hdrFg = ringing ? (blink ? 0xFF000000 : green) : green;
+        p.setColor(hdrBg);
+        c.drawRect(1, 1, 127, 16, p);
+        p.setColor(ringing ? red : green);
+        c.drawRect(1, 16, 127, 17, p);
+
+        monoP.setColor(hdrFg);
+        monoP.setFakeBoldText(true);
+        monoP.setTextSize(8.5f);
+        if (ringing) {
+            monoP.setTextAlign(Paint.Align.CENTER);
+            c.drawText(en ? "!! INCOMING CALL !!" : "!! POŁĄCZENIE !!", 64, 12, monoP);
+        } else {
+            monoP.setTextAlign(Paint.Align.LEFT);
+            c.drawText(en ? "● IN CALL" : "● ROZMOWA", 5, 12, monoP);
+            long sec = CoverCallController.getCallElapsedSec();
+            String tStr = String.format(Locale.US, "%02d:%02d", sec / 60L, sec % 60L);
+            monoP.setTextAlign(Paint.Align.RIGHT);
+            monoP.setColor(amber);
+            c.drawText(tStr, 123, 12, monoP);
+        }
+
+        // 3. Pixel handset icon (centered top-mid when ringing) + Caller ID block
+        String displayName = CoverCallController.getDisplayCaller(getContext());
+        String rawNum = CoverCallController.callerNumber != null ? CoverCallController.callerNumber : "";
+        boolean showSubNum = !rawNum.isEmpty() && !rawNum.equals(displayName);
+
+        if (ringing) {
+            // Retro pixel phone icon pulsing slightly left/right
+            int ox = blink ? 55 : 57;
+            int oy = 21;
+            p.setColor(blink ? green : amber);
+            c.drawRect(ox, oy + 2, ox + 4, oy + 8, p);
+            c.drawRect(ox + 12, oy + 2, ox + 16, oy + 8, p);
+            c.drawRect(ox + 2, oy, ox + 14, oy + 4, p);
+            // Sound wave arcs
+            p.setColor(blink ? amber : greenDim);
+            c.drawRect(ox - 4, oy + 1, ox - 2, oy + 6, p);
+            c.drawRect(ox + 18, oy + 1, ox + 20, oy + 6, p);
+
+            // Caller name (bold, centered, wraps up to 2 lines)
+            monoP.setColor(0xFFFFFFFF);
+            monoP.setFakeBoldText(true);
+            monoP.setTextSize(12f);
+            monoP.setTextAlign(Paint.Align.CENTER);
+            List<String> lines = wrap(displayName, monoP, 118f, 2);
+            if (lines.size() == 1) {
+                c.drawText(lines.get(0), 64, showSubNum ? 48 : 54, monoP);
+            } else {
+                c.drawText(lines.get(0), 64, 44, monoP);
+                c.drawText(lines.get(1), 64, 58, monoP);
+            }
+            if (showSubNum) {
+                monoP.setColor(green);
+                monoP.setFakeBoldText(false);
+                monoP.setTextSize(8.2f);
+                c.drawText(clip(rawNum, monoP, 118f), 64, lines.size() > 1 ? 70 : 64, monoP);
+            }
+
+            // Primary Yellow action bar: ANSWER ON SPEAKERPHONE
+            p.setColor(blink ? green : greenDim);
+            c.drawRect(5, 79, 123, 102, p);
+            strokeP.setColor(green);
+            strokeP.setStrokeWidth(1f);
+            c.drawRect(5.5f, 79.5f, 122.5f, 101.5f, strokeP);
+
+            // Yellow dot indicator + label
+            p.setColor(amber);
+            c.drawCircle(14, 90.5f, 3.5f, p);
+            monoP.setColor(blink ? 0xFF000000 : 0xFFFFFFFF);
+            monoP.setFakeBoldText(true);
+            monoP.setTextSize(9f);
+            monoP.setTextAlign(Paint.Align.LEFT);
+            c.drawText(en ? "ANSWER SPEAKER" : "ODBIERZ GŁOŚN.", 22, 94, monoP);
+
+            // Bottom key hints: Vol+ Silence | Vol- Decline
+            p.setColor(0xFF07160C);
+            c.drawRect(1, 108, 127, 127, p);
+            p.setColor(greenDim);
+            c.drawRect(1, 108, 127, 109, p);
+
+            monoP.setTextSize(7.8f);
+            monoP.setFakeBoldText(true);
+            monoP.setTextAlign(Paint.Align.LEFT);
+            monoP.setColor(CoverCallController.ringerSilenced ? greenDim : amber);
+            String vUp = CoverCallController.ringerSilenced
+                    ? (en ? "V+ SILENT" : "V+ CICHO")
+                    : (en ? "V+ SILENCE" : "V+ CISZA");
+            c.drawText(vUp, 5, 121, monoP);
+
+            monoP.setTextAlign(Paint.Align.RIGHT);
+            monoP.setColor(red);
+            c.drawText(en ? "V- DECLINE" : "V- ODRZUĆ", 123, 121, monoP);
+        } else {
+            // ACTIVE CALL HUD
+            monoP.setColor(0xFFFFFFFF);
+            monoP.setFakeBoldText(true);
+            monoP.setTextSize(11.5f);
+            monoP.setTextAlign(Paint.Align.CENTER);
+            List<String> lines = wrap(displayName, monoP, 118f, 2);
+            if (lines.size() == 1) {
+                c.drawText(lines.get(0), 64, 36, monoP);
+            } else {
+                c.drawText(lines.get(0), 64, 31, monoP);
+                c.drawText(lines.get(1), 64, 44, monoP);
+            }
+
+            // Two live audio status badges: SPEAKER & MIC
+            boolean spk = CoverCallController.speakerOn;
+            boolean muted = CoverCallController.micMuted;
+
+            // Left badge: SPEAKER
+            p.setColor(spk ? greenDark : 0xFF0D1410);
+            c.drawRect(5, 52, 62, 72, p);
+            strokeP.setColor(spk ? green : greenDim);
+            strokeP.setStrokeWidth(1f);
+            c.drawRect(5.5f, 52.5f, 61.5f, 71.5f, strokeP);
+            monoP.setTextAlign(Paint.Align.CENTER);
+            monoP.setTextSize(7.6f);
+            monoP.setFakeBoldText(true);
+            monoP.setColor(spk ? green : 0xFF88AA94);
+            c.drawText(en ? "SPEAKER" : "GŁOŚNIK", 33.5f, 60.5f, monoP);
+            monoP.setColor(spk ? 0xFFFFFFFF : greenDim);
+            c.drawText(spk ? (en ? "ON" : "WŁ") : (en ? "OFF" : "WYŁ"), 33.5f, 69.5f, monoP);
+
+            // Right badge: MIC
+            p.setColor(muted ? redDark : greenDark);
+            c.drawRect(66, 52, 123, 72, p);
+            strokeP.setColor(muted ? red : greenDim);
+            c.drawRect(66.5f, 52.5f, 122.5f, 71.5f, strokeP);
+            monoP.setColor(muted ? red : cyan);
+            c.drawText("MIC", 94.5f, 60.5f, monoP);
+            monoP.setColor(muted ? 0xFFFFFFFF : green);
+            c.drawText(muted ? (en ? "MUTE" : "WYCISZ") : "OK", 94.5f, 69.5f, monoP);
+
+            // Primary Yellow action bar: HANG UP
+            p.setColor(redDark);
+            c.drawRect(5, 79, 123, 102, p);
+            strokeP.setColor(red);
+            c.drawRect(5.5f, 79.5f, 122.5f, 101.5f, strokeP);
+
+            p.setColor(amber);
+            c.drawCircle(16, 90.5f, 3.5f, p);
+            monoP.setColor(0xFFFFFFFF);
+            monoP.setFakeBoldText(true);
+            monoP.setTextSize(9.5f);
+            monoP.setTextAlign(Paint.Align.CENTER);
+            c.drawText(en ? "END CALL" : "ROZŁĄCZ", 68, 94, monoP);
+
+            // Bottom key hints: Vol+ Speaker | Vol- Mic
+            p.setColor(0xFF07160C);
+            c.drawRect(1, 108, 127, 127, p);
+            p.setColor(greenDim);
+            c.drawRect(1, 108, 127, 109, p);
+
+            monoP.setTextSize(7.8f);
+            monoP.setFakeBoldText(true);
+            monoP.setTextAlign(Paint.Align.LEFT);
+            monoP.setColor(green);
+            c.drawText(en ? "V+ SPEAKER" : "V+ GŁOŚNIK", 5, 121, monoP);
+
+            monoP.setTextAlign(Paint.Align.RIGHT);
+            monoP.setColor(muted ? red : cyan);
+            c.drawText(en ? "V- MUTE" : "V- MIC", 123, 121, monoP);
+        }
+        monoP.setTextAlign(Paint.Align.LEFT);
     }
 }

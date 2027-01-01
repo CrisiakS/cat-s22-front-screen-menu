@@ -2,8 +2,8 @@
 
 > **Turn the tiny 128×128 external cover display of the Cat S22 Flip into a full-featured, 3-button retro CRT Mini-OS** — inspired by *Escape from New York (1981 / USPF-97)*, with offline vector GPS & A\* walking navigation, 3-button & accelerometer arcade games, native Google Clock alarm sync, kitchen timer, weather, 5MP cover selfie camera, voice recorder, and 9 switchable themes.
 
-[![Device](https://img.shields.io/badge/Device-Cat%20S22%20Flip%20(Android%2011%20Go)-33FF66?style=for-the-badge&logo=android&logoColor=000)](APK/CatS22FrontScreenMenu-v4.6.2.apk)
-[![Version](https://img.shields.io/badge/Release-v4.6.2-FF2A2A?style=for-the-badge)](APK/CatS22FrontScreenMenu-v4.6.2.apk)
+[![Device](https://img.shields.io/badge/Device-Cat%20S22%20Flip%20(Android%2011%20Go)-33FF66?style=for-the-badge&logo=android&logoColor=000)](APK/CatS22FrontScreenMenu-v4.7.apk)
+[![Version](https://img.shields.io/badge/Release-v4.7-FF2A2A?style=for-the-badge)](APK/CatS22FrontScreenMenu-v4.7.apk)
 [![Languages](https://img.shields.io/badge/Languages-EN%20%2F%20PL-FACC15?style=for-the-badge)](#-system-settings)
 [![License](https://img.shields.io/badge/License-MIT-2CF2FF?style=for-the-badge)](LICENSE)
 
@@ -37,10 +37,11 @@ By default, the **Cat S22 Flip**'s external 128×128 screen only shows a basic c
 
 Everything is neatly organized into a 6-item root menu with **counted subfolders** (available in **English** and **Polish**):
 
-### 1. Notifications & Smart Idle HUD
+### 1. Notifications, Smart Idle HUD & Hands-Free Speakerphone Calls
 - Wakes directly onto the custom cover screen on a single press of the `Yellow` key.
 - Displays sender, app icon, message preview, exact battery %, live weather icon & temperature, and a conditional alarm bell icon (shown **only** when a system alarm is active).
 - Scroll alerts with `Vol+` / `Vol−`, double-click `Yellow` to dismiss with a retro **pixel-dust disintegration animation** and subtle haptic feedback.
+- **Hands-Free Incoming & Active Call HUD (Closed-Lid Speakerphone):** When someone calls while the flip is closed, the cover screen switches to a retro USPF-97 Caller ID screen showing the contact name & number. Press **Yellow** to answer **directly on speakerphone** without opening the lid (`Vol+` silences ringer, `Vol−` declines). During the call, see the live `MM:SS` timer and Speaker/Mic badges (`Vol+` toggles speaker, `Vol−` mutes mic, `Yellow` hangs up).
 
 ### 2. Offline Vector `GPS '97`
 - **100% offline vector map engine** (`.c22map` binary format) showing roads, footpaths, parks, water, wireframe buildings, road shields, and street labels.
@@ -82,6 +83,8 @@ Everything is neatly organized into a 6-item root menu with **counted subfolders
 | **Instant screen-off** (from any cover app) | Hold **Vol−** (`~460 ms`) |
 | Scroll Menu / Notifications / Zoom GPS | **Vol+** / **Vol−** |
 | Dismiss notification | **2× Short Yellow** |
+| Incoming call: Answer on **Speakerphone** / Silence / Decline | **Yellow** / **Vol+** / **Vol−** |
+| Active call: **End Call** / Toggle Speaker / Mute Mic | **Yellow** / **Vol+** / **Vol−** |
 
 ---
 
@@ -89,7 +92,7 @@ Everything is neatly organized into a 6-item root menu with **counted subfolders
 
 ### Option A — Ready-to-Install `.apk` (No PC Required)
 1. Download the latest pre-built signed APK:
-   - **[CatS22FrontScreenMenu-v4.6.2.apk (Direct Download from Releases)](https://github.com/CrisiakS/cat-s22-front-screen-menu/releases/latest/download/CatS22FrontScreenMenu-v4.6.2.apk)** *(or grab it directly from [`APK/CatS22FrontScreenMenu-v4.6.2.apk`](APK/CatS22FrontScreenMenu-v4.6.2.apk))*
+   - **[CatS22FrontScreenMenu-v4.7.apk (Direct Download from Releases)](https://github.com/CrisiakS/cat-s22-front-screen-menu/releases/latest/download/CatS22FrontScreenMenu-v4.7.apk)** *(or grab it directly from [`APK/CatS22FrontScreenMenu-v4.7.apk`](APK/CatS22FrontScreenMenu-v4.7.apk))*
 2. Transfer it to your **Cat S22 Flip** (or download it in the phone's browser) and tap to install *(enable "Install unknown apps" if prompted)*.
 3. Open **Settings** on the phone and enable:
    - **Display over other apps** → `Cat S22 Front-Screen Menu`

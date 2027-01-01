@@ -145,7 +145,15 @@ public class CoverNotifListener extends NotificationListenerService {
         if (sbn == null || !AppConfig.isEnabled(this)) return;
         Notification n = sbn.getNotification();
         if (n != null && Notification.CATEGORY_CALL.equals(n.category)) {
-            CoverPopupController.setCallActive(this, true);
+            String title = "";
+            String text = "";
+            if (n.extras != null) {
+                CharSequence csT = n.extras.getCharSequence(Notification.EXTRA_TITLE);
+                CharSequence csB = n.extras.getCharSequence(Notification.EXTRA_TEXT);
+                if (csT != null) title = csT.toString();
+                if (csB != null) text = csB.toString();
+            }
+            CoverCallController.onCallNotification(this, title, text, true);
             return;
         }
         NotifItem item = parseSbn(this, sbn);
@@ -158,7 +166,7 @@ public class CoverNotifListener extends NotificationListenerService {
         if (sbn == null) return;
         Notification n = sbn.getNotification();
         if (n != null && Notification.CATEGORY_CALL.equals(n.category)) {
-            CoverPopupController.setCallActive(this, false);
+            CoverCallController.onCallNotification(this, "", "", false);
         }
     }
 

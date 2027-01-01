@@ -54,6 +54,7 @@ public class CoverPopupController {
     private static final Runnable sleepCoverTask = new Runnable() {
         @Override
         public void run() {
+            if (CoverCallController.isCallScreenActive()) return;
             interactiveSession = false;
             disarmConfirm();
             mainHandler.removeCallbacks(liveRefreshTask);
@@ -109,6 +110,9 @@ public class CoverPopupController {
             } else if (currentMode == CoverNotifView.MODE_ALARM && CoverAlarm.ringing) {
                 renderCurrentScreen(lastAppCtx);
                 mainHandler.postDelayed(this, 300L);
+            } else if (currentMode == CoverNotifView.MODE_CALL) {
+                renderCurrentScreen(lastAppCtx);
+                mainHandler.postDelayed(this, 500L);
             } else if (currentMode == CoverNotifView.MODE_SAND) {
                 CoverSandEngine.stepPhysics();
                 renderCurrentScreen(lastAppCtx);
@@ -217,6 +221,76 @@ public class CoverPopupController {
                 } else if (AppConfig.isEnabled(appCtx) && isLidClosed(appCtx)) {
                     attachSilentForClosedLid(appCtx);
                 }
+            }
+        });
+    }
+
+    /** Called by CoverCallController whenever telephony call state or Caller ID changes. */
+    public static void onCallStateUpdated(final Context ctx) {
+        if (ctx == null) return;
+        final Context appCtx = ctx.getApplicationContext();
+        mainHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                if (!AppConfig.isEnabled(appCtx)) return;
+                if (CoverCallController.isCallScreenActive()) {
+                    if (!isLidClosed(appCtx)) return;
+                    hiddenForCall = false;
+                    disarmConfirm();
+                    stopSelfieCameraIfActive();
+                    CoverSandEngine.stop();
+                    CoverGpsEngine.stop(appCtx);
+                    CoverTetrisEngine.pause();
+                    CoverPlatformerEngine.pause();
+                    CoverMazeEngine.stop();
+                    currentMode = CoverNotifView.MODE_CALL;
+                    ensureAttachedAndDraw(appCtx, true, 120000L);
+                } else if (currentMode == CoverNotifView.MODE_CALL) {
+                    hiddenForCall = false;
+                    currentMode = CoverNotifView.MODE_NOTIFS;
+                    if (isLidClosed(appCtx)) {
+                        refreshNotifList(appCtx);
+                        ensureAttachedAndDraw(appCtx, true, AppConfig.getDurationSec(appCtx) * 1000L);
+                    } else {
+                        fullDismiss();
+                    }
+                }
+            }
+        });
+    }
+
+    /** Handles 3-button side key presses while MODE_CALL is active. btn: 0=Yellow, -1=Vol+, 1=Vol-. */
+    public static void onCallButton(final Context ctx, final int btn) {
+        if (ctx == null) return;
+        final Context appCtx = ctx.getApplicationContext();
+        mainHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                if (!CoverCallController.isCallScreenActive()) return;
+                if (CoverCallController.callState == CoverCallController.STATE_RINGING) {
+                    if (btn == 0) {
+                        RetroSound.hapticDismiss(appCtx);
+                        CoverCallController.answerOnSpeaker(appCtx);
+                    } else if (btn == -1) {
+                        RetroSound.hapticTick(appCtx);
+                        CoverCallController.silenceRinger(appCtx);
+                    } else if (btn == 1) {
+                        RetroSound.hapticDismiss(appCtx);
+                        CoverCallController.endOrDeclineCall(appCtx);
+                    }
+                } else if (CoverCallController.callState == CoverCallController.STATE_ACTIVE) {
+                    if (btn == 0) {
+                        RetroSound.hapticDismiss(appCtx);
+                        CoverCallController.endOrDeclineCall(appCtx);
+                    } else if (btn == -1) {
+                        RetroSound.hapticTick(appCtx);
+                        CoverCallController.toggleSpeaker(appCtx);
+                    } else if (btn == 1) {
+                        RetroSound.hapticTick(appCtx);
+                        CoverCallController.toggleMute(appCtx);
+                    }
+                }
+                ensureAttachedAndDraw(appCtx, true, 120000L);
             }
         });
     }
@@ -1042,6 +1116,11 @@ public class CoverPopupController {
             case CoverNotifView.MODE_ALARM:
                 v.setAlarmState(theme, bi.pct);
                 lastStatus = "Budzik: " + (CoverAlarm.enabled ? CoverAlarm.getTimeString() : "WYŁ");
+                break;
+            case CoverNotifView.MODE_CALL:
+                v.setCallState(theme, bi.pct);
+                lastStatus = (CoverCallController.callState == CoverCallController.STATE_RINGING ? "Połączenie: " : "Rozmowa: ")
+                        + CoverCallController.getDisplayCaller(appCtx);
                 break;
             default:
                 if (currentItems.isEmpty()) {

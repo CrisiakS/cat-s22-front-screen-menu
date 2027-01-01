@@ -151,6 +151,22 @@ public class CoverKeyAccessibilityService extends AccessibilityService {
             return true;
         }
 
+        // If a phone call is RINGING or ACTIVE on the cover screen, map 3 side buttons directly!
+        // Ringing: Yellow = Answer on Speaker, Vol+ = Silence Ringer, Vol- = Decline
+        // Active:  Yellow = End Call,          Vol+ = Toggle Speaker, Vol- = Toggle Mic Mute
+        if (CoverCallController.isCallScreenActive()) {
+            if (action == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                if (isYellowPtt) {
+                    CoverPopupController.onCallButton(this, 0);
+                } else if (isVolUp) {
+                    CoverPopupController.onCallButton(this, -1);
+                } else if (isVolDown) {
+                    CoverPopupController.onCallButton(this, 1);
+                }
+            }
+            return true;
+        }
+
         // ESCAPE '97 Platformer (crisp v1 controls):
         // Vol- (Top-Left) = hold LEFT, Vol+ (Top-Right) = hold RIGHT (no screen sleep!),
         // Yellow (Bottom) = instant JUMP on ACTION_DOWN (hold 750ms = return to Menu).
