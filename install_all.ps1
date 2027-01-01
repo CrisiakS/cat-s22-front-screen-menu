@@ -1,13 +1,10 @@
 $ErrorActionPreference = "Continue"
 $root = $PSScriptRoot
 
-Write-Host "=== Instalacja pakietu Cat S22 Flip ==="
-adb install -r "$root\APK\CoverNotifier-v4.6.apk"
-adb install -r "$root\APK\CatProCam-v1.0.apk"
-adb install -r "$root\APK\CatFiles-v1.0.apk"
-adb install -r "$root\APK\NY97Launcher-v1.0.apk"
+Write-Host "=== Installing Cat S22 Front-Screen Menu v4.6.1 ==="
+adb install -r "$root\APK\CatS22FrontScreenMenu-v4.6.1.apk"
 
-Write-Host "=== Nadawanie uprawnien ==="
+Write-Host "=== Granting runtime permissions ==="
 @'
 pm grant com.cats22.covernotifier android.permission.CAMERA 2>&1
 pm grant com.cats22.covernotifier android.permission.RECORD_AUDIO 2>&1
@@ -23,18 +20,6 @@ UID_CN=$(dumpsys package com.cats22.covernotifier | grep -m1 "userId=" | sed 's/
 if [ -n "$UID_CN" ]; then
   cmd netpolicy add restrict-background-whitelist $UID_CN 2>&1
 fi
-
-pm grant com.cats22.procam android.permission.CAMERA 2>&1
-pm grant com.cats22.ny97launcher android.permission.CAMERA 2>&1
-pm grant com.cats22.files android.permission.READ_EXTERNAL_STORAGE 2>&1
-pm grant com.cats22.files android.permission.WRITE_EXTERNAL_STORAGE 2>&1
-cmd appops set com.cats22.files MANAGE_EXTERNAL_STORAGE allow 2>&1
 '@ | adb shell
 
-$localMap = "$root\cat-s22-cover-notifier\tools\moja_okolica.c22map"
-if (Test-Path $localMap) {
-    Write-Host "=== Wgrywanie mapy offline moja_okolica.c22map ==="
-    adb push $localMap "/sdcard/Android/data/com.cats22.covernotifier/files/maps/moja_okolica.c22map"
-}
-
-Write-Host "GOTOWE! (Po resecie fabrycznym wlacz tez w Ustawieniach: Dostep do powiadomien + Ulatwienia dostepu dla Cover Notifier.)"
+Write-Host "DONE! Enable Notification Access and Accessibility Service for 'Cat S22 Front-Screen Menu' in Android Settings."

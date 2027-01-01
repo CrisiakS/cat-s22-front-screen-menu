@@ -1,54 +1,112 @@
-# Cat S22 Flip — Escape '97 (USPF-97) Custom Suite
+# Cat S22 Front-Screen Menu
 
-> **A complete, zero-bloat, Escape from New York (1981) CRT ecosystem for the Cat S22 Flip** — turning the 128×128 external cover screen and 2.8" internal display into a retro tactical handheld with offline vector GPS, A* walking routing, 3-button arcade games, native clock/alarm sync, and a phosphor-green Home Launcher.
+> **Turn the tiny 128×128 external cover display of the Cat S22 Flip into a full-featured, 3-button retro CRT Mini-OS** — inspired by *Escape from New York (1981 / USPF-97)*, with offline vector GPS & A\* walking navigation, 3-button & accelerometer arcade games, native Google Clock alarm sync, kitchen timer, weather, 5MP cover selfie camera, voice recorder, and 9 switchable themes.
 
-[![Platform](https://img.shields.io/badge/Device-Cat%20S22%20Flip%20(Android%2011%20Go)-33FF66?style=for-the-badge&logo=android&logoColor=000)](APK/)
-[![Cover OS](https://img.shields.io/badge/Cover%20Notifier-v4.6-FF2A2A?style=for-the-badge)](APK/CoverNotifier-v4.6.apk)
-[![Launcher](https://img.shields.io/badge/NY%20'97%20OS-v1.0-FACC15?style=for-the-badge)](APK/NY97Launcher-v1.0.apk)
+[![Device](https://img.shields.io/badge/Device-Cat%20S22%20Flip%20(Android%2011%20Go)-33FF66?style=for-the-badge&logo=android&logoColor=000)](APK/CatS22FrontScreenMenu-v4.6.1.apk)
+[![Version](https://img.shields.io/badge/Release-v4.6.1-FF2A2A?style=for-the-badge)](APK/CatS22FrontScreenMenu-v4.6.1.apk)
+[![Languages](https://img.shields.io/badge/Languages-EN%20%2F%20PL-FACC15?style=for-the-badge)](#-system-settings)
 [![License](https://img.shields.io/badge/License-MIT-2CF2FF?style=for-the-badge)](LICENSE)
 
 ---
 
-## Included Applications (`APK/`)
+## Screenshots
 
-| App | Version | Size | Description |
-| :--- | :---: | :---: | :--- |
-| **[Cover Notifier](APK/CoverNotifier-v4.6.apk)** | `v4.6` | ~685 KB | Full **128×128 Cover Mini-OS** controlled by the 3 side buttons (`Vol+`, `Vol−`, `Yellow PTT`). Bilingual **EN / PL**, 9 retro themes (including *Escape '97 NY*), organized into counted subfolders (`GAMES [3]`, `TOOLS [4]`, `MEDIA [3]`). |
-| **[NY '97 OS Launcher](APK/NY97Launcher-v1.0.apk)** | `v1.0` | ~66 KB | Lightweight **Home Launcher** for the 480×640 main display. 4 CRT phosphor palettes, Manhattan '97 radar HUD, live stock Clock alarm, 3×3 speed-dial mapped to physical keys `1–9`, app directory on `0`, torch on `*`, ringer on `#`. |
-| **[Cat ProCam](APK/CatProCam-v1.0.apk)** | `v1.0` | ~38 KB | Crisp Camera2 `LEVEL_3` camera app with `HQ`, `NR 4x`, `HDR 3x`, `FILM`, `B&W` modes and cover-screen preview support. |
-| **[Cat Files](APK/CatFiles-v1.0.apk)** | `v1.0` | ~29 KB | Fast, offline D-Pad & touch file manager with built-in image, audio, and text viewers. |
+<p align="center">
+  <img src="docs/screenshots/menu_folders.png" width="180" alt="USPF-97 Folder Menu" />
+  <img src="docs/screenshots/gps_offline.png" width="180" alt="Offline Vector GPS '97 with A* Routing" />
+  <img src="docs/screenshots/maze_game.png" width="180" alt="Maze '97 Tilt-Ball Labyrinth" />
+  <img src="docs/screenshots/timer_clock.png" width="180" alt="Kitchen Timer '97" />
+</p>
 
----
-
-## Cover Mini-OS Highlights (`Cover Notifier v4.6`)
-
-- **Smart Notifications & Idle HUD:** Wake directly onto the custom cover screen; scroll with `Vol±`, double-press `Yellow` to disintegrate notifications with a pixel-dust animation. Shows exact battery %, live weather icon/temp, and next system alarm bell (only when set).
-- **Offline Vector `GPS '97`:** High-accuracy GNSS+Fused location, north-up vector map with buildings, footpaths, road shields, mini-compass, Snap-to-Road, **100% offline A\* walking routing**, 3-button map browser & target picker, on-device OSM `.c22map` downloader, plus **Fake Map Demo Mode** (`SYSTEM → FAKE MAP`) preloaded with Manhattan '97 (13,341 ways).
-- **Counted Subfolders (`EN` & `PL`):**
-  - **`GAMES [3]`:** **Tetris '97** (with Hard Drop), **Escape '97** (sideways rooftop platformer), **Maze '97** (6-level accelerometer tilt-ball labyrinth with zero-tilt calibration).
-  - **`TOOLS [4]`:** **Alarm** (100% native Google Clock sync via `AlarmManager` & `SET_ALARM`), **Kitchen Timer** (`1–90 min` countdown with haptic alert), **Weather** (Open-Meteo current + 3-day forecast), **Walk + Barometer**.
-  - **`MEDIA [3]`:** **Selfie 5MP** (live rear camera preview on the 128×128 cover screen!), **Voice Recorder** (`.m4a` with VU meter), **Sand 360°** (real-time accelerometer grain physics).
-  - **`SYSTEM`:** Live Theme switcher (9 themes), **PL / EN** language toggle, **Fake Map** demo launcher, Road Snap toggle, Screen timeout, Battery & Barometer diagnostics.
-- **Universal Instant Screen-Off:** Hold `Vol−` (~460 ms) in any cover app to lock/turn off the cover screen immediately.
+<p align="center">
+  <sub><b>1.</b> Counted Folder Menu (<code>GAMES [3]</code>, <code>TOOLS [4]</code>, <code>MEDIA [3]</code>) · <b>2.</b> Offline Vector GPS '97 + A* Route · <b>3.</b> Tilt-Ball Maze '97 · <b>4.</b> 7-Segment Kitchen Timer</sub>
+</p>
 
 ---
 
-## Quick USB Install (ADB)
+## Why This App?
 
-Connect your **Cat S22 Flip** with USB Debugging enabled and run:
+By default, the **Cat S22 Flip**'s external 128×128 screen only shows a basic clock and truncated notification icons — and it has **no touchscreen**. **Cat S22 Front-Screen Menu** replaces that idle screen with a crisp, zero-bloat Mini-OS operated entirely with the phone's **3 physical side buttons** (`Vol+`, `Vol−`, and the side `Yellow PTT` key), plus built-in **accelerometer** and **barometer** sensors — with **zero background battery drain** when the cover screen is off.
+
+---
+
+## Menu Structure & Features
+
+Everything is neatly organized into a 6-item root menu with **counted subfolders** (available in **English** and **Polish**):
+
+### 1. Notifications & Smart Idle HUD
+- Wakes directly onto the custom cover screen on a single press of the `Yellow` key.
+- Displays sender, app icon, message preview, exact battery %, live weather icon & temperature, and a conditional alarm bell icon (shown **only** when a system alarm is active).
+- Scroll alerts with `Vol+` / `Vol−`, double-click `Yellow` to dismiss with a retro **pixel-dust disintegration animation** and subtle haptic feedback.
+
+### 2. Offline Vector `GPS '97`
+- **100% offline vector map engine** (`.c22map` binary format) showing roads, footpaths, parks, water, wireframe buildings, road shields, and street labels.
+- **High-accuracy fused GNSS + Cellular positioning**, north-up orientation, tactical mini-compass, and optional **Snap-to-Road**.
+- **Offline A\* walking router:** pick any target using the 3-button panning X/Y radar crosshair and get a glowing crimson walking route along real streets and footpaths.
+- **On-device OSM downloader:** download a 5 km local walking map right from the cover screen (`2× Yellow → Vol+`), or download huge multi-sector regions in the companion main-screen app.
+- **Fake Map Demo Mode (`SYSTEM → FAKE MAP`):** instantly launches a live **Manhattan '97** demo (13,341 preloaded vector ways + A\* route) so you can showcase offline navigation anywhere indoors.
+
+### 3. `GAMES [3]`
+- **`TETRIS '97`:** Classic 3-button Tetris (`Vol+` left, `Vol−` right, `Yellow` rotate, short-hold `Yellow` = Hard Drop) with persistent high score.
+- **`ESCAPE '97`:** Sideways rooftop platformer (rotate the closed phone 90° clockwise: `Vol−` left, `Vol+` right, `Yellow` instant Jump + Double Jump) with moving platforms, patrolling drones, laser spikes, and extraction helipads.
+- **`MAZE '97`:** 6 handcrafted **accelerometer tilt-ball labyrinth levels** — tilt the phone to roll the steel ball past crimson trap holes to the target. Press `Yellow` anytime to calibrate your current angle as flat zero.
+
+### 4. `TOOLS [4]`
+- **`ALARM`:** 100% native integration with the built-in **Google Clock** (`AlarmManager.getNextAlarmClock()`, `ACTION_SET_ALARM`, `ACTION_DISMISS_ALARM`) — supports multiple alarms with zero overlap.
+- **`TIMER`:** Kitchen countdown timer (`1–90 min`) with 7-segment display, progress bar, and rhythmic vibration alert when time runs out.
+- **`WEATHER`:** Open-Meteo current conditions, wind, rain probability, local barometer reading, and 3-day forecast.
+- **`WALK`:** Step counter, distance, elapsed time, calories, and live **ICP-10100 barometer** pressure & elevation delta.
+
+### 5. `MEDIA [3]`
+- **`SELFIE 5MP`:** Live rear-camera optical viewfinder right on the 128×128 cover screen (`Vol+` 0s/3s timer, `Vol−` flash, `Yellow` snap).
+- **`RECORDER`:** One-press `.m4a` voice note recorder with live 10-column LED VU meter.
+- **`SAND 360°`:** Real-time 2D accelerometer sand particle physics with adjustable density and grain size.
+
+### 6. `SYSTEM` Settings
+- **`THEME`:** Switch live between **9 retro themes** (*Escape '97 NY*, *Nokia 3310 LCD*, *Casio F-91W*, *Mac OS 1984*, *Nothing / TE*, *Pager Amber*, *Playdate 1-Bit*, *Leica / Braun*, *Keitai '04 VFD*).
+- **`LANG`:** Instant **`EN` / `PL`** language switch across all cover apps.
+- **`FAKE MAP`:** Toggle Manhattan '97 offline GPS demo mode.
+- **`ROAD SNAP`:** Toggle GPS Snap-to-Road.
+- **`SCREEN`:** Cover display timeout (`6s / 10s / 15s / 30s`).
+- **`INFO`:** Live battery % and temperature readout.
+
+---
+
+## 3-Button Controls Cheat Sheet
+
+| Action | Button |
+| :--- | :--- |
+| Wake custom cover screen | Short press **Yellow** |
+| Open / Close Menu (or exit subfolder) | Hold **Yellow** (`~420 ms`) |
+| **Instant screen-off** (from any cover app) | Hold **Vol−** (`~460 ms`) |
+| Scroll Menu / Notifications / Zoom GPS | **Vol+** / **Vol−** |
+| Dismiss notification | **2× Short Yellow** |
+
+---
+
+## Installation (USB / ADB)
+
+1. Download **[CatS22FrontScreenMenu-v4.6.1.apk](APK/CatS22FrontScreenMenu-v4.6.1.apk)** (or clone this repo).
+2. Connect your Cat S22 Flip with **USB Debugging** enabled and run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File ".\install_all.ps1"
 ```
 
-After first install, enable **Notification Access** and **Accessibility Service** (`Cover Notifier`) in Android Settings.
+3. On the phone, open **Settings** and enable:
+   - **Notification Access** → `Cat S22 Front-Screen Menu`
+   - **Accessibility** → `Cat S22 Front-Screen Menu`
 
 ---
 
 ## Building from Source
 
-Each app (`cat-s22-cover-notifier/`, `cat-s22-ny97-launcher/`, `cat-s22-procam/`, `cat-s22-files/`) is pure **Java 8 + Android SDK 30** with zero Gradle bloat — just run its `build.ps1` script.
+Pure **Java 8 + Android SDK 30** (no Gradle required):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File ".\cat-s22-cover-notifier\build.ps1"
+```
 
 ---
 
-*Built for Cat S22 Flip · Zero background battery drain · 100% open source (MIT).*
+*Built specifically for the Cat S22 Flip · MIT License.*

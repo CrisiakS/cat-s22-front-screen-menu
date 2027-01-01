@@ -3,202 +3,103 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CAT S22 FLIP // ESCAPE '97 OS SUITE</title>
+<title>Cat S22 Front-Screen Menu // 128×128 Cover Mini-OS</title>
 <style>
   :root {
-    --bg: #010703;
-    --panel: #04140a;
-    --panel-hi: #0a2d17;
-    --green: #33ff66;
-    --bright: #c8ffd8;
-    --dim: #146630;
-    --grid: #092412;
-    --amber: #facc15;
-    --red: #ff2a2a;
-    --cyan: #2cf2ff;
+    --bg: #010703; --panel: #04140a; --panel-hi: #0a2d17;
+    --green: #33ff66; --bright: #c8ffd8; --dim: #146630;
+    --grid: #092412; --amber: #facc15; --red: #ff2a2a;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: var(--bg);
-    color: var(--green);
-    font-family: "Courier New", Consolas, monospace;
-    line-height: 1.5;
-    min-height: 100vh;
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 28px 28px;
-    overflow-x: hidden;
+    background: var(--bg); color: var(--green);
+    font-family: "Courier New", Consolas, monospace; line-height: 1.5; min-height: 100vh;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px; overflow-x: hidden;
   }
-  /* Subtle CRT scanline sheen */
   body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-      0deg,
-      rgba(0,0,0,0.16) 0px,
-      rgba(0,0,0,0.16) 1px,
-      transparent 1px,
-      transparent 3px
-    );
-    z-index: 999;
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 999;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 1px, transparent 1px, transparent 3px);
   }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 20px 18px 64px; }
-
-  /* Top USPF-97 HUD Bar */
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 20px 18px 64px; }
   .topbar {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-    border: 1px solid var(--green); background: var(--panel);
-    padding: 10px 14px; margin-bottom: 28px;
-    box-shadow: 0 0 18px rgba(51,255,102,0.12);
+    border: 1px solid var(--green); background: var(--panel); padding: 10px 14px; margin-bottom: 28px;
   }
-  .brand { font-weight: 700; letter-spacing: 2px; color: var(--bright); font-size: 14px; }
+  .brand { font-weight: 700; letter-spacing: 1.5px; color: var(--bright); font-size: 14px; }
   .brand span { color: var(--red); }
   .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .btn-chip {
     background: var(--bg); color: var(--green); border: 1px solid var(--dim);
-    padding: 5px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
-    text-decoration: none; transition: 0.15s;
+    padding: 5px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none;
   }
-  .btn-chip:hover, .btn-chip.active {
-    background: var(--panel-hi); border-color: var(--green); color: var(--bright);
-    box-shadow: 0 0 10px rgba(51,255,102,0.28);
-  }
-
-  /* Hero Grid */
-  .hero {
-    display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 24px; align-items: center;
-    margin-bottom: 36px;
-  }
+  .btn-chip:hover, .btn-chip.active { background: var(--panel-hi); border-color: var(--green); color: var(--bright); }
+  .hero { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 24px; align-items: center; margin-bottom: 34px; }
   @media (max-width: 780px) { .hero { grid-template-columns: 1fr; } }
-
   .tag {
     display: inline-block; border: 1px solid var(--red); color: var(--red);
-    background: rgba(255,42,42,0.08); padding: 2px 8px; font-size: 11px; font-weight: 700;
-    letter-spacing: 1.5px; margin-bottom: 12px;
+    background: rgba(255,42,42,0.08); padding: 2px 8px; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; margin-bottom: 12px;
   }
-  h1 {
-    font-size: clamp(26px, 4.4vw, 42px); line-height: 1.12; color: var(--bright);
-    text-shadow: 0 0 14px rgba(51,255,102,0.35); margin-bottom: 14px;
-  }
+  h1 { font-size: clamp(26px, 4.2vw, 40px); line-height: 1.12; color: var(--bright); text-shadow: 0 0 14px rgba(51,255,102,0.35); margin-bottom: 14px; }
   .lead { color: #8ee8a6; font-size: 14px; margin-bottom: 20px; max-width: 560px; }
   .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
   .btn-primary {
     background: var(--green); color: #010a04; border: 1px solid var(--bright);
-    padding: 11px 18px; font: inherit; font-weight: 700; font-size: 13px;
-    text-decoration: none; letter-spacing: 1px; cursor: pointer;
+    padding: 11px 18px; font: inherit; font-weight: 700; font-size: 13px; text-decoration: none; letter-spacing: 1px;
     box-shadow: 0 0 16px rgba(51,255,102,0.35);
   }
   .btn-primary:hover { background: var(--bright); }
-  .btn-sec {
-    background: var(--panel); color: var(--amber); border: 1px solid var(--amber);
-    padding: 11px 16px; font: inherit; font-weight: 700; font-size: 13px;
-    text-decoration: none; letter-spacing: 1px;
-  }
-  .btn-sec:hover { background: rgba(250,204,21,0.14); }
-
-  /* Interactive 128x128 Cover Simulator */
-  .sim-box {
-    border: 1px solid var(--green); background: var(--panel); padding: 16px;
-    display: flex; flex-direction: column; align-items: center; gap: 12px;
-    position: relative;
-  }
-  .sim-bezel {
-    background: #111512; border: 3px solid #2b332d; padding: 14px;
-    box-shadow: inset 0 0 18px #000, 0 0 24px rgba(51,255,102,0.15);
-    display: flex; flex-direction: column; align-items: center; gap: 8px;
-  }
+  .btn-sec { background: var(--panel); color: var(--amber); border: 1px solid var(--amber); padding: 11px 16px; font: inherit; font-weight: 700; font-size: 13px; text-decoration: none; }
+  .sim-box { border: 1px solid var(--green); background: var(--panel); padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .sim-bezel { background: #111512; border: 3px solid #2b332d; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .sim-label { font-size: 10px; color: var(--dim); letter-spacing: 2px; }
-  canvas#coverSim {
-    width: 192px; height: 192px; image-rendering: pixelated;
-    border: 2px solid var(--dim); background: #000603;
-  }
+  canvas#coverSim { width: 192px; height: 192px; image-rendering: pixelated; border: 2px solid var(--dim); background: #000603; }
   .sim-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-  .sim-tab {
-    background: var(--bg); color: var(--green); border: 1px solid var(--dim);
-    padding: 4px 8px; font: inherit; font-size: 11px; cursor: pointer;
-  }
+  .sim-tab { background: var(--bg); color: var(--green); border: 1px solid var(--dim); padding: 4px 8px; font: inherit; font-size: 11px; cursor: pointer; }
   .sim-tab.active, .sim-tab:hover { border-color: var(--amber); color: var(--amber); }
-
-  /* Sections */
-  h2 {
-    font-size: 18px; color: var(--bright); letter-spacing: 2px;
-    border-left: 4px solid var(--red); padding-left: 10px; margin: 34px 0 16px;
-  }
-  .cards {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px;
-  }
-  .card {
-    border: 1px solid var(--dim); background: var(--panel); padding: 15px;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
-    transition: 0.15s;
-  }
-  .card:hover { border-color: var(--green); box-shadow: 0 0 16px rgba(51,255,102,0.14); }
-  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .card h3 { font-size: 15px; color: var(--bright); }
-  .ver { font-size: 11px; color: var(--amber); border: 1px solid var(--amber); padding: 1px 5px; }
+  h2 { font-size: 18px; color: var(--bright); letter-spacing: 2px; border-left: 4px solid var(--red); padding-left: 10px; margin: 34px 0 16px; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .shot { border: 1px solid var(--dim); background: var(--panel); padding: 10px; text-align: center; }
+  .shot img { width: 100%; max-width: 192px; image-rendering: pixelated; border: 1px solid var(--green); display: block; margin: 0 auto 8px; }
+  .shot span { font-size: 11.5px; color: var(--bright); font-weight: 700; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .card { border: 1px solid var(--dim); background: var(--panel); padding: 14px; }
+  .card h3 { font-size: 14px; color: var(--amber); margin-bottom: 6px; }
   .card p { font-size: 12.5px; color: #8ee8a6; }
-  .dl-link {
-    display: block; text-align: center; background: var(--bg); color: var(--green);
-    border: 1px solid var(--green); padding: 7px 10px; font-size: 12px; font-weight: 700;
-    text-decoration: none;
-  }
-  .dl-link:hover { background: var(--green); color: #010a04; }
-
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
-
-  .term {
-    border: 1px solid var(--dim); background: #010a04; padding: 14px; font-size: 12.5px;
-  }
-  .term ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
-  .term li::before { content: "> "; color: var(--red); font-weight: 700; }
-  .code-block {
-    background: #000803; border: 1px solid var(--green); padding: 12px 14px;
-    font-size: 12.5px; color: var(--bright); overflow-x: auto; display: flex;
-    justify-content: space-between; align-items: center; gap: 12px;
-  }
-  footer {
-    margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--dim);
-    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-    font-size: 11.5px; color: var(--dim);
-  }
-  footer a { color: var(--green); text-decoration: none; }
+  .code-block { background: #000803; border: 1px solid var(--green); padding: 12px 14px; font-size: 12.5px; color: var(--bright); overflow-x: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--dim); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--dim); }
 </style>
 </head>
 <body>
 <div class="wrap">
-
   <header class="topbar">
-    <div class="brand">USPF<span>·</span>97 // CAT S22 FLIP SUITE</div>
+    <div class="brand">CAT S22<span>·</span>FRONT-SCREEN MENU</div>
     <div class="top-actions">
       <button class="btn-chip active" id="langEn" onclick="setLang('en')">EN</button>
       <button class="btn-chip" id="langPl" onclick="setLang('pl')">PL</button>
-      <a class="btn-chip" href="#downloads" data-en="DOWNLOAD APKs" data-pl="POBIERZ APK">DOWNLOAD APKs</a>
-      <a class="btn-chip" href="#install" data-en="ADB INSTALL" data-pl="INSTALACJA ADB">ADB INSTALL</a>
+      <a class="btn-chip" href="#shots" data-en="SCREENSHOTS" data-pl="ZRZUTY">SCREENSHOTS</a>
+      <a class="btn-chip" href="#install" data-en="INSTALL" data-pl="INSTALACJA">INSTALL</a>
     </div>
   </header>
 
   <section class="hero">
     <div>
-      <div class="tag">ANDROID 11 GO // 128×128 COVER OS + 480×640 LAUNCHER</div>
-      <h1 data-en="ESCAPE '97 OS FOR CAT S22 FLIP" data-pl="ESCAPE '97 OS DLA CAT S22 FLIP">ESCAPE '97 OS FOR CAT S22 FLIP</h1>
+      <div class="tag">CAT S22 FLIP // 128×128 COVER MINI-OS // v4.6.1</div>
+      <h1 data-en="CAT S22 FRONT-SCREEN MENU" data-pl="CAT S22 FRONT-SCREEN MENU">CAT S22 FRONT-SCREEN MENU</h1>
       <p class="lead"
-         data-en="Turn your rugged Cat S22 Flip into a 1981 Escape from New York tactical terminal. Offline vector GPS with A* walking routing, 3-button arcade games, tilt-ball labyrinth, native Google Clock sync, 5MP cover selfie viewfinder, and a 66 KB CRT Home Launcher."
-         data-pl="Zamień swojego Cat S22 Flip w taktyczny terminal CRT z Ucieczki z Nowego Jorku (1981). Wektorowy GPS offline z routingiem pieszym A*, gry na 3 przyciski i akcelerometr, pełna synchronizacja z Zegarem Google, podgląd selfie 5MP na klapce oraz lekka nakładka NY '97 OS (66 KB).">
-        Turn your rugged Cat S22 Flip into a 1981 Escape from New York tactical terminal. Offline vector GPS with A* walking routing, 3-button arcade games, tilt-ball labyrinth, native Google Clock sync, 5MP cover selfie viewfinder, and a 66 KB CRT Home Launcher.
+         data-en="A complete 3-button CRT Mini-OS for the Cat S22 Flip's 128×128 external display. Offline vector GPS '97 with A* walking routing, counted subfolders, 9 themes, EN/PL language switch, native Google Clock alarm sync, kitchen timer, weather, 5MP cover selfie camera, and 3 built-in arcade games."
+         data-pl="Pełny, 3-przyciskowy Mini-OS CRT na zewnętrzny ekranik 128×128 w Cat S22 Flip. Wektorowy GPS '97 offline z trasami pieszymi A*, podfoldery z licznikami, 9 motywów, język EN/PL, synchronizacja z Zegarem Google, minutnik kuchenny, pogoda, podgląd selfie 5MP i 3 wbudowane gry.">
+        A complete 3-button CRT Mini-OS for the Cat S22 Flip's 128×128 external display. Offline vector GPS '97 with A* walking routing, counted subfolders, 9 themes, EN/PL language switch, native Google Clock alarm sync, kitchen timer, weather, 5MP cover selfie camera, and 3 built-in arcade games.
       </p>
       <div class="cta-row">
-        <a class="btn-primary" href="apk/CoverNotifier-v4.6.apk" download data-en="▼ DOWNLOAD COVER OS v4.6" data-pl="▼ POBIERZ COVER OS v4.6">▼ DOWNLOAD COVER OS v4.6</a>
-        <a class="btn-sec" href="apk/NY97Launcher-v1.0.apk" download data-en="▼ NY '97 LAUNCHER v1.0" data-pl="▼ NAKŁADKA NY '97 v1.0">▼ NY '97 LAUNCHER v1.0</a>
+        <a class="btn-primary" href="apk/CatS22FrontScreenMenu-v4.6.1.apk" download data-en="▼ DOWNLOAD APK v4.6.1 (685 KB)" data-pl="▼ POBIERZ APK v4.6.1 (685 KB)">▼ DOWNLOAD APK v4.6.1 (685 KB)</a>
+        <a class="btn-sec" href="#install" data-en="ADB INSTALL GUIDE" data-pl="INSTRUKCJA ADB">ADB INSTALL GUIDE</a>
       </div>
     </div>
 
     <div class="sim-box">
       <div class="sim-bezel">
-        <div class="sim-label">CAT S22 // 128×128 COVER DISPLAY</div>
+        <div class="sim-label">LIVE 128×128 SIMULATOR</div>
         <canvas id="coverSim" width="128" height="128"></canvas>
       </div>
       <div class="sim-tabs">
@@ -211,194 +112,95 @@
     </div>
   </section>
 
-  <h2 id="downloads" data-en="01 // SIGNED APK PACKAGES" data-pl="01 // GOTOWE PAKIETY APK">01 // SIGNED APK PACKAGES</h2>
+  <h2 id="shots" data-en="01 // SCREENSHOTS (128×128 CRT)" data-pl="01 // ZRZUTY EKRANU (128×128 CRT)">01 // SCREENSHOTS (128×128 CRT)</h2>
+  <section class="shots">
+    <div class="shot"><img src="screenshots/menu_folders.png" alt="Folder Menu" /><span data-en="COUNTED FOLDER MENU" data-pl="MENU Z PODFOLDERAMI">COUNTED FOLDER MENU</span></div>
+    <div class="shot"><img src="screenshots/gps_offline.png" alt="Offline GPS" /><span data-en="OFFLINE VECTOR GPS '97" data-pl="WEKTOROWY GPS '97 OFFLINE">OFFLINE VECTOR GPS '97</span></div>
+    <div class="shot"><img src="screenshots/maze_game.png" alt="Tilt Maze" /><span data-en="TILT-BALL MAZE '97" data-pl="LABIRYNT '97 (AKCELEROMETR)">TILT-BALL MAZE '97</span></div>
+    <div class="shot"><img src="screenshots/timer_clock.png" alt="Kitchen Timer" /><span data-en="7-SEG KITCHEN TIMER" data-pl="MINUTNIK KUCHENNY">7-SEG KITCHEN TIMER</span></div>
+  </section>
+
+  <h2 data-en="02 // BUILT-IN SUBFOLDERS" data-pl="02 // WBUDOWANE PODFOLDERY">02 // BUILT-IN SUBFOLDERS</h2>
   <section class="cards">
-    <div class="card">
-      <div>
-        <div class="card-head"><h3>Cover Notifier</h3><span class="ver">v4.6</span></div>
-        <p data-en="Full 128×128 Cover Mini-OS: offline vector GPS '97 + A* router + Manhattan demo, 9 themes, EN/PL, counted folders (GAMES [3], TOOLS [4], MEDIA [3]), Kitchen Timer, native Google Clock alarm, Weather, Selfie 5MP, Recorder, Sand 360°."
-           data-pl="Pełny Mini-OS na ekranik 128×128: wektorowy GPS '97 offline + trasy A* + Fake Mapa NY '97, 9 motywów, PL/EN, podfoldery (GRY [3], NARZĘDZIA [4], MEDIA [3]), Timer, Budzik z Zegara Google, Pogoda, Selfie 5MP, Dyktafon, Piasek 360°.">
-          Full 128×128 Cover Mini-OS: offline vector GPS '97 + A* router + Manhattan demo, 9 themes, EN/PL, counted folders (GAMES [3], TOOLS [4], MEDIA [3]), Kitchen Timer, native Google Clock alarm, Weather, Selfie 5MP, Recorder, Sand 360°.
-        </p>
-      </div>
-      <a class="dl-link" href="apk/CoverNotifier-v4.6.apk" download>▼ CoverNotifier-v4.6.apk (685 KB)</a>
-    </div>
-
-    <div class="card">
-      <div>
-        <div class="card-head"><h3>NY '97 OS Launcher</h3><span class="ver">v1.0</span></div>
-        <p data-en="CRT Home Launcher for the 480×640 main screen. 4 phosphor palettes, Manhattan '97 radar HUD, 3×3 speed-dial mapped to physical keys 1–9, searchable app drawer on 0, instant torch (*), ringer toggle (#)."
-           data-pl="Nakładka systemowa CRT na główny ekran 480×640. 4 palety fosforowe, radar Manhattan '97, siatka 3×3 pod fizyczne klawisze 1–9, katalog aplikacji (0), latarka (*), profil dźwięku (#).">
-          CRT Home Launcher for the 480×640 main screen. 4 phosphor palettes, Manhattan '97 radar HUD, 3×3 speed-dial mapped to physical keys 1–9, searchable app drawer on 0, instant torch (*), ringer toggle (#).
-        </p>
-      </div>
-      <a class="dl-link" href="apk/NY97Launcher-v1.0.apk" download>▼ NY97Launcher-v1.0.apk (66 KB)</a>
-    </div>
-
-    <div class="card">
-      <div>
-        <div class="card-head"><h3>Cat ProCam</h3><span class="ver">v1.0</span></div>
-        <p data-en="Lightweight Camera2 LEVEL_3 app built for the Cat S22 Flip sensor with HQ, NR 4x, HDR 3x, FILM and B&W modes."
-           data-pl="Lekki aparat Camera2 LEVEL_3 pod matrycę Cat S22 Flip z trybami HQ, NR 4x, HDR 3x, FILM i B&W.">
-          Lightweight Camera2 LEVEL_3 app built for the Cat S22 Flip sensor with HQ, NR 4x, HDR 3x, FILM and B&W modes.
-        </p>
-      </div>
-      <a class="dl-link" href="apk/CatProCam-v1.0.apk" download>▼ CatProCam-v1.0.apk (38 KB)</a>
-    </div>
-
-    <div class="card">
-      <div>
-        <div class="card-head"><h3>Cat Files</h3><span class="ver">v1.0</span></div>
-        <p data-en="Ultra-fast offline file manager for physical D-Pad & touchscreen with built-in image, audio, and text previewers."
-           data-pl="Ultralekki menedżer plików offline pod D-Pad i dotyk z wbudowanym podglądem zdjęć, audio i tekstu.">
-          Ultra-fast offline file manager for physical D-Pad & touchscreen with built-in image, audio, and text previewers.
-        </p>
-      </div>
-      <a class="dl-link" href="apk/CatFiles-v1.0.apk" download>▼ CatFiles-v1.0.apk (29 KB)</a>
-    </div>
+    <div class="card"><h3>GPS '97</h3><p data-en="Offline vector maps (.c22map), A* walking router, Snap-to-Road, mini-compass, 3-button map browser, OSM downloader & Manhattan '97 Fake Map demo." data-pl="Mapy wektorowe offline (.c22map), routing pieszy A*, Snap-to-Road, kompas, przeglądarka map, pobieranie OSM i demo Fake Mapa Manhattan '97.">Offline vector maps (.c22map), A* walking router, Snap-to-Road, mini-compass, 3-button map browser, OSM downloader & Manhattan '97 Fake Map demo.</p></div>
+    <div class="card"><h3>GAMES [3]</h3><p data-en="Tetris '97 (with Hard Drop), Escape '97 (sideways rooftop platformer), and Maze '97 (6-level accelerometer tilt-ball labyrinth with zero-tilt calibration)." data-pl="Tetris '97 (z Hard Dropem), Escape '97 (platformówka bokiem po dachach) oraz Labirynt '97 (6 poziomów na akcelerometrze z kalibracją zera).">Tetris '97 (with Hard Drop), Escape '97 (sideways rooftop platformer), and Maze '97 (6-level accelerometer tilt-ball labyrinth with zero-tilt calibration).</p></div>
+    <div class="card"><h3>TOOLS [4]</h3><p data-en="Native Google Clock Alarm sync, Kitchen Timer (1–90 min), Open-Meteo Weather + 3-day forecast, and Walk pedometer + ICP-10100 Barometer." data-pl="Budzik zsynchronizowany z Zegarem Google, Minutnik kuchenny (1–90 min), Pogoda Open-Meteo + prognoza 3 dni oraz Spacer + Barometr ICP-10100.">Native Google Clock Alarm sync, Kitchen Timer (1–90 min), Open-Meteo Weather + 3-day forecast, and Walk pedometer + ICP-10100 Barometer.</p></div>
+    <div class="card"><h3>MEDIA [3] & SYSTEM</h3><p data-en="5MP rear cover Selfie viewfinder, .m4a Voice Recorder, 360° Sand Physics, plus System Settings: 9 themes, EN/PL switch, Fake Map, Road Snap & timeout." data-pl="Podgląd Selfie 5MP na klapce, Dyktafon .m4a, Piasek 360° oraz System: 9 motywów, przełącznik PL/EN, Fake Mapa, Road Snap i czas ekranu.">5MP rear cover Selfie viewfinder, .m4a Voice Recorder, 360° Sand Physics, plus System Settings: 9 themes, EN/PL switch, Fake Map, Road Snap & timeout.</p></div>
   </section>
 
-  <h2 data-en="02 // 3-BUTTON COVER CONTROLS" data-pl="02 // STEROWANIE 3 PRZYCISKAMI NA KLAPCE">02 // 3-BUTTON COVER CONTROLS</h2>
-  <section class="grid-2">
-    <div class="term">
-      <ul>
-        <li data-en="Short YELLOW (dark screen): wake directly onto custom cover HUD." data-pl="Krótki ŻÓŁTY (wygaszony ekran): budzi od razu własny ekran główny.">Short YELLOW (dark screen): wake directly onto custom cover HUD.</li>
-        <li data-en="Hold YELLOW (420 ms): open / close USPF-97 Menu & subfolders." data-pl="Długi ŻÓŁTY (420 ms): wejście / wyjście z Menu i podfolderów.">Hold YELLOW (420 ms): open / close USPF-97 Menu & subfolders.</li>
-        <li data-en="Hold Vol− (460 ms): instant screen-off in any cover app." data-pl="Długi Vol− (460 ms): natychmiastowe wygaszenie ekranu wszędzie.">Hold Vol− (460 ms): instant screen-off in any cover app.</li>
-        <li data-en="Notifications: Vol± scroll · 2× Yellow = pixel-dust dismiss." data-pl="Powiadomienia: Vol± przewijanie · 2× Żółty = usunięcie w proszek.">Notifications: Vol± scroll · 2× Yellow = pixel-dust dismiss.</li>
-      </ul>
-    </div>
-    <div class="term">
-      <ul>
-        <li data-en="GPS '97: Vol± zoom (45m..5km) · Yellow cycles Map → Telemetry → Offline Maps." data-pl="GPS '97: Vol± zoom (45m..5km) · Żółty: Mapa → Telemetria → Mapy Offline.">GPS '97: Vol± zoom (45m..5km) · Yellow cycles Map → Telemetry → Offline Maps.</li>
-        <li data-en="ESCAPE '97 (rotate 90° CW): Vol− Left · Vol+ Right · Yellow = Jump ×2." data-pl="ESCAPE '97 (obróć w prawo): Vol− Lewo · Vol+ Prawo · Żółty = Skok ×2.">ESCAPE '97 (rotate 90° CW): Vol− Left · Vol+ Right · Yellow = Jump ×2.</li>
-        <li data-en="MAZE '97: tilt phone to roll ball · Yellow = calibrate zero · Vol± = levels 1–6." data-pl="LABIRYNT '97: bujaj telefonem · Żółty = poziom zero · Vol± = poziomy 1–6.">MAZE '97: tilt phone to roll ball · Yellow = calibrate zero · Vol± = levels 1–6.</li>
-        <li data-en="SYSTEM: Theme (9), EN/PL, Fake Map (Manhattan '97 demo), Road Snap, Timeout." data-pl="SYSTEM: Motyw (9), PL/EN, Fake Mapa (demo Manhattan '97), Road Snap, Czas ekranu.">SYSTEM: Theme (9), EN/PL, Fake Map (Manhattan '97 demo), Road Snap, Timeout.</li>
-      </ul>
-    </div>
-  </section>
-
-  <h2 id="install" data-en="03 // ONE-COMMAND USB INSTALL" data-pl="03 // INSTALACJA JEDNYM POLECENIEM (USB)">03 // ONE-COMMAND USB INSTALL</h2>
+  <h2 id="install" data-en="03 // QUICK USB INSTALL (ADB)" data-pl="03 // SZYBKA INSTALACJA PO USB (ADB)">03 // QUICK USB INSTALL (ADB)</h2>
   <div class="code-block">
     <code id="installCmd">powershell -ExecutionPolicy Bypass -File ".\install_all.ps1"</code>
     <button class="btn-chip" onclick="copyCmd(this)" data-en="COPY" data-pl="KOPIUJ">COPY</button>
   </div>
 
   <footer>
-    <span>USPF-97 // CAT S22 FLIP CUSTOM ECOSYSTEM · MIT LICENSE</span>
+    <span>CAT S22 FRONT-SCREEN MENU · MIT LICENSE</span>
     <span>PURE JAVA 8 · ZERO BACKGROUND BATTERY DRAIN</span>
   </footer>
 </div>
 
 <script>
   let curScreen = 'gps', t = 0;
-  const cv = document.getElementById('coverSim');
-  const ctx = cv.getContext('2d');
-
+  const ctx = document.getElementById('coverSim').getContext('2d');
   function setScreen(s, btn) {
     curScreen = s;
     document.querySelectorAll('.sim-tab').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
   }
-
   function setLang(l) {
     document.getElementById('langEn').classList.toggle('active', l === 'en');
     document.getElementById('langPl').classList.toggle('active', l === 'pl');
-    document.querySelectorAll('[data-en]').forEach(el => {
-      el.textContent = el.getAttribute('data-' + l);
-    });
+    document.querySelectorAll('[data-en]').forEach(el => { el.textContent = el.getAttribute('data-' + l); });
   }
-
   function copyCmd(btn) {
     navigator.clipboard.writeText(document.getElementById('installCmd').textContent);
-    const old = btn.textContent;
-    btn.textContent = 'OK ✓';
-    setTimeout(() => btn.textContent = old, 1200);
+    const old = btn.textContent; btn.textContent = 'OK ✓'; setTimeout(() => btn.textContent = old, 1200);
   }
-
   function draw() {
-    t += 0.04;
-    ctx.fillStyle = '#000603';
-    ctx.fillRect(0, 0, 128, 128);
-
+    t += 0.04; ctx.fillStyle = '#000603'; ctx.fillRect(0, 0, 128, 128);
     if (curScreen === 'gps') {
-      // Tactical grid
       ctx.fillStyle = '#062010';
       for (let g = 16; g < 128; g += 24) { ctx.fillRect(g, 14, 1, 100); ctx.fillRect(0, g, 128, 1); }
-      // Wireframe buildings
       ctx.fillStyle = '#052412'; ctx.strokeStyle = '#188540'; ctx.lineWidth = 1;
-      [[14,26,22,18],[46,24,20,16],[80,30,24,18],[18,74,24,20],[76,76,22,18]].forEach(b => {
-        ctx.fillRect(b[0], b[1], b[2], b[3]); ctx.strokeRect(b[0], b[1], b[2], b[3]);
-      });
-      // Streets
-      ctx.strokeStyle = '#33ff66'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0, 62); ctx.lineTo(128, 62); ctx.moveTo(64, 14); ctx.lineTo(64, 114); ctx.stroke();
-      // A* Crimson Walking Route
-      ctx.strokeStyle = '#ff2a2a'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(64, 62); ctx.lineTo(64, 38); ctx.lineTo(96, 38); ctx.stroke();
-      // Target diamond
+      [[14,26,22,18],[46,24,20,16],[80,30,24,18],[18,74,24,20],[76,76,22,18]].forEach(b => { ctx.fillRect(b[0],b[1],b[2],b[3]); ctx.strokeRect(b[0],b[1],b[2],b[3]); });
+      ctx.strokeStyle = '#33ff66'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0,62); ctx.lineTo(128,62); ctx.moveTo(64,14); ctx.lineTo(64,114); ctx.stroke();
+      ctx.strokeStyle = '#ff2a2a'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(64,62); ctx.lineTo(64,38); ctx.lineTo(96,38); ctx.stroke();
       const pulse = Math.sin(t * 5) > 0 ? 4.5 : 3.2;
-      ctx.strokeStyle = '#ff2a2a'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(96, 38 - pulse); ctx.lineTo(96 + pulse, 38); ctx.lineTo(96, 38 + pulse); ctx.lineTo(96 - pulse, 38); ctx.closePath(); ctx.stroke();
-      // Player arrow
-      ctx.fillStyle = '#c8ffd8';
-      ctx.beginPath(); ctx.moveTo(64, 56); ctx.lineTo(68, 66); ctx.lineTo(64, 64); ctx.lineTo(60, 66); ctx.closePath(); ctx.fill();
-      // HUD bars
-      ctx.fillStyle = 'rgba(0,8,4,0.85)'; ctx.fillRect(0, 0, 128, 14); ctx.fillRect(0, 113, 128, 15);
-      ctx.fillStyle = '#33ff66'; ctx.font = 'bold 8px monospace';
-      ctx.fillText('N↑ 95m', 4, 10); ctx.fillStyle = '#c8ffd8'; ctx.fillText('DEMO ±4m', 78, 10);
-      ctx.fillStyle = '#ff2a2a'; ctx.fillText('◆ ROUTE 420m · ~5m', 12, 123);
+      ctx.strokeStyle = '#ff2a2a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(96,38-pulse); ctx.lineTo(96+pulse,38); ctx.lineTo(96,38+pulse); ctx.lineTo(96-pulse,38); ctx.closePath(); ctx.stroke();
+      ctx.fillStyle = '#c8ffd8'; ctx.beginPath(); ctx.moveTo(64,56); ctx.lineTo(68,66); ctx.lineTo(64,64); ctx.lineTo(60,66); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(0,8,4,0.85)'; ctx.fillRect(0,0,128,14); ctx.fillRect(0,113,128,15);
+      ctx.fillStyle = '#33ff66'; ctx.font = 'bold 8px monospace'; ctx.fillText('N↑ 95m', 4, 10);
+      ctx.fillStyle = '#c8ffd8'; ctx.fillText('DEMO ±4m', 78, 10); ctx.fillStyle = '#ff2a2a'; ctx.fillText('◆ ROUTE 420m · ~5m', 12, 123);
     } else if (curScreen === 'menu') {
-      ctx.fillStyle = '#04140a'; ctx.fillRect(0, 0, 128, 15);
-      ctx.fillStyle = '#33ff66'; ctx.font = 'bold 8px monospace'; ctx.fillText('21:45  USPF·MENU  92%', 4, 10);
+      ctx.fillStyle = '#04140a'; ctx.fillRect(0,0,128,15); ctx.fillStyle = '#33ff66'; ctx.font = 'bold 8px monospace'; ctx.fillText('21:45  USPF·MENU  92%', 4, 10);
       ctx.fillStyle = '#146630'; ctx.fillText('02 GPS \'97            N↑', 4, 29);
-      ctx.fillStyle = '#062612'; ctx.fillRect(3, 35, 119, 38);
-      ctx.strokeStyle = '#33ff66'; ctx.strokeRect(3, 35, 119, 38);
-      ctx.fillStyle = '#ff2a2a'; ctx.fillRect(3, 35, 4, 38);
-      ctx.fillStyle = '#facc15'; ctx.fillRect(12, 44, 18, 14);
+      ctx.fillStyle = '#062612'; ctx.fillRect(3,35,119,38); ctx.strokeStyle = '#33ff66'; ctx.strokeRect(3,35,119,38);
+      ctx.fillStyle = '#ff2a2a'; ctx.fillRect(3,35,4,38); ctx.fillStyle = '#facc15'; ctx.fillRect(12,44,18,14);
       ctx.fillStyle = '#c8ffd8'; ctx.font = 'bold 10px monospace'; ctx.fillText('GAMES [3]', 38, 50);
       ctx.fillStyle = '#facc15'; ctx.font = 'bold 8px monospace'; ctx.fillText('3 GAMES · ● OPEN', 38, 65);
-      ctx.fillStyle = '#20a84e'; ctx.fillText('04 TOOLS            [4]>', 4, 86);
-      ctx.fillStyle = '#12682f'; ctx.fillText('05 MEDIA            [3]>', 4, 102);
+      ctx.fillStyle = '#20a84e'; ctx.fillText('04 TOOLS            [4]>', 4, 86); ctx.fillStyle = '#12682f'; ctx.fillText('05 MEDIA            [3]>', 4, 102);
       ctx.fillStyle = '#33ff66'; ctx.fillText('±SCROLL  ●OK       03/06', 4, 122);
     } else if (curScreen === 'maze') {
-      ctx.fillStyle = '#04140a'; ctx.fillRect(0, 0, 128, 14);
-      ctx.fillStyle = '#33ff66'; ctx.font = 'bold 8px monospace'; ctx.fillText('L1/6     00:12       ●0', 4, 10);
-      ctx.strokeStyle = '#33ff66'; ctx.strokeRect(3, 17, 122, 108);
-      ctx.fillStyle = '#09361b'; ctx.fillRect(3, 47, 91, 5); ctx.strokeRect(3, 47, 91, 5);
-      ctx.fillRect(34, 85, 91, 5); ctx.strokeRect(34, 85, 91, 5);
-      [[56,23],[118,68],[60,79],[20,118]].forEach(h => {
-        ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(h[0], h[1], 4, 0, 6.28); ctx.fill();
-        ctx.strokeStyle = '#ff2a2a'; ctx.stroke();
-      });
-      ctx.strokeStyle = '#facc15'; ctx.beginPath(); ctx.arc(112, 111, 5.5, 0, 6.28); ctx.stroke();
+      ctx.fillStyle = '#04140a'; ctx.fillRect(0,0,128,14); ctx.fillStyle = '#33ff66'; ctx.font = 'bold 8px monospace'; ctx.fillText('L1/6     00:12       ●0', 4, 10);
+      ctx.strokeStyle = '#33ff66'; ctx.strokeRect(3,17,122,108); ctx.fillStyle = '#09361b'; ctx.fillRect(3,47,91,5); ctx.strokeRect(3,47,91,5);
+      ctx.fillRect(34,85,91,5); ctx.strokeRect(34,85,91,5);
+      [[56,23],[118,68],[60,79],[20,118]].forEach(h => { ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(h[0],h[1],4,0,6.28); ctx.fill(); ctx.strokeStyle='#ff2a2a'; ctx.stroke(); });
+      ctx.strokeStyle = '#facc15'; ctx.beginPath(); ctx.arc(112,111,5.5,0,6.28); ctx.stroke();
       const bx = 54 + Math.sin(t * 2) * 32, by = 66 + Math.cos(t * 1.4) * 8;
       ctx.fillStyle = '#c8ffd8'; ctx.beginPath(); ctx.arc(bx, by, 3, 0, 6.28); ctx.fill();
     } else if (curScreen === 'escape') {
-      ctx.fillStyle = '#04140a'; ctx.fillRect(0, 0, 128, 13);
-      ctx.fillStyle = '#33ff66'; ctx.font = 'bold 8px monospace'; ctx.fillText('S1 ♥♥♥             0175', 4, 10);
-      ctx.fillStyle = '#041c0e'; ctx.fillRect(0, 96, 56, 32); ctx.fillRect(72, 82, 56, 46);
-      ctx.fillStyle = '#33ff66'; ctx.fillRect(0, 96, 56, 2); ctx.fillRect(72, 82, 56, 2);
+      ctx.fillStyle = '#04140a'; ctx.fillRect(0,0,128,13); ctx.fillStyle = '#33ff66'; ctx.font = 'bold 8px monospace'; ctx.fillText('S1 ♥♥♥             0175', 4, 10);
+      ctx.fillStyle = '#041c0e'; ctx.fillRect(0,96,56,32); ctx.fillRect(72,82,56,46); ctx.fillStyle = '#33ff66'; ctx.fillRect(0,96,56,2); ctx.fillRect(72,82,56,2);
       const jy = Math.abs(Math.sin(t * 3.5)) * 22;
-      ctx.fillStyle = '#c8ffd8'; ctx.fillRect(42, 84 - jy, 6, 4);
-      ctx.fillStyle = '#ff2a2a'; ctx.fillRect(46, 85 - jy, 2, 2);
-      ctx.fillStyle = '#33ff66'; ctx.fillRect(42, 88 - jy, 6, 5);
-      ctx.fillStyle = '#facc15'; ctx.fillRect(62, 68 + Math.sin(t * 5) * 2, 5, 5);
-      ctx.fillStyle = '#42090c'; ctx.strokeStyle = '#ff2a2a';
-      const dx = 94 + Math.sin(t * 2) * 14;
-      ctx.fillRect(dx, 74, 8, 8); ctx.strokeRect(dx, 74, 8, 8);
+      ctx.fillStyle = '#c8ffd8'; ctx.fillRect(42,84-jy,6,4); ctx.fillStyle = '#ff2a2a'; ctx.fillRect(46,85-jy,2,2); ctx.fillStyle = '#33ff66'; ctx.fillRect(42,88-jy,6,5);
+      ctx.fillStyle = '#facc15'; ctx.fillRect(62,68+Math.sin(t*5)*2,5,5);
+      ctx.fillStyle = '#42090c'; ctx.strokeStyle = '#ff2a2a'; const dx = 94 + Math.sin(t * 2) * 14; ctx.fillRect(dx,74,8,8); ctx.strokeRect(dx,74,8,8);
     } else {
-      ctx.fillStyle = '#04140a'; ctx.fillRect(0, 0, 128, 14);
-      ctx.fillStyle = '#33ff66'; ctx.font = 'bold 8px monospace'; ctx.fillText('21:45   TIMER·97    92%', 4, 10);
-      ctx.strokeStyle = '#33ff66'; ctx.strokeRect(6, 22, 116, 46);
-      ctx.fillStyle = '#ff2a2a'; ctx.font = 'bold 28px monospace';
-      ctx.fillText('04:32', 22, 53);
-      for (let i = 0; i < 10; i++) {
-        ctx.fillStyle = i < 8 ? '#33ff66' : '#0a2413';
-        ctx.fillRect(11 + i * 11, 61, 8, 4);
-      }
-      ctx.fillStyle = '#33ff66'; ctx.fillRect(6, 88, 116, 17);
-      ctx.fillStyle = '#000'; ctx.font = 'bold 9px monospace'; ctx.fillText('● PAUSE', 42, 99);
+      ctx.fillStyle = '#04140a'; ctx.fillRect(0,0,128,14); ctx.fillStyle = '#33ff66'; ctx.font = 'bold 8px monospace'; ctx.fillText('21:45   TIMER·97    92%', 4, 10);
+      ctx.strokeStyle = '#33ff66'; ctx.strokeRect(6,22,116,46); ctx.fillStyle = '#ff2a2a'; ctx.font = 'bold 28px monospace'; ctx.fillText('04:32', 22, 53);
+      for (let i = 0; i < 10; i++) { ctx.fillStyle = i < 8 ? '#33ff66' : '#0a2413'; ctx.fillRect(11+i*11,61,8,4); }
+      ctx.fillStyle = '#33ff66'; ctx.fillRect(6,88,116,17); ctx.fillStyle = '#000'; ctx.font = 'bold 9px monospace'; ctx.fillText('● PAUSE', 42, 99);
     }
     requestAnimationFrame(draw);
   }
