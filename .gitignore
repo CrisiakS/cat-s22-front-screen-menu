@@ -1,0 +1,15 @@
+# Build artifacts & signing keys
+**/build/
+*.keystore
+*.jks
+*.part
+
+# Personal local maps & private device dumps (never publish!)
+**/moja_okolica.c22map
+**/sektor_*.c22map
+cat-s22-flip-optimization/backup_*.txt
+
+# OS / IDE junk
+.DS_Store
+Thumbs.db
+*.log

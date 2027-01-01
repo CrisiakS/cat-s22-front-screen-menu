@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer CRT bezel frame -->
+    <path android:strokeColor="#33FF66" android:strokeWidth="3"
+        android:pathData="M24,26 L84,26 L84,82 L24,82 Z" />
+    <!-- Inner tactical wireframe skyline / radar -->
+    <path android:strokeColor="#188540" android:strokeWidth="1.6"
+        android:pathData="M26,64 L82,64 M34,64 L34,46 L42,46 L42,64 M46,64 L46,35 L55,35 L55,64 M59,64 L59,41 L66,41 L66,64 M70,64 L70,50 L76,50 L76,64" />
+    <!-- Plissken Crimson Target Diamond -->
+    <path android:strokeColor="#FF2A2A" android:strokeWidth="2.5"
+        android:pathData="M54,42 L61,49 L54,56 L47,49 Z" />
+    <!-- Bottom HUD bar -->
+    <path android:fillColor="#33FF66" android:pathData="M30,71h18v4h-18z M54,71h24v4h-24z" />
+</vector>

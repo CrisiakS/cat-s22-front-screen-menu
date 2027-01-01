@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Ny97Theme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@drawable/ny97_bg</item>
+        <item name="android:colorBackground">#010703</item>
+        <item name="android:statusBarColor">#010703</item>
+        <item name="android:navigationBarColor">#010703</item>
+        <item name="android:windowShowWallpaper">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>

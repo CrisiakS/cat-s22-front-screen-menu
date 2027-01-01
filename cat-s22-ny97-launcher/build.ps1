@@ -1,0 +1,48 @@
+$ErrorActionPreference = "Continue"
+$toolsDir = "C:\Users\PiotrPC\.gemini\antigravity\scratch\android-build-tools"
+$projDir  = $PSScriptRoot
+$buildDir = "$projDir\build"
+
+$env:JAVA_HOME = "$toolsDir\jdk"
+$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+
+$bt = "$toolsDir\sdk\build-tools\30.0.3"
+$androidJar = "$toolsDir\sdk\platforms\android-30\android.jar"
+
+if (Test-Path $buildDir) { Remove-Item $buildDir -Recurse -Force }
+New-Item -ItemType Directory -Force -Path "$buildDir\gen", "$buildDir\classes", "$buildDir\dex" | Out-Null
+
+& "$bt\aapt2.exe" compile --dir "$projDir\res" -o "$buildDir\res.zip"
+if ($LASTEXITCODE -ne 0) { throw "aapt2 compile failed" }
+
+& "$bt\aapt2.exe" link -I $androidJar --manifest "$projDir\AndroidManifest.xml" "$buildDir\res.zip" -A "$projDir\assets" --java "$buildDir\gen" -o "$buildDir\unsigned.apk" --auto-add-overlay
+if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
+
+$javaFiles = @(Get-ChildItem "$projDir\src" -Filter "*.java" -Recurse | Select-Object -ExpandProperty FullName)
+& "$env:JAVA_HOME\bin\javac.exe" --release 8 -encoding UTF-8 -cp $androidJar -d "$buildDir\classes" $javaFiles
+if ($LASTEXITCODE -ne 0) { throw "javac failed" }
+
+$classFiles = @(Get-ChildItem "$buildDir\classes" -Filter "*.class" -Recurse | Select-Object -ExpandProperty FullName)
+& "$env:JAVA_HOME\bin\java.exe" -cp "$bt\lib\d8.jar" com.android.tools.r8.D8 --lib $androidJar --min-api 29 --output "$buildDir\dex" $classFiles
+if ($LASTEXITCODE -ne 0) { throw "d8 failed" }
+
+Push-Location "$buildDir\dex"
+& "$env:JAVA_HOME\bin\jar.exe" uf "$buildDir\unsigned.apk" "classes.dex"
+$jarCode = $LASTEXITCODE
+Pop-Location
+if ($jarCode -ne 0) { throw "jar uf failed" }
+
+& "$bt\zipalign.exe" -f 4 "$buildDir\unsigned.apk" "$buildDir\aligned.apk"
+if ($LASTEXITCODE -ne 0) { throw "zipalign failed" }
+
+$ks = "$projDir\debug.keystore"
+if (-not (Test-Path $ks)) {
+  & "$env:JAVA_HOME\bin\keytool.exe" -genkeypair -keystore $ks -storepass android -alias debugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Ny97Launcher,O=Local,C=PL"
+}
+
+$outApk = "$buildDir\ny97-launcher.apk"
+& "$env:JAVA_HOME\bin\java.exe" -jar "$bt\lib\apksigner.jar" sign --ks $ks --ks-pass pass:android --key-pass pass:android --out $outApk "$buildDir\aligned.apk"
+if ($LASTEXITCODE -ne 0) { throw "apksigner failed" }
+
+Write-Host "APK_BUILT: $outApk ($((Get-Item $outApk).Length) bytes)"
+adb install -r $outApk

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft drop shadow under flip body -->
+    <path
+        android:fillColor="#07080A"
+        android:fillAlpha="0.7"
+        android:pathData="M39,28 L69,28 Q76,28 76,35 L76,77 Q76,84 69,84 L39,84 Q32,84 32,77 L32,35 Q32,28 39,28 Z" />
+
+    <!-- Yellow PTT button on left side (signature Cat S22 Flip) -->
+    <path
+        android:fillColor="#F2B705"
+        android:pathData="M30,43 L34,43 L34,56 L30,56 Q29,56 29,55 L29,44 Q29,43 30,43 Z" />
+    <path
+        android:fillColor="#FFE066"
+        android:pathData="M30,44 L31.2,44 L31.2,55 L30,55 Z" />
+
+    <!-- Volume rocker buttons on right side -->
+    <path
+        android:fillColor="#4E5663"
+        android:pathData="M74,38 L77,38 Q78,38 78,39 L78,45 Q78,46 77,46 L74,46 Z" />
+    <path
+        android:fillColor="#4E5663"
+        android:pathData="M74,49 L77,49 Q78,49 78,50 L78,56 Q78,57 77,57 L74,57 Z" />
+
+    <!-- Rugged flip-phone lid shell -->
+    <path
+        android:fillColor="#272B33"
+        android:strokeColor="#0D0F13"
+        android:strokeWidth="1.5"
+        android:pathData="M39,26 L69,26 Q75,26 75,32 L75,75 Q75,81 69,81 L39,81 Q33,81 33,75 L33,32 Q33,26 39,26 Z" />
+
+    <!-- Top bevel highlight on lid -->
+    <path
+        android:strokeColor="#434A57"
+        android:strokeWidth="1.2"
+        android:pathData="M39,27.5 L69,27.5 Q73.5,27.5 73.5,32" />
+
+    <!-- Recessed metallic frame around outer 128x128 cover screen -->
+    <path
+        android:fillColor="#0B0D10"
+        android:strokeColor="#49515E"
+        android:strokeWidth="1.2"
+        android:pathData="M41,33 L67,33 Q69,33 69,35 L69,61 Q69,63 67,63 L41,63 Q39,63 39,61 L39,35 Q39,33 41,33 Z" />
+
+    <!-- Active OLED cover display background -->
+    <path
+        android:fillColor="#111813"
+        android:pathData="M41.5,35.5 L66.5,35.5 L66.5,60.5 L41.5,60.5 Z" />
+
+    <!-- Retro amber header bar on cover screen -->
+    <path
+        android:fillColor="#F2B705"
+        android:pathData="M41.5,35.5 L66.5,35.5 L66.5,40.5 L41.5,40.5 Z" />
+    <!-- Mini clock pixels on header -->
+    <path
+        android:fillColor="#111418"
+        android:pathData="M44,37.2 L51,37.2 L51,38.8 L44,38.8 Z M60,37.2 L64,37.2 L64,38.8 L60,38.8 Z" />
+
+    <!-- Crisp pixel notification envelope on cover screen -->
+    <path
+        android:fillColor="#48E58B"
+        android:pathData="M45,44 L63,44 L63,55 L45,55 Z" />
+    <path
+        android:fillColor="#111813"
+        android:pathData="M47,46 L61,46 L61,53 L47,53 Z" />
+    <!-- Envelope V flap -->
+    <path
+        android:strokeColor="#48E58B"
+        android:strokeWidth="1.8"
+        android:pathData="M46,45.5 L54,51 L62,45.5" />
+
+    <!-- Pagination dots on cover screen -->
+    <path
+        android:fillColor="#F2B705"
+        android:pathData="M50,57.5 h2.5 v1.8 h-2.5 z" />
+    <path
+        android:fillColor="#3A5242"
+        android:pathData="M54.5,57.5 h2 v1.8 h-2 z M58.5,57.5 h2 v1.8 h-2 z" />
+
+    <!-- Lower lid rugged details: speaker slits + camera lens pinhole -->
+    <path
+        android:fillColor="#121418"
+        android:pathData="M40,68 L55,68 L55,70 L40,70 Z M40,72.5 L55,72.5 L55,74.5 L40,74.5 Z" />
+    <path
+        android:fillColor="#0D1117"
+        android:strokeColor="#4A5260"
+        android:strokeWidth="1.1"
+        android:pathData="M64,67 A4.2,4.2 0 1,0 64,75.4 A4.2,4.2 0 1,0 64,67 Z" />
+    <path
+        android:fillColor="#58A6FF"
+        android:fillAlpha="0.85"
+        android:pathData="M62.6,69.2 A1.2,1.2 0 1,0 62.6,71.6 A1.2,1.2 0 1,0 62.6,69.2 Z" />
+</vector>
