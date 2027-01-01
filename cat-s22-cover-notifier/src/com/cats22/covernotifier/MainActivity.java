@@ -59,32 +59,61 @@ public class MainActivity extends Activity {
         CoverWeather.loadCached(this);
 
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(0xFF0D100E);
+        scroll.setBackgroundColor(0xFF060B08);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
-        int pad = dp(12);
+        int pad = dp(10);
         root.setPadding(pad, dp(10), pad, dp(18));
 
+        // --- TOP HEADER BAR (Title + 1-click EN/PL language toggle!) ---
+        LinearLayout topBar = new LinearLayout(this);
+        topBar.setOrientation(LinearLayout.HORIZONTAL);
+        topBar.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams topBarLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        topBarLp.bottomMargin = dp(8);
+
         TextView title = new TextView(this);
-        title.setText("COVER NOTIFIER · ESCAPE '97");
+        title.setText("CAT S22 · FRONT-SCREEN");
         title.setTextColor(0xFF33FF66);
         title.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-        root.addView(title);
+        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        topBar.addView(title, titleLp);
 
-        // Live 128x128 preview (tap plays dust snap in Notif mode, or cycles GPS zoom in GPS preview!)
+        Button langBtn = makeButton(AppConfig.isEn(this) ? "LANG: EN ↻" : "JĘZYK: PL ↻", 0xFF102A18, 0xFFFACC15);
+        styleBtn(langBtn, 0xFF102A18, 0xFFFACC15, 0xFF287340);
+        langBtn.setPadding(dp(10), 0, dp(10), 0);
+        langBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                AppConfig.setEn(MainActivity.this, !AppConfig.isEn(MainActivity.this));
+                recreate();
+            }
+        });
+        topBar.addView(langBtn, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(32)));
+        root.addView(topBar, topBarLp);
+
+        LinearLayout.LayoutParams fullLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(38));
+        fullLp.bottomMargin = dp(6);
+
+        // --- CARD 1: COVER DISPLAY PREVIEW & CORE CONTROLS ---
+        LinearLayout heroCard = makeCard(0xFF0A140E, 0xFF1D5C34);
+        heroCard.setGravity(Gravity.CENTER_HORIZONTAL);
+
         LinearLayout frame = new LinearLayout(this);
         frame.setPadding(dp(4), dp(4), dp(4), dp(4));
         GradientDrawable frameBg = new GradientDrawable();
-        frameBg.setColor(0xFF050A07);
+        frameBg.setColor(0xFF020604);
         frameBg.setCornerRadius(dp(6));
-        frameBg.setStroke(dp(1), 0xFF1F5C33);
+        frameBg.setStroke(dp(1), 0xFF33FF66);
         frame.setBackground(frameBg);
-        LinearLayout.LayoutParams frameLp = new LinearLayout.LayoutParams(dp(142), dp(142));
-        frameLp.topMargin = dp(8);
-        frameLp.bottomMargin = dp(6);
+        LinearLayout.LayoutParams frameLp = new LinearLayout.LayoutParams(dp(138), dp(138));
+        frameLp.topMargin = dp(2);
+        frameLp.bottomMargin = dp(8);
 
         preview = new CoverNotifView(this);
         preview.setOnClickListener(new View.OnClickListener() {
@@ -105,34 +134,7 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.MATCH_PARENT
         ));
-        root.addView(frame, frameLp);
-
-        LinearLayout.LayoutParams fullLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(38));
-        fullLp.bottomMargin = dp(6);
-
-        // Preview mode switcher
-        previewModeBtn = makeButton("", 0xFF132218, 0xFF33FF66);
-        previewModeBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                previewMode = (previewMode + 1) % 4;
-                refreshUi();
-            }
-        });
-        root.addView(previewModeBtn, fullLp);
-
-        // Theme switcher button (cycles all 9 styles including Escape '97 NY!)
-        themeBtn = makeButton("", 0xFF1E2228, Color.WHITE);
-        themeBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                int next = (AppConfig.getTheme(MainActivity.this) + 1) % AppConfig.THEME_NAMES.length;
-                AppConfig.setTheme(MainActivity.this, next);
-                refreshUi();
-            }
-        });
-        root.addView(themeBtn, fullLp);
+        heroCard.addView(frame, frameLp);
 
         // Master toggle
         masterBtn = makeButton("", 0xFF1E293B, Color.WHITE);
@@ -145,35 +147,147 @@ public class MainActivity extends Activity {
                 refreshUi();
             }
         });
-        root.addView(masterBtn, fullLp);
+        heroCard.addView(masterBtn, fullLp);
 
-        // --- OFFLINE GPS MAPS PANEL ---
-        LinearLayout mapBox = new LinearLayout(this);
-        mapBox.setOrientation(LinearLayout.VERTICAL);
-        mapBox.setPadding(dp(8), dp(8), dp(8), dp(8));
-        GradientDrawable mapBg = new GradientDrawable();
-        mapBg.setColor(0xFF0A140E);
-        mapBg.setCornerRadius(dp(6));
-        mapBg.setStroke(dp(1), 0xFF19522C);
-        mapBox.setBackground(mapBg);
-        LinearLayout.LayoutParams mapBoxLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        mapBoxLp.topMargin = dp(4);
-        mapBoxLp.bottomMargin = dp(8);
+        // 2-column row: Theme + Screen Timeout
+        LinearLayout row1 = new LinearLayout(this);
+        row1.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams row1Lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(38));
+        row1Lp.bottomMargin = dp(6);
 
-        TextView mapHdr = new TextView(this);
-        mapHdr.setText("MAPY OFFLINE GPS '97 (.c22map)");
-        mapHdr.setTextColor(0xFF33FF66);
-        mapHdr.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        mapHdr.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        mapBox.addView(mapHdr);
+        themeBtn = makeButton("", 0xFF132218, 0xFFC8FFD8);
+        styleBtn(themeBtn, 0xFF132218, 0xFFC8FFD8, 0xFF287340);
+        themeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int next = (AppConfig.getTheme(MainActivity.this) + 1) % AppConfig.THEME_NAMES.length;
+                AppConfig.setTheme(MainActivity.this, next);
+                refreshUi();
+            }
+        });
+        LinearLayout.LayoutParams halfLeft = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.35f);
+        halfLeft.rightMargin = dp(5);
+        row1.addView(themeBtn, halfLeft);
+
+        durBtn = makeButton("", 0xFF141B17, Color.WHITE);
+        styleBtn(durBtn, 0xFF141B17, Color.WHITE, 0xFF2C4035);
+        durBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int cur = AppConfig.getDurationSec(MainActivity.this);
+                int next = (cur == 6) ? 10 : (cur == 10 ? 15 : (cur == 15 ? 30 : 6));
+                AppConfig.setDurationSec(MainActivity.this, next);
+                refreshUi();
+            }
+        });
+        LinearLayout.LayoutParams halfRight = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 0.85f);
+        row1.addView(durBtn, halfRight);
+        heroCard.addView(row1, row1Lp);
+
+        // Preview mode + Test on Cover row
+        previewModeBtn = makeButton("", 0xFF101D15, 0xFF8CFFAA);
+        styleBtn(previewModeBtn, 0xFF101D15, 0xFF8CFFAA, 0xFF215233);
+        previewModeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                previewMode = (previewMode + 1) % 4;
+                refreshUi();
+            }
+        });
+        heroCard.addView(previewModeBtn, fullLp);
+
+        testBtn = makeButton(AppConfig.tr(this, "TESTUJ NA KLAPCE (zamknij w 4 s)", "TEST ON COVER (close lid in 4s)"),
+                0xFF1B1F26, Color.WHITE);
+        testBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!Settings.canDrawOverlays(MainActivity.this)) {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:" + getPackageName())));
+                    return;
+                }
+                startDelayedTest();
+            }
+        });
+        LinearLayout.LayoutParams testLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(36));
+        heroCard.addView(testBtn, testLp);
+        root.addView(heroCard, makeCardLp());
+
+        // --- CARD 2: QUICK OPTIONS & KEYMAPPER MODE ---
+        LinearLayout optCard = makeCard(0xFF0C1012, 0xFF26333B);
+        optCard.addView(makeSectionHeader(AppConfig.tr(this, "USTAWIENIA I TRYBY", "OPTIONS & CONTROLS"), 0xFFFACC15));
+
+        CheckBox displayOnlyCb = new CheckBox(this);
+        displayOnlyCb.setText(AppConfig.tr(this,
+                "Tryb samego ekranu (wyłącz przyciski/menu pod KeyMapper)",
+                "Display-only mode (disable side buttons/menus for KeyMapper)"));
+        displayOnlyCb.setTextColor(0xFFFACC15);
+        displayOnlyCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        displayOnlyCb.setChecked(AppConfig.isDisplayOnlyMode(this));
+        displayOnlyCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                AppConfig.setDisplayOnlyMode(MainActivity.this, isChecked);
+                refreshUi();
+            }
+        });
+        optCard.addView(displayOnlyCb, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        CheckBox soundCb = new CheckBox(this);
+        soundCb.setText(AppConfig.tr(this,
+                "Krótka wibracja przy odhaczeniu i w menu",
+                "Short haptic feedback on dismiss & menu"));
+        soundCb.setTextColor(Color.WHITE);
+        soundCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        soundCb.setChecked(AppConfig.isSoundEnabled(this));
+        soundCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                AppConfig.setSoundEnabled(MainActivity.this, isChecked);
+                if (isChecked) RetroSound.hapticDismiss(MainActivity.this);
+            }
+        });
+        optCard.addView(soundCb, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        CheckBox manualCb = new CheckBox(this);
+        manualCb.setText(AppConfig.tr(this,
+                "Max bateria (nie budź sam przy nowych powiadomieniach)",
+                "Max battery (don't auto-wake on new notifications)"));
+        manualCb.setTextColor(0xFFD1D5DB);
+        manualCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        manualCb.setChecked(AppConfig.isManualOnlyMode(this));
+        manualCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                AppConfig.setManualOnlyMode(MainActivity.this, isChecked);
+            }
+        });
+        optCard.addView(manualCb, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        statusText = new TextView(this);
+        statusText.setTextColor(0xFF86EFAC);
+        statusText.setTypeface(Typeface.MONOSPACE);
+        statusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        statusText.setPadding(dp(2), dp(6), dp(2), 0);
+        optCard.addView(statusText, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        root.addView(optCard, makeCardLp());
+
+        // --- CARD 3: OFFLINE GPS '97, WEATHER & ALARMS ---
+        LinearLayout mapBox = makeCard(0xFF0A140E, 0xFF19522C);
+        mapBox.addView(makeSectionHeader(AppConfig.tr(this, "GPS '97 OFFLINE, POGODA I BUDZIKI", "GPS '97 OFFLINE, WEATHER & ALARMS"), 0xFF33FF66));
 
         mapsListBox = new LinearLayout(this);
         mapsListBox.setOrientation(LinearLayout.VERTICAL);
-        mapsListBox.setPadding(0, dp(4), 0, dp(4));
+        mapsListBox.setPadding(0, dp(2), 0, dp(4));
         mapBox.addView(mapsListBox);
 
-        Button browseMapBtn = makeButton("⊕ PRZEGLĄDAJ MAPĘ OFFLINE (DOTYK / D-PAD)", 0xFF0A2E18, 0xFF33FF66);
+        Button browseMapBtn = makeButton(AppConfig.tr(this, "⊕ PRZEGLĄDAJ MAPĘ OFFLINE", "⊕ BROWSE OFFLINE MAP"),
+                0xFF0A2E18, 0xFF33FF66);
         styleBtn(browseMapBtn, 0xFF0A2E18, 0xFF33FF66, 0xFF33FF66);
         browseMapBtn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -183,7 +297,8 @@ public class MainActivity extends Activity {
         });
         mapBox.addView(browseMapBtn, fullLp);
 
-        dlCityBtn = makeButton("POBIERZ MIASTO / REGION OFFLINE (do 44 km!)", 0xFF132D1B, 0xFF8CFFAA);
+        dlCityBtn = makeButton(AppConfig.tr(this, "POBIERZ MIASTO / REGION (do 44 km)", "DOWNLOAD CITY / REGION (up to 44 km)"),
+                0xFF132D1B, 0xFF8CFFAA);
         styleBtn(dlCityBtn, 0xFF132D1B, 0xFF8CFFAA, 0xFF288044);
         dlCityBtn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -193,7 +308,8 @@ public class MainActivity extends Activity {
         });
         mapBox.addView(dlCityBtn, fullLp);
 
-        dlPosBtn = makeButton("POBIERZ OKOLICĘ NA SPACER (3.5 km)", 0xFF161D18, 0xFFD1FAE5);
+        dlPosBtn = makeButton(AppConfig.tr(this, "POBIERZ OKOLICĘ (3.5 km)", "DOWNLOAD MY AREA (3.5 km)"),
+                0xFF161D18, 0xFFD1FAE5);
         styleBtn(dlPosBtn, 0xFF161D18, 0xFFD1FAE5, 0xFF28593A);
         dlPosBtn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -203,7 +319,8 @@ public class MainActivity extends Activity {
         });
         mapBox.addView(dlPosBtn, fullLp);
 
-        Button setTargetBtn = makeButton("◆ USTAW CEL SPACERU (ADRES / MIEJSCE)", 0xFF291214, 0xFFFCA5A5);
+        Button setTargetBtn = makeButton(AppConfig.tr(this, "◆ USTAW CEL SPACERU (ADRES)", "◆ SET WALKING TARGET (ADDRESS)"),
+                0xFF291214, 0xFFFCA5A5);
         styleBtn(setTargetBtn, 0xFF291214, 0xFFFCA5A5, 0xFF991B1B);
         setTargetBtn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -213,7 +330,8 @@ public class MainActivity extends Activity {
         });
         mapBox.addView(setTargetBtn, fullLp);
 
-        Button weatherLocBtn = makeButton("☀ POGODA: ZMIEŃ MIASTO / ODŚWIEŻ", 0xFF0E2228, 0xFF7DD3FC);
+        Button weatherLocBtn = makeButton(AppConfig.tr(this, "☀ POGODA: ZMIEŃ MIASTO / ODŚWIEŻ", "☀ WEATHER: SET CITY / REFRESH"),
+                0xFF0E2228, 0xFF7DD3FC);
         styleBtn(weatherLocBtn, 0xFF0E2228, 0xFF7DD3FC, 0xFF0369A1);
         weatherLocBtn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -223,7 +341,8 @@ public class MainActivity extends Activity {
         });
         mapBox.addView(weatherLocBtn, fullLp);
 
-        Button alarmBtn = makeButton("⏰ BUDZIKI (ORYGINALNY ZEGAR)", 0xFF28200A, 0xFFFDE047);
+        Button alarmBtn = makeButton(AppConfig.tr(this, "⏰ BUDZIKI (ZEGAR SYSTEMOWY)", "⏰ ALARMS (SYSTEM CLOCK)"),
+                0xFF28200A, 0xFFFDE047);
         styleBtn(alarmBtn, 0xFF28200A, 0xFFFDE047, 0xFF854D0E);
         alarmBtn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -234,7 +353,7 @@ public class MainActivity extends Activity {
         mapBox.addView(alarmBtn, fullLp);
 
         CheckBox snapCb = new CheckBox(this);
-        snapCb.setText("Snap do dróg i ścieżek (lekko przyciąga GPS)");
+        snapCb.setText(AppConfig.tr(this, "Snap do dróg i ścieżek (przyciąga GPS)", "Snap to roads & footpaths"));
         snapCb.setTextColor(0xFFA7F3D0);
         snapCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
         snapCb.setChecked(CoverGpsEngine.snapToRoadEnabled);
@@ -252,123 +371,17 @@ public class MainActivity extends Activity {
         mapStatusText.setTextColor(0xFF86EFAC);
         mapStatusText.setTypeface(Typeface.MONOSPACE);
         mapStatusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
-        mapStatusText.setText("Tryb 100% offline w terenie · Zero kluczy API");
+        mapStatusText.setText(AppConfig.tr(this, "100% offline · Zero kluczy API", "100% offline · Zero API keys"));
         mapBox.addView(mapStatusText);
+        root.addView(mapBox, makeCardLp());
 
-        root.addView(mapBox, mapBoxLp);
-
-        // Test button
-        testBtn = makeButton("TESTUJ NA KLAPCE (zamknij w 4 s)", 0xFF1C1E24, Color.WHITE);
-        testBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (!Settings.canDrawOverlays(MainActivity.this)) {
-                    startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:" + getPackageName())));
-                    return;
-                }
-                startDelayedTest();
-            }
-        });
-        root.addView(testBtn, fullLp);
-
-        // Duration button
-        durBtn = makeButton("", 0xFF1C1E24, Color.WHITE);
-        durBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                int cur = AppConfig.getDurationSec(MainActivity.this);
-                int next = (cur == 5) ? 8 : (cur == 8 ? 12 : 5);
-                AppConfig.setDurationSec(MainActivity.this, next);
-                refreshUi();
-            }
-        });
-        root.addView(durBtn, fullLp);
-
-        // Options
-        CheckBox displayOnlyCb = new CheckBox(this);
-        displayOnlyCb.setText(AppConfig.tr(this,
-                "Tryb samego ekranu (wyłącz przyciski/menu pod KeyMapper)",
-                "Display-only mode (disable side buttons/menus for KeyMapper)"));
-        displayOnlyCb.setTextColor(0xFFFACC15);
-        displayOnlyCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-        displayOnlyCb.setChecked(AppConfig.isDisplayOnlyMode(this));
-        displayOnlyCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                AppConfig.setDisplayOnlyMode(MainActivity.this, isChecked);
-                refreshUi();
-            }
-        });
-        root.addView(displayOnlyCb, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
-        CheckBox soundCb = new CheckBox(this);
-        soundCb.setText("Krótka wibracja przy odhaczeniu i w menu");
-        soundCb.setTextColor(Color.WHITE);
-        soundCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-        soundCb.setChecked(AppConfig.isSoundEnabled(this));
-        soundCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                AppConfig.setSoundEnabled(MainActivity.this, isChecked);
-                if (isChecked) RetroSound.hapticDismiss(MainActivity.this);
-            }
-        });
-        root.addView(soundCb, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
-        TextView menuHelp = new TextView(this);
-        menuHelp.setText("Klapka: długi ŻÓŁTY = Menu (Powiadomienia · GPS '97 · Spacer · Selfie · Dyktafon · Piasek · Muzyka · Stoper · Narzędzia). W GPS (zawsze N↑): Vol± = zoom / cel, Żółty = Mapa / Telemetria.");
-        menuHelp.setTextColor(0xFF9CA3AF);
-        menuHelp.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
-        menuHelp.setPadding(dp(2), dp(4), dp(2), dp(4));
-        root.addView(menuHelp, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
-        CheckBox manualCb = new CheckBox(this);
-        manualCb.setText("Max bateria (nie budź sam przy nowych)");
-        manualCb.setTextColor(0xFFD1D5DB);
-        manualCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-        manualCb.setChecked(AppConfig.isManualOnlyMode(this));
-        manualCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                AppConfig.setManualOnlyMode(MainActivity.this, isChecked);
-            }
-        });
-        root.addView(manualCb, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
-        // Watched apps list
-        TextView appsHdr = new TextView(this);
-        appsHdr.setText("APLIKACJE:");
-        appsHdr.setTextColor(0xFF9CA3AF);
-        appsHdr.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        appsHdr.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        appsHdr.setPadding(0, dp(8), 0, dp(2));
-        root.addView(appsHdr, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
-        for (final AppConfig.AppEntry entry : AppConfig.WATCHED_APPS) {
-            CheckBox cb = new CheckBox(this);
-            cb.setText(entry.label);
-            cb.setTextColor(Color.WHITE);
-            cb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-            cb.setChecked(AppConfig.isAppEnabled(this, entry));
-            cb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-                @Override
-                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                    AppConfig.setAppEnabled(MainActivity.this, entry, isChecked);
-                }
-            });
-            root.addView(cb, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        }
+        // --- CARD 4: WATCHED APPS ---
+        LinearLayout appsCard = makeCard(0xFF0C1012, 0xFF26333B);
+        appsCard.addView(makeSectionHeader(AppConfig.tr(this, "POWIADOMIENIA Z APLIKACJI", "NOTIFICATION APPS"), 0xFF9CA3AF));
 
         CheckBox allCb = new CheckBox(this);
-        allCb.setText("Wszystkie inne aplikacje");
-        allCb.setTextColor(0xFF9CA3AF);
+        allCb.setText(AppConfig.tr(this, "Wszystkie aplikacje (zalecane)", "All apps (recommended)"));
+        allCb.setTextColor(0xFF86EFAC);
         allCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         allCb.setChecked(AppConfig.isAllApps(this));
         allCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -377,16 +390,25 @@ public class MainActivity extends Activity {
                 AppConfig.setAllApps(MainActivity.this, isChecked);
             }
         });
-        root.addView(allCb, new LinearLayout.LayoutParams(
+        appsCard.addView(allCb, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        statusText = new TextView(this);
-        statusText.setTextColor(0xFF8B93A1);
-        statusText.setTypeface(Typeface.MONOSPACE);
-        statusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
-        statusText.setPadding(dp(2), dp(8), dp(2), 0);
-        root.addView(statusText, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        for (final AppConfig.AppEntry entry : AppConfig.WATCHED_APPS) {
+            CheckBox cb = new CheckBox(this);
+            cb.setText(entry.label);
+            cb.setTextColor(Color.WHITE);
+            cb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            cb.setChecked(AppConfig.isAppEnabled(this, entry));
+            cb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                    AppConfig.setAppEnabled(MainActivity.this, entry, isChecked);
+                }
+            });
+            appsCard.addView(cb, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        }
+        root.addView(appsCard, makeCardLp());
 
         scroll.addView(root);
         setContentView(scroll);
@@ -822,20 +844,30 @@ public class MainActivity extends Activity {
     private void refreshUi() {
         if (themeBtn == null || masterBtn == null || preview == null || previewModeBtn == null) return;
         int theme = AppConfig.getTheme(this);
-        themeBtn.setText("Styl: " + AppConfig.THEME_NAMES[theme] + "  ↻");
+        boolean en = AppConfig.isEn(this);
+        themeBtn.setText(AppConfig.THEME_NAMES[theme] + " ↻");
 
-        String[] pmLabels = {
+        String[] pmLabels = en
+                ? new String[]{
+                "Preview: Notification (tap ↻)",
+                "Preview: Idle Clock & Sound (tap ↻)",
+                "Preview: Escape '97 Menu (tap ↻)",
+                "Preview: Offline GPS '97 (tap ↻)"
+        }
+                : new String[]{
                 "Podgląd: Powiadomienie (kliknij ↻)",
-                "Podgląd: Zegar + Tryb dźwięku (kliknij ↻)",
-                "Podgląd: Nowe Menu Escape '97 (kliknij ↻)",
+                "Podgląd: Zegar + Dźwięk (kliknij ↻)",
+                "Podgląd: Menu Escape '97 (kliknij ↻)",
                 "Podgląd: Mapa GPS '97 (kliknij ↻)"
         };
         previewModeBtn.setText(pmLabels[previewMode % pmLabels.length]);
 
         boolean on = AppConfig.isEnabled(this);
-        masterBtn.setText(on ? "AKTYWNE (kliknij, aby wyłączyć)" : "WYŁĄCZONE (kliknij, aby włączyć)");
-        styleBtn(masterBtn, on ? 0xFF1F3A28 : 0xFF262930, Color.WHITE, on ? 0xFF34D399 : 0xFF3A3E47);
-        durBtn.setText("Czas świecenia: " + AppConfig.getDurationSec(this) + " s");
+        masterBtn.setText(on
+                ? (en ? "● ACTIVE (tap to disable)" : "● AKTYWNE (kliknij, aby wyłączyć)")
+                : (en ? "○ DISABLED (tap to enable)" : "○ WYŁĄCZONE (kliknij, aby włączyć)"));
+        styleBtn(masterBtn, on ? 0xFF143521 : 0xFF262930, Color.WHITE, on ? 0xFF33FF66 : 0xFF3A3E47);
+        durBtn.setText((en ? "TIME: " : "CZAS: ") + AppConfig.getDurationSec(this) + "s");
 
         BatteryManager bm = (BatteryManager) getSystemService(BATTERY_SERVICE);
         int bat = bm != null ? bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) : 80;
@@ -891,5 +923,34 @@ public class MainActivity extends Activity {
 
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    private LinearLayout makeCard(int bgColor, int strokeColor) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(10), dp(8), dp(10), dp(8));
+        GradientDrawable gd = new GradientDrawable();
+        gd.setColor(bgColor);
+        gd.setCornerRadius(dp(7));
+        gd.setStroke(dp(1), strokeColor);
+        box.setBackground(gd);
+        return box;
+    }
+
+    private LinearLayout.LayoutParams makeCardLp() {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(8);
+        return lp;
+    }
+
+    private TextView makeSectionHeader(String text, int color) {
+        TextView tv = new TextView(this);
+        tv.setText(text);
+        tv.setTextColor(color);
+        tv.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+        tv.setPadding(0, 0, 0, dp(6));
+        return tv;
     }
 }
