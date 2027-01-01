@@ -512,6 +512,8 @@ public class CoverModules {
         public int pct = -1;
         public float tempC = 0f;
         public float voltV = 0f;
+        public boolean charging = false;
+        public boolean plugged = false;
     }
 
     public static BatteryInfo readBatteryInfo(Context ctx) {
@@ -524,6 +526,10 @@ public class CoverModules {
                 if (lvl >= 0 && sc > 0) b.pct = Math.round((lvl * 100f) / sc);
                 b.tempC = bi.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f;
                 b.voltV = bi.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) / 1000f;
+                int status = bi.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+                int plugged = bi.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
+                b.plugged = (plugged != 0);
+                b.charging = (status == BatteryManager.BATTERY_STATUS_CHARGING) || (b.plugged && b.pct < 100);
             }
         } catch (Exception ignored) {
         }

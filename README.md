@@ -2,8 +2,8 @@
 
 > **Turn the tiny 128×128 external cover display of the Cat S22 Flip into a full-featured, 3-button retro CRT Mini-OS** — inspired by *Escape from New York (1981 / USPF-97)*, with offline vector GPS & A\* walking navigation, 3-button & accelerometer arcade games, native Google Clock alarm sync, kitchen timer, weather, 5MP cover selfie camera, voice recorder, and 9 switchable themes.
 
-[![Device](https://img.shields.io/badge/Device-Cat%20S22%20Flip%20(Android%2011%20Go)-33FF66?style=for-the-badge&logo=android&logoColor=000)](APK/CatS22FrontScreenMenu-v4.7.apk)
-[![Version](https://img.shields.io/badge/Release-v4.7-FF2A2A?style=for-the-badge)](APK/CatS22FrontScreenMenu-v4.7.apk)
+[![Device](https://img.shields.io/badge/Device-Cat%20S22%20Flip%20(Android%2011%20Go)-33FF66?style=for-the-badge&logo=android&logoColor=000)](APK/CatS22FrontScreenMenu-v4.7.1.apk)
+[![Version](https://img.shields.io/badge/Release-v4.7.1-FF2A2A?style=for-the-badge)](APK/CatS22FrontScreenMenu-v4.7.1.apk)
 [![Languages](https://img.shields.io/badge/Languages-EN%20%2F%20PL-FACC15?style=for-the-badge)](#-system-settings)
 [![License](https://img.shields.io/badge/License-MIT-2CF2FF?style=for-the-badge)](LICENSE)
 
@@ -12,17 +12,18 @@
 
 ---
 
-## Screenshots
+## Screenshots (Real Cat S22 Flip Captures)
 
 <p align="center">
-  <img src="docs/screenshots/menu_folders.png" width="180" alt="USPF-97 Folder Menu" />
-  <img src="docs/screenshots/gps_offline.png" width="180" alt="Offline Vector GPS '97 with A* Routing" />
-  <img src="docs/screenshots/maze_game.png" width="180" alt="Maze '97 Tilt-Ball Labyrinth" />
-  <img src="docs/screenshots/timer_clock.png" width="180" alt="Kitchen Timer '97" />
+  <img src="docs/screenshots/mockup_idle.png" width="160" alt="USPF-97 Idle Clock HUD with Charging Bolt" />
+  <img src="docs/screenshots/mockup_menu.png" width="160" alt="USPF-97 Counted Folder Menu" />
+  <img src="docs/screenshots/mockup_call.png" width="160" alt="Hands-Free Speakerphone Call HUD" />
+  <img src="docs/screenshots/mockup_maze.png" width="160" alt="Maze '97 Tilt-Ball Labyrinth" />
+  <img src="docs/screenshots/mockup_timer.png" width="160" alt="Kitchen Timer '97" />
 </p>
 
 <p align="center">
-  <sub><b>1.</b> Counted Folder Menu (<code>GAMES [3]</code>, <code>TOOLS [4]</code>, <code>MEDIA [3]</code>) · <b>2.</b> Offline Vector GPS '97 + A* Route · <b>3.</b> Tilt-Ball Maze '97 · <b>4.</b> 7-Segment Kitchen Timer</sub>
+  <sub><b>1.</b> Idle Clock + Charging Bolt · <b>2.</b> Counted Folder Menu · <b>3.</b> Speakerphone Call HUD · <b>4.</b> Tilt-Ball Maze '97 · <b>5.</b> 7-Segment Kitchen Timer</sub>
 </p>
 
 ---
@@ -39,7 +40,7 @@ Everything is neatly organized into a 6-item root menu with **counted subfolders
 
 ### 1. Notifications, Smart Idle HUD & Hands-Free Speakerphone Calls
 - Wakes directly onto the custom cover screen on a single press of the `Yellow` key.
-- Displays sender, app icon, message preview, exact battery %, live weather icon & temperature, and a conditional alarm bell icon (shown **only** when a system alarm is active).
+- Displays sender, app icon, message preview, exact battery % (with **animated charging bars & pixel lightning bolt `⚡`** when plugged in), live weather icon & temperature, and a conditional alarm bell icon (shown **only** when a system alarm is active).
 - Scroll alerts with `Vol+` / `Vol−`, double-click `Yellow` to dismiss with a retro **pixel-dust disintegration animation** and subtle haptic feedback.
 - **Hands-Free Incoming & Active Call HUD (Closed-Lid Speakerphone):** When someone calls while the flip is closed, the cover screen switches to a retro USPF-97 Caller ID screen showing the contact name & number. Press **Yellow** to answer **directly on speakerphone** without opening the lid (`Vol+` silences ringer, `Vol−` declines). During the call, see the live `MM:SS` timer and Speaker/Mic badges (`Vol+` toggles speaker, `Vol−` mutes mic, `Yellow` hangs up).
 
@@ -92,7 +93,7 @@ Everything is neatly organized into a 6-item root menu with **counted subfolders
 
 ### Option A — Ready-to-Install `.apk` (No PC Required)
 1. Download the latest pre-built signed APK:
-   - **[CatS22FrontScreenMenu-v4.7.apk (Direct Download from Releases)](https://github.com/CrisiakS/cat-s22-front-screen-menu/releases/latest/download/CatS22FrontScreenMenu-v4.7.apk)** *(or grab it directly from [`APK/CatS22FrontScreenMenu-v4.7.apk`](APK/CatS22FrontScreenMenu-v4.7.apk))*
+   - **[CatS22FrontScreenMenu-v4.7.1.apk (Direct Download from Releases)](https://github.com/CrisiakS/cat-s22-front-screen-menu/releases/latest/download/CatS22FrontScreenMenu-v4.7.1.apk)** *(or grab it directly from [`APK/CatS22FrontScreenMenu-v4.7.1.apk`](APK/CatS22FrontScreenMenu-v4.7.1.apk))*
 2. Transfer it to your **Cat S22 Flip** (or download it in the phone's browser) and tap to install *(enable "Install unknown apps" if prompted)*.
 3. Open **Settings** on the phone and enable:
    - **Display over other apps** → `Cat S22 Front-Screen Menu`

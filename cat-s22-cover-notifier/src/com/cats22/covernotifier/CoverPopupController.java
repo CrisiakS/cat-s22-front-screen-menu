@@ -113,6 +113,11 @@ public class CoverPopupController {
             } else if (currentMode == CoverNotifView.MODE_CALL) {
                 renderCurrentScreen(lastAppCtx);
                 mainHandler.postDelayed(this, 500L);
+            } else if (currentMode == CoverNotifView.MODE_NOTIFS || currentMode == CoverNotifView.MODE_MENU) {
+                if (CoverModules.readBatteryInfo(lastAppCtx).plugged) {
+                    renderCurrentScreen(lastAppCtx);
+                    mainHandler.postDelayed(this, 320L);
+                }
             } else if (currentMode == CoverNotifView.MODE_SAND) {
                 CoverSandEngine.stepPhysics();
                 renderCurrentScreen(lastAppCtx);
@@ -1042,6 +1047,8 @@ public class CoverPopupController {
             } else if (interactiveSession && currentMode != CoverNotifView.MODE_NOTIFS && currentMode != CoverNotifView.MODE_MENU && currentMode != CoverNotifView.MODE_SELFIE) {
                 long interval = (currentMode == CoverNotifView.MODE_STOPWATCH && (CoverModules.timerRunning || CoverModules.timerRinging)) ? 250L : 500L;
                 mainHandler.postDelayed(liveRefreshTask, interval);
+            } else if (interactiveSession && (currentMode == CoverNotifView.MODE_NOTIFS || currentMode == CoverNotifView.MODE_MENU) && CoverModules.readBatteryInfo(appCtx).plugged) {
+                mainHandler.postDelayed(liveRefreshTask, 320L);
             }
         } catch (Exception e) {
             lastStatus = "Błąd ekranu: " + e.getClass().getSimpleName();
@@ -1057,6 +1064,7 @@ public class CoverPopupController {
         CoverAlarm.syncFromSystem(appCtx);
         v.setRingerLabel(CoverModules.getRingerLabel(appCtx));
         v.setConfirmDismissArmed(confirmDismissArmed);
+        v.setBatteryCharging(bi.charging, bi.plugged);
 
         switch (currentMode) {
             case CoverNotifView.MODE_MENU:

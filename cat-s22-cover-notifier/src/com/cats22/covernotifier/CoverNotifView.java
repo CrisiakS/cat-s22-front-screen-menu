@@ -144,6 +144,8 @@ public class CoverNotifView extends View {
     private int index = 0;
     private int total = 1;
     private int batteryPct = 78;
+    private boolean batteryCharging = false;
+    private boolean batteryPlugged = false;
 
     // Pixel-dust snap animation state (VSync smooth 30fps on 128x128 offscreen bitmap!)
     private boolean snapping = false;
@@ -217,6 +219,11 @@ public class CoverNotifView extends View {
 
     public void setConfirmDismissArmed(boolean armed) {
         this.confirmDismissArmed = armed;
+    }
+
+    public void setBatteryCharging(boolean charging, boolean plugged) {
+        this.batteryCharging = charging;
+        this.batteryPlugged = plugged;
     }
 
     public void setTheme(int theme) {
@@ -2561,11 +2568,51 @@ public class CoverNotifView extends View {
         c.drawRect(bx, y + 0.5f, bx + 10, y + 7.5f, strokeP);
         p.setColor(textCol); c.drawRect(bx + 10, y + 2.5f, bx + 12, y + 5.5f, p);
 
-        // Smooth proportional fill inside (0..7 px)
-        int fillW = Math.round((clamped / 100f) * 7f);
-        if (fillW > 0) {
-            p.setColor(barCol);
-            c.drawRect(bx + 1.5f, y + 2f, bx + 1.5f + fillW, y + 6f, p);
+        // Smooth proportional fill inside (0..7 px) + retro animated charging wave & pixel bolt!
+        if (batteryCharging || batteryPlugged) {
+            int phase = (int) ((System.currentTimeMillis() / 320L) % 4L);
+            boolean darkTheme = (theme == AppConfig.THEME_ESCAPE97 || theme == AppConfig.THEME_NOTHING
+                    || theme == AppConfig.THEME_PAGER || theme == AppConfig.THEME_LEICA || theme == AppConfig.THEME_KEITAI);
+            int boltCol = darkTheme ? 0xFFFACC15 : frameColor;
+            int chgCol = darkTheme ? 0xFF33FF66 : fillColor;
+
+            // Animated sweeping fill bars inside battery shell
+            int animW;
+            if (batteryCharging) {
+                int baseW = Math.min(5, Math.round((clamped / 100f) * 6f));
+                animW = Math.min(7, baseW + phase);
+                if (animW < 2 && phase > 0) animW = phase * 2;
+            } else {
+                // Plugged in at 100%: full bar with subtle pulsing highlight
+                animW = 7;
+            }
+            if (animW > 0) {
+                p.setColor(chgCol);
+                c.drawRect(bx + 1.5f, y + 2f, bx + 1.5f + animW, y + 6f, p);
+            }
+
+            // Crisp 4x7 pixel lightning bolt pulsing right beside the battery nub (or pulsing over shell)
+            if (phase % 2 == 0 || !batteryCharging) {
+                int lx = bx + 3;
+                int ly = y;
+                // Subtle dark backing for readability on dark themes
+                if (darkTheme) {
+                    p.setColor(0xFF000703);
+                    c.drawRect(lx, ly + 1, lx + 5, ly + 7, p);
+                }
+                p.setColor(boltCol);
+                c.drawRect(lx + 2, ly + 1, lx + 4, ly + 2, p);
+                c.drawRect(lx + 1, ly + 2, lx + 3, ly + 3, p);
+                c.drawRect(lx + 1, ly + 3, lx + 5, ly + 4, p);
+                c.drawRect(lx + 2, ly + 4, lx + 4, ly + 5, p);
+                c.drawRect(lx + 1, ly + 5, lx + 3, ly + 7, p);
+            }
+        } else {
+            int fillW = Math.round((clamped / 100f) * 7f);
+            if (fillW > 0) {
+                p.setColor(barCol);
+                c.drawRect(bx + 1.5f, y + 2f, bx + 1.5f + fillW, y + 6f, p);
+            }
         }
     }
 
