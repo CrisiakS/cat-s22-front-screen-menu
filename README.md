@@ -15,24 +15,15 @@
 ## Screenshots (Real Cat S22 Flip Captures)
 
 <p align="center">
-  <img src="docs/screenshots/mockup_idle.png" width="150" alt="USPF-97 Idle Clock HUD with Charging Bolt" />
-  <img src="docs/screenshots/mockup_menu.png" width="150" alt="USPF-97 Counted Folder Menu" />
-  <img src="docs/screenshots/mockup_gps.png" width="150" alt="Offline Vector GPS '97 with A* Walking Route" />
-  <img src="docs/screenshots/mockup_gps_picker.png" width="150" alt="GPS '97 3-Button Radar Target Picker" />
+  <img src="docs/screenshots/mockup_idle.png" width="145" alt="USPF-97 Idle Clock HUD with Charging Bolt" />
+  <img src="docs/screenshots/mockup_menu.png" width="145" alt="USPF-97 Counted Folder Menu" />
+  <img src="docs/screenshots/mockup_gps.png" width="145" alt="Offline Vector GPS '97 with A* Walking Route" />
+  <img src="docs/screenshots/mockup_call.png" width="145" alt="Hands-Free Speakerphone Call HUD" />
+  <img src="docs/screenshots/mockup_maze.png" width="145" alt="Maze '97 Tilt-Ball Labyrinth" />
 </p>
 
 <p align="center">
-  <sub><b>1.</b> Idle Clock + Charging Bolt · <b>2.</b> Counted Folder Menu · <b>3.</b> Offline Vector GPS '97 + A* Route · <b>4.</b> 3-Button Radar Target Picker</sub>
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/mockup_call.png" width="150" alt="Hands-Free Speakerphone Call HUD" />
-  <img src="docs/screenshots/mockup_maze.png" width="150" alt="Maze '97 Tilt-Ball Labyrinth" />
-  <img src="docs/screenshots/mockup_timer.png" width="150" alt="Kitchen Timer '97" />
-</p>
-
-<p align="center">
-  <sub><b>5.</b> Hands-Free Speakerphone Call HUD · <b>6.</b> Tilt-Ball Maze '97 · <b>7.</b> 7-Segment Kitchen Timer</sub>
+  <sub><b>1.</b> Idle Clock + Charging · <b>2.</b> Folder Menu · <b>3.</b> Offline GPS '97 + A* Route · <b>4.</b> Speakerphone Call HUD · <b>5.</b> Tilt-Ball Maze '97</sub>
 </p>
 
 ---
