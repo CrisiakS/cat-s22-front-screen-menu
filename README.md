@@ -82,28 +82,66 @@ Everything is neatly organized into a 6-item root menu with **counted subfolders
 
 ---
 
-## Installation (USB / ADB)
+## Download & Installation
 
-1. Download **[CatS22FrontScreenMenu-v4.6.2.apk](APK/CatS22FrontScreenMenu-v4.6.2.apk)** (or clone this repo).
-2. Connect your Cat S22 Flip with **USB Debugging** enabled and run:
+### Option A — Ready-to-Install `.apk` (No PC Required)
+1. Download the latest pre-built signed APK:
+   - **[CatS22FrontScreenMenu-v4.6.2.apk (Direct Download from Releases)](https://github.com/CrisiakS/cat-s22-front-screen-menu/releases/latest/download/CatS22FrontScreenMenu-v4.6.2.apk)** *(or grab it directly from [`APK/CatS22FrontScreenMenu-v4.6.2.apk`](APK/CatS22FrontScreenMenu-v4.6.2.apk))*
+2. Transfer it to your **Cat S22 Flip** (or download it in the phone's browser) and tap to install *(enable "Install unknown apps" if prompted)*.
+3. Open **Settings** on the phone and enable:
+   - **Display over other apps** → `Cat S22 Front-Screen Menu`
+   - **Notification Access** → `Cat S22 Front-Screen Menu`
+   - **Accessibility** → `Cat S22 Front-Screen Menu`
+   - Optional permissions inside the app: Location (for `GPS '97` & `Weather`), Camera (`Selfie 5MP`), Microphone (`Recorder`), Physical Activity (`Walk`).
+
+### Option B — One-Click USB Install via ADB (Recommended)
+Connect your Cat S22 Flip with **USB Debugging** enabled and run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File ".\install_all.ps1"
 ```
 
-3. On the phone, open **Settings** and enable:
-   - **Notification Access** → `Cat S22 Front-Screen Menu`
-   - **Accessibility** → `Cat S22 Front-Screen Menu`
+This installs the APK and grants all runtime permissions (including `SYSTEM_ALERT_WINDOW`, `ACCESS_BACKGROUND_LOCATION`, and Data Saver whitelist for weather) automatically. Afterwards, enable **Notification Access** and **Accessibility** in Settings.
 
 ---
 
 ## Building from Source
 
-Pure **Java 8 + Android SDK 30** (no Gradle required):
+This project is pure **Java 8 + Android SDK 30** with **zero Gradle / Android Studio bloat** — it compiles in ~5 seconds!
 
+### Prerequisites
+1. **JDK 11 or JDK 17** (`javac`, `java`, `jar`, `keytool` on `PATH` or `JAVA_HOME` set).
+2. **Android SDK** (`ANDROID_HOME` set) with:
+   - `platforms;android-30` (`android.jar`)
+   - `build-tools;30.0.3` (or newer `aapt2`, `d8`, `zipalign`, `apksigner`)
+3. **ADB** (optional — only needed for automatic USB install).
+
+### Build on Windows (PowerShell)
 ```powershell
-powershell -ExecutionPolicy Bypass -File ".\cat-s22-cover-notifier\build.ps1"
+git clone https://github.com/CrisiakS/cat-s22-front-screen-menu.git
+cd cat-s22-front-screen-menu\cat-s22-cover-notifier
+
+# Build APK and install directly to connected Cat S22 Flip:
+powershell -ExecutionPolicy Bypass -File ".\build.ps1"
+
+# Or build APK only (without installing via ADB):
+powershell -ExecutionPolicy Bypass -File ".\build.ps1" -NoInstall
 ```
+
+### Build on Linux / macOS
+```bash
+git clone https://github.com/CrisiakS/cat-s22-front-screen-menu.git
+cd cat-s22-front-screen-menu/cat-s22-cover-notifier
+chmod +x build.sh
+
+# Build and install via ADB:
+./build.sh
+
+# Or build APK only:
+./build.sh --no-install
+```
+
+The signed APK is output to `cat-s22-cover-notifier/build/CatS22FrontScreenMenu.apk`. *(On first build, the script automatically generates a local `debug.keystore` for signing.)*
 
 ---
 
