@@ -97,6 +97,30 @@ public class MainActivity extends Activity {
         topBar.addView(langBtn, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(32)));
         root.addView(topBar, topBarLp);
 
+        // Prominent opt-in Updates & Changelog bar right at the top (immediately visible without scrolling!)
+        updateBtn = makeButton(AppConfig.tr(this,
+                "↻ AKTUALIZACJE & CHANGELOG (v" + CoverUpdater.getCurrentVersion(this) + ")",
+                "↻ CHECK UPDATES & CHANGELOG (v" + CoverUpdater.getCurrentVersion(this) + ")"),
+                0xFF0E2217, 0xFF8CFFAA);
+        styleBtn(updateBtn, 0xFF0E2217, 0xFF8CFFAA, 0xFF287340);
+        updateBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                updateBtn.setText(AppConfig.tr(MainActivity.this, "SPRAWDZAM GITHUB...", "CHECKING GITHUB..."));
+                CoverUpdater.checkForUpdate(MainActivity.this, true, new CoverUpdater.Callback() {
+                    @Override
+                    public void onResult(CoverUpdater.ReleaseInfo info) {
+                        refreshUpdateButton(info);
+                        showUpdateDialog(info);
+                    }
+                });
+            }
+        });
+        LinearLayout.LayoutParams updLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(38));
+        updLp.bottomMargin = dp(8);
+        root.addView(updateBtn, updLp);
+
         LinearLayout.LayoutParams fullLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(38));
         fullLp.bottomMargin = dp(6);
@@ -274,29 +298,9 @@ public class MainActivity extends Activity {
         statusText.setTextColor(0xFF86EFAC);
         statusText.setTypeface(Typeface.MONOSPACE);
         statusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
-        statusText.setPadding(dp(2), dp(6), dp(2), dp(6));
+        statusText.setPadding(dp(2), dp(6), dp(2), 0);
         optCard.addView(statusText, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
-        updateBtn = makeButton(AppConfig.tr(this,
-                "↻ SPRAWDŹ AKTUALIZACJE & CHANGELOG (v" + CoverUpdater.getCurrentVersion(this) + ")",
-                "↻ CHECK UPDATES & CHANGELOG (v" + CoverUpdater.getCurrentVersion(this) + ")"),
-                0xFF10241A, 0xFF8CFFAA);
-        styleBtn(updateBtn, 0xFF10241A, 0xFF8CFFAA, 0xFF287340);
-        updateBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                updateBtn.setText(AppConfig.tr(MainActivity.this, "SPRAWDZAM GITHUB...", "CHECKING GITHUB..."));
-                CoverUpdater.checkForUpdate(MainActivity.this, true, new CoverUpdater.Callback() {
-                    @Override
-                    public void onResult(CoverUpdater.ReleaseInfo info) {
-                        refreshUpdateButton(info);
-                        showUpdateDialog(info);
-                    }
-                });
-            }
-        });
-        optCard.addView(updateBtn, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(36)));
         root.addView(optCard, makeCardLp());
 
         // --- CARD 3: OFFLINE GPS '97, WEATHER & ALARMS ---
@@ -1037,7 +1041,7 @@ public class MainActivity extends Activity {
         b.setView(sv);
 
         if (info.updateAvailable) {
-            b.setPositiveButton(en ? "Download & Install APK" : "Pobierz i zainstaluj APK", new DialogInterface.OnClickListener() {
+            b.setPositiveButton(en ? "Install " + info.tag : "Zainstaluj " + info.tag, new DialogInterface.OnClickListener() {
                 @Override
                 public void onClick(DialogInterface dialog, int which) {
                     CoverUpdater.downloadAndInstall(MainActivity.this, info);
@@ -1053,7 +1057,7 @@ public class MainActivity extends Activity {
                 CoverUpdater.openUrl(MainActivity.this, info.htmlUrl);
             }
         });
-        b.setNegativeButton(en ? "Close" : "Zamknij", null);
+        b.setNegativeButton(info.updateAvailable ? (en ? "Not now" : "Nie teraz") : (en ? "Close" : "Zamknij"), null);
         b.show();
     }
 }
