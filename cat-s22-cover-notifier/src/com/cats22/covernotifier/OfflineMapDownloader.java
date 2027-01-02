@@ -416,4 +416,39 @@ public class OfflineMapDownloader {
         br.close();
         return sb.toString();
     }
+
+    /**
+     * Opt-in background map refresh: does NOTHING unless AppConfig.isAutoUpdateMaps(ctx) is checked!
+     * If enabled, refreshes user .c22map regions older than 30 days.
+     */
+    public static void maybeAutoRefreshStaleMaps(final Context ctx) {
+        if (ctx == null || !AppConfig.isAutoUpdateMaps(ctx)) return;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    long maxAgeMs = 30L * 24L * 3600L * 1000L;
+                    long now = System.currentTimeMillis();
+                    List<OfflineVectorMap.MapRegion> regs = OfflineVectorMap.getUserRegions(ctx);
+                    for (OfflineVectorMap.MapRegion r : regs) {
+                        if (r.isDemoAsset || r.filePath == null) continue;
+                        File f = new File(r.filePath);
+                        if (f.exists() && (now - f.lastModified()) > maxAgeMs) {
+                            double spanKm = Math.max(3.5, Math.min(14.0,
+                                    ((r.maxLatE6 - r.minLatE6) / 1_000_000.0) * 111.32 * 0.5));
+                            CoverLogger.log("MAP", "Auto-updating stale map (>30d): " + r.name);
+                            downloadAroundInternal(ctx, r.name, r.centerLat(), r.centerLon(), spanKm, new Callback() {
+                                @Override public void onProgress(String msg) {}
+                                @Override public void onFinished(boolean ok, String msg) {
+                                    CoverLogger.log("MAP", "Auto-update finished (" + ok + "): " + msg);
+                                }
+                            });
+                            break; // max 1 stale region per launch to save battery/data
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+        }).start();
+    }
 }

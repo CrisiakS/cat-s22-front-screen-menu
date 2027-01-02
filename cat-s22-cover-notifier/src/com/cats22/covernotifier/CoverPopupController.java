@@ -724,6 +724,30 @@ public class CoverPopupController {
             ensureAttachedAndDraw(appCtx, true, 12000L);
             return;
         }
+        if (itemId == CoverNotifView.ID_UPDATE_CHECK) {
+            final boolean en = AppConfig.isEn(appCtx);
+            CoverUpdater.coverStatus = en ? "CHECKING..." : "SPRAWDZAM...";
+            RetroSound.hapticTick(appCtx);
+            ensureAttachedAndDraw(appCtx, true, 15000L);
+            CoverUpdater.checkForUpdate(appCtx, true, new CoverUpdater.Callback() {
+                @Override
+                public void onResult(CoverUpdater.ReleaseInfo info) {
+                    if (info == null || info.error != null) {
+                        CoverUpdater.coverStatus = en ? "OFFLINE" : "BRAK SIECI";
+                    } else if (info.updateAvailable) {
+                        CoverUpdater.coverStatus = "★ " + info.tag;
+                        CoverUpdater.coverUpdateReady = true;
+                        CoverUpdater.postUpdateNotification(appCtx, info);
+                        RetroSound.hapticMenu(appCtx);
+                    } else {
+                        CoverUpdater.coverStatus = (en ? "UP TO DATE v" : "AKTUALNA v") + CoverUpdater.getCurrentVersion(appCtx);
+                        CoverUpdater.coverUpdateReady = false;
+                    }
+                    renderCurrentScreen(appCtx);
+                }
+            });
+            return;
+        }
         if (itemId == CoverNotifView.ID_BACK) {
             CoverNotifView.activeFolder = CoverNotifView.FOLDER_ROOT;
             menuIndex = 0;
@@ -1026,18 +1050,7 @@ public class CoverPopupController {
         try {
             if (activePresentation == null || !activePresentation.isShowing()) {
                 dismissPresentation();
-                Context presCtx = appCtx;
-                if (android.os.Build.VERSION.SDK_INT >= 31) {
-                    try {
-                        Context dispCtx = appCtx.createDisplayContext(cover);
-                        presCtx = dispCtx.createWindowContext(
-                                android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
-                    } catch (Throwable ignored) {
-                        presCtx = appCtx;
-                    }
-                }
-                activePresentation = new CoverNotifPresentation(presCtx, cover);
-                activePresentation.show();
+                activePresentation = createAndShowPresentation(appCtx, cover);
             }
 
             if (awakeDurMs > 0) {
@@ -1068,6 +1081,7 @@ public class CoverPopupController {
             }
         } catch (Exception e) {
             lastStatus = "Błąd ekranu: " + e.getClass().getSimpleName();
+            CoverLogger.logError("COVER", "ensureAttachedAndDraw failed on Display", e);
             fullDismiss();
         }
     }
@@ -1195,17 +1209,108 @@ public class CoverPopupController {
         }
     }
 
-    private static Display findCoverDisplay(Context ctx) {
-        DisplayManager dm = (DisplayManager) ctx.getSystemService(Context.DISPLAY_SERVICE);
-        if (dm == null) return null;
-        Display[] pres = dm.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION);
-        if (pres != null && pres.length > 0) return pres[0];
-        Display[] all = dm.getDisplays();
-        if (all != null) {
-            for (Display d : all) {
-                if (d.getDisplayId() != Display.DEFAULT_DISPLAY) return d;
+    /**
+     * 3-tier Presentation creation across Android 8-17 & different OEM display drivers:
+     * Tier 1 (API 31+ / Android 12-17, GSI, Samsung, Motorola): createDisplayContext -> createWindowContext(OVERLAY)
+     * Tier 2 (Android 10-11 & OEM fallback): createDisplayContext(cover)
+     * Tier 3 (Legacy Android 8-9 / stock Cat S22): direct outerContext
+     */
+    private static CoverNotifPresentation createAndShowPresentation(Context appCtx, Display cover) throws Exception {
+        Exception lastErr = null;
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            try {
+                Context dispCtx = appCtx.createDisplayContext(cover);
+                Context winCtx = dispCtx.createWindowContext(
+                        android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
+                CoverNotifPresentation p = new CoverNotifPresentation(winCtx, cover);
+                p.show();
+                CoverLogger.log("COVER", "Attached via Tier1(WinCtx API31+) on Display #" + cover.getDisplayId() + " (" + cover.getName() + ")");
+                return p;
+            } catch (Exception e) {
+                lastErr = e;
+                CoverLogger.log("COVER", "Tier1(WinCtx) failed: " + e.getClass().getSimpleName() + ", trying Tier2");
             }
         }
-        return null;
+        try {
+            Context dispCtx = appCtx.createDisplayContext(cover);
+            CoverNotifPresentation p = new CoverNotifPresentation(dispCtx, cover);
+            p.show();
+            CoverLogger.log("COVER", "Attached via Tier2(DisplayCtx) on Display #" + cover.getDisplayId() + " (" + cover.getName() + ")");
+            return p;
+        } catch (Exception e) {
+            lastErr = e;
+            CoverLogger.log("COVER", "Tier2(DisplayCtx) failed: " + e.getClass().getSimpleName() + ", trying Tier3");
+        }
+        try {
+            CoverNotifPresentation p = new CoverNotifPresentation(appCtx, cover);
+            p.show();
+            CoverLogger.log("COVER", "Attached via Tier3(AppCtx) on Display #" + cover.getDisplayId() + " (" + cover.getName() + ")");
+            return p;
+        } catch (Exception e) {
+            if (lastErr != null) CoverLogger.logError("COVER", "All 3 attach tiers failed on Display #" + cover.getDisplayId(), e);
+            throw e;
+        }
+    }
+
+    /**
+     * Discovers all non-default displays across all Android versions & OEM drivers:
+     * - DISPLAY_CATEGORY_PRESENTATION
+     * - Default getDisplays()
+     * - ALL_INCLUDING_DISABLED (catches Samsung Z Flip / Motorola Razr / Android 12-17 cover screens while off/folded!)
+     * - BUILTIN (Android 14+ built-in secondary display category)
+     */
+    public static List<Display> getAllCandidateDisplays(Context ctx) {
+        List<Display> result = new ArrayList<Display>();
+        if (ctx == null) return result;
+        DisplayManager dm = (DisplayManager) ctx.getSystemService(Context.DISPLAY_SERVICE);
+        if (dm == null) return result;
+
+        String[] categories = new String[]{
+                DisplayManager.DISPLAY_CATEGORY_PRESENTATION,
+                null,
+                "android.hardware.display.category.ALL_INCLUDING_DISABLED",
+                "android.hardware.display.category.BUILTIN"
+        };
+        for (String cat : categories) {
+            try {
+                Display[] arr = (cat == null) ? dm.getDisplays() : dm.getDisplays(cat);
+                if (arr == null) continue;
+                for (Display d : arr) {
+                    if (d == null || d.getDisplayId() == Display.DEFAULT_DISPLAY) continue;
+                    boolean dup = false;
+                    for (Display ex : result) {
+                        if (ex.getDisplayId() == d.getDisplayId()) { dup = true; break; }
+                    }
+                    if (!dup) result.add(d);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        return result;
+    }
+
+    private static boolean isLikelyVirtualDisplay(Display d) {
+        String name = d.getName();
+        if (name == null) return false;
+        String low = name.toLowerCase(java.util.Locale.US);
+        return low.contains("virtual") || low.contains("recorder") || low.contains("cast")
+                || low.contains("miracast") || low.contains("overlay") || low.contains("scrcpy");
+    }
+
+    public static Display findCoverDisplay(Context ctx) {
+        List<Display> candidates = getAllCandidateDisplays(ctx);
+        if (candidates.isEmpty()) return null;
+
+        int manualId = AppConfig.getTargetDisplayId(ctx);
+        if (manualId >= 0) {
+            for (Display d : candidates) {
+                if (d.getDisplayId() == manualId) return d;
+            }
+        }
+        // Prefer non-virtual physical built-in / presentation display
+        for (Display d : candidates) {
+            if (!isLikelyVirtualDisplay(d)) return d;
+        }
+        return candidates.get(0);
     }
 }

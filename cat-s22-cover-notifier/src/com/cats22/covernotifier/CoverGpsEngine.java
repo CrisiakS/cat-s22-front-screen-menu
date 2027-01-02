@@ -228,16 +228,25 @@ public class CoverGpsEngine {
 
             List<String> allProvs = locMgr.getAllProviders();
             if (allProvs != null) {
+                java.util.concurrent.Executor mainExec = appCtxRef.getMainExecutor();
+                java.util.function.Consumer<Location> freshCb = new java.util.function.Consumer<Location>() {
+                    @Override public void accept(Location l) {
+                        if (active && l != null) processFix(l, false);
+                    }
+                };
                 if (allProvs.contains(LocationManager.GPS_PROVIDER) && locMgr.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
                     locMgr.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, locListener, Looper.getMainLooper());
+                    try { locMgr.getCurrentLocation(LocationManager.GPS_PROVIDER, null, mainExec, freshCb); } catch (Exception ignored) {}
                 }
                 if (allProvs.contains("fused")) {
                     try {
                         locMgr.requestLocationUpdates("fused", 1500L, 0f, locListener, Looper.getMainLooper());
+                        locMgr.getCurrentLocation("fused", null, mainExec, freshCb);
                     } catch (Exception ignored) {}
                 }
                 if (allProvs.contains(LocationManager.NETWORK_PROVIDER) && locMgr.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                    locMgr.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 3000L, 0f, locListener, Looper.getMainLooper());
+                    locMgr.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 2500L, 0f, locListener, Looper.getMainLooper());
+                    try { locMgr.getCurrentLocation(LocationManager.NETWORK_PROVIDER, null, mainExec, freshCb); } catch (Exception ignored) {}
                 }
                 if (allProvs.contains(LocationManager.PASSIVE_PROVIDER)) {
                     try {
@@ -260,6 +269,7 @@ public class CoverGpsEngine {
     public static synchronized void stop(Context ctx) {
         if (!active) return;
         active = false;
+        waitingFreshFix = false;
         if (locMgr != null) {
             try { locMgr.removeUpdates(locListener); } catch (Exception ignored) {}
             if (gnssRegistered) {
@@ -288,7 +298,7 @@ public class CoverGpsEngine {
         float currentEffectiveAcc = hasFix ? (accuracyM + ageAccurateSec * 1.2f) : 9999f;
 
         if (hasFix && !isCachedSeed) {
-            if (fromNet && acc > 150f && currentEffectiveAcc < 120f) return;
+            if (fromNet && acc > 150f && accuracyM < acc * 0.8f) return;
             if (acc > Math.max(90f, currentEffectiveAcc * 2.2f) && ageAccurateSec < 120L) return;
         }
 
@@ -315,7 +325,8 @@ public class CoverGpsEngine {
 
         hasFix = true;
         if (acc <= 65f) lastAccurateFixElapsedMs = now;
-        if (!isCachedSeed || acc <= 55f || (now - gpsStartedElapsedMs) > 7000L) {
+        // Clear the "Acquiring GPS..." banner the exact moment a REAL fresh fix arrives (never on old cached seed!)
+        if (!isCachedSeed) {
             waitingFreshFix = false;
         }
         if (fromGps || (fromFused && acc <= 45f)) isGpsLocked = true;

@@ -11,6 +11,20 @@ public class AppConfig {
     private static final String KEY_SOUND = "sound_enabled";
     private static final String KEY_MANUAL_ONLY = "manual_only_mode";
     private static final String KEY_DISPLAY_ONLY = "display_only_mode";
+    private static final String KEY_DEVICE_PROFILE = "device_profile_id";
+    private static final String KEY_CUSTOM_RES_W = "custom_res_w";
+    private static final String KEY_CUSTOM_RES_H = "custom_res_h";
+    private static final String KEY_COVER_FIT_MODE = "cover_fit_mode";
+    private static final String KEY_COVER_ROTATION = "cover_rotation_deg";
+    private static final String KEY_TARGET_DISPLAY_ID = "target_display_id";
+    private static final String KEY_AUTO_UPDATE_MAPS = "auto_update_maps";
+    private static final String KEY_CONTROL_MODE = "control_mode"; // 0=AUTO, 1=3-BTN, 2=2-BTN
+    private static final String KEY_MAP_ACTION_CODE = "map_action_code";
+    private static final String KEY_MAP_ACTION_SCAN = "map_action_scan";
+    private static final String KEY_MAP_UP_CODE = "map_up_code";
+    private static final String KEY_MAP_UP_SCAN = "map_up_scan";
+    private static final String KEY_MAP_DOWN_CODE = "map_down_code";
+    private static final String KEY_MAP_DOWN_SCAN = "map_down_scan";
     private static final String KEY_THEME = "cover_theme";
     private static final String KEY_LANG_EN = "lang_en";
     private static final String KEY_FAKE_MAP = "fake_map_demo";
@@ -114,6 +128,105 @@ public class AppConfig {
 
     public static void setDisplayOnlyMode(Context ctx, boolean v) {
         if (ctx != null) prefs(ctx).edit().putBoolean(KEY_DISPLAY_ONLY, v).apply();
+    }
+
+    // --- Multi-device profile, resolution, rotation & button remapping ---
+    public static String getDeviceProfileId(Context ctx) {
+        return ctx != null ? prefs(ctx).getString(KEY_DEVICE_PROFILE, "auto") : "auto";
+    }
+
+    public static void setDeviceProfileId(Context ctx, String id) {
+        if (ctx != null) prefs(ctx).edit().putString(KEY_DEVICE_PROFILE, id != null ? id : "auto").apply();
+    }
+
+    public static int getCustomResW(Context ctx) {
+        return ctx != null ? prefs(ctx).getInt(KEY_CUSTOM_RES_W, 0) : 0;
+    }
+
+    public static int getCustomResH(Context ctx) {
+        return ctx != null ? prefs(ctx).getInt(KEY_CUSTOM_RES_H, 0) : 0;
+    }
+
+    public static void setCustomRes(Context ctx, int w, int h) {
+        if (ctx != null) prefs(ctx).edit().putInt(KEY_CUSTOM_RES_W, Math.max(0, w)).putInt(KEY_CUSTOM_RES_H, Math.max(0, h)).apply();
+    }
+
+    public static int getCoverFitMode(Context ctx) {
+        if (ctx == null) return DeviceProfiles.FIT_SQUARE;
+        int def = DeviceProfiles.getActiveProfile(ctx).fitMode;
+        return prefs(ctx).getInt(KEY_COVER_FIT_MODE, def);
+    }
+
+    public static void setCoverFitMode(Context ctx, int mode) {
+        if (ctx != null) prefs(ctx).edit().putInt(KEY_COVER_FIT_MODE, mode).apply();
+    }
+
+    public static int getCoverRotationDeg(Context ctx) {
+        return ctx != null ? prefs(ctx).getInt(KEY_COVER_ROTATION, 0) : 0;
+    }
+
+    public static void setCoverRotationDeg(Context ctx, int deg) {
+        if (ctx != null) prefs(ctx).edit().putInt(KEY_COVER_ROTATION, ((deg % 360) + 360) % 360).apply();
+    }
+
+    /** -1 = AUTO smart detection, >= 0 = explicit Display ID picked by user */
+    public static int getTargetDisplayId(Context ctx) {
+        return ctx != null ? prefs(ctx).getInt(KEY_TARGET_DISPLAY_ID, -1) : -1;
+    }
+
+    public static void setTargetDisplayId(Context ctx, int displayId) {
+        if (ctx != null) prefs(ctx).edit().putInt(KEY_TARGET_DISPLAY_ID, displayId).apply();
+    }
+
+    /** Default FALSE: offline maps are 100% manual unless user explicitly opts in! */
+    public static boolean isAutoUpdateMaps(Context ctx) {
+        return ctx != null && prefs(ctx).getBoolean(KEY_AUTO_UPDATE_MAPS, false);
+    }
+
+    public static void setAutoUpdateMaps(Context ctx, boolean v) {
+        if (ctx != null) prefs(ctx).edit().putBoolean(KEY_AUTO_UPDATE_MAPS, v).apply();
+    }
+
+    /** 0 = AUTO (per phone profile), 1 = 3-Button (Vol± + Action), 2 = 2-Button (Vol+ / Vol- only) */
+    public static int getControlMode(Context ctx) {
+        return ctx != null ? prefs(ctx).getInt(KEY_CONTROL_MODE, 0) : 0;
+    }
+
+    public static void setControlMode(Context ctx, int mode) {
+        if (ctx != null) prefs(ctx).edit().putInt(KEY_CONTROL_MODE, mode).apply();
+    }
+
+    public static boolean isTwoButtonMode(Context ctx) {
+        int m = getControlMode(ctx);
+        if (m == 2) return true;
+        if (m == 1) return false;
+        return DeviceProfiles.getActiveProfile(ctx).twoButtonDefault;
+    }
+
+    // Custom keycodes/scancodes (-1 = use active DeviceProfile default!)
+    public static int getMappedActionCode(Context ctx) { return ctx != null ? prefs(ctx).getInt(KEY_MAP_ACTION_CODE, -1) : -1; }
+    public static int getMappedActionScan(Context ctx) { return ctx != null ? prefs(ctx).getInt(KEY_MAP_ACTION_SCAN, -1) : -1; }
+    public static int getMappedUpCode(Context ctx)     { return ctx != null ? prefs(ctx).getInt(KEY_MAP_UP_CODE, -1) : -1; }
+    public static int getMappedUpScan(Context ctx)     { return ctx != null ? prefs(ctx).getInt(KEY_MAP_UP_SCAN, -1) : -1; }
+    public static int getMappedDownCode(Context ctx)   { return ctx != null ? prefs(ctx).getInt(KEY_MAP_DOWN_CODE, -1) : -1; }
+    public static int getMappedDownScan(Context ctx)   { return ctx != null ? prefs(ctx).getInt(KEY_MAP_DOWN_SCAN, -1) : -1; }
+
+    public static void setMappedKey(Context ctx, int slot, int keyCode, int scanCode) {
+        if (ctx == null) return;
+        SharedPreferences.Editor e = prefs(ctx).edit();
+        if (slot == 0) { e.putInt(KEY_MAP_ACTION_CODE, keyCode).putInt(KEY_MAP_ACTION_SCAN, scanCode); }
+        else if (slot == 1) { e.putInt(KEY_MAP_UP_CODE, keyCode).putInt(KEY_MAP_UP_SCAN, scanCode); }
+        else if (slot == 2) { e.putInt(KEY_MAP_DOWN_CODE, keyCode).putInt(KEY_MAP_DOWN_SCAN, scanCode); }
+        e.apply();
+    }
+
+    public static void resetMappedKeys(Context ctx) {
+        if (ctx == null) return;
+        prefs(ctx).edit()
+                .remove(KEY_MAP_ACTION_CODE).remove(KEY_MAP_ACTION_SCAN)
+                .remove(KEY_MAP_UP_CODE).remove(KEY_MAP_UP_SCAN)
+                .remove(KEY_MAP_DOWN_CODE).remove(KEY_MAP_DOWN_SCAN)
+                .apply();
     }
 
     public static int getTheme(Context ctx) {

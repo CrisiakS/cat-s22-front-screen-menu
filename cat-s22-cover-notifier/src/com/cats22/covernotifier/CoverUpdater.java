@@ -37,6 +37,8 @@ public class CoverUpdater {
     private static final String CH_ID = "cover_updates_ch";
     private static final int NOTIF_ID = 4780;
     private static final long CHECK_INTERVAL_MS = 6L * 60L * 60L * 1000L; // 6 hours
+    public static volatile String coverStatus = "";
+    public static volatile boolean coverUpdateReady = false;
 
     public static class ReleaseInfo {
         public String tag = "";
@@ -80,6 +82,8 @@ public class CoverUpdater {
                 if (info.error == null) {
                     cachedLatest = info;
                     sp.edit().putLong("last_check_ms", System.currentTimeMillis()).apply();
+                    coverUpdateReady = info.updateAvailable;
+                    coverStatus = info.updateAvailable ? ("★ " + info.tag) : "";
                     if (info.updateAvailable) {
                         String lastNotified = sp.getString("last_notified_tag", "");
                         if (!info.tag.equals(lastNotified)) {
@@ -166,7 +170,7 @@ public class CoverUpdater {
         try { return Integer.parseInt(s); } catch (Exception e) { return 0; }
     }
 
-    private static void postUpdateNotification(Context app, ReleaseInfo info) {
+    public static void postUpdateNotification(Context app, ReleaseInfo info) {
         try {
             NotificationManager nm = (NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
@@ -183,11 +187,11 @@ public class CoverUpdater {
             PendingIntent pi = PendingIntent.getActivity(app, 4780, open, PendingIntent.FLAG_UPDATE_CURRENT);
 
             String title = AppConfig.tr(app,
-                    "Nowa wersja dostępna: " + info.tag,
-                    "New update available: " + info.tag);
+                    "Aktualizacja w apce: " + info.tag,
+                    "Update in main app: " + info.tag);
             String text = AppConfig.tr(app,
-                    "Kliknij, aby zobaczyć changelog i pobrać APK",
-                    "Tap to view changelog and download APK");
+                    "Otwórz aplikację, aby zobaczyć zmiany i zainstalować",
+                    "Open main app to review changelog & install");
 
             Notification n = new Notification.Builder(app, CH_ID)
                     .setSmallIcon(android.R.drawable.stat_sys_download_done)

@@ -81,13 +81,14 @@ public class CoverNotifView extends View {
     public static final int ID_FOLDER_TOOLS = 101;
     public static final int ID_FOLDER_MEDIA = 102;
     public static final int ID_SOUND_TOGGLE = 103;
+    public static final int ID_UPDATE_CHECK = 104;
 
     public static final int FOLDER_ROOT = 0;
     public static final int FOLDER_GAMES = 1;
     public static final int FOLDER_TOOLS = 2;
     public static final int FOLDER_MEDIA = 3;
 
-    public static final int[] ITEMS_ROOT  = new int[]{0, ID_SOUND_TOGGLE, 1, ID_FOLDER_GAMES, ID_FOLDER_TOOLS, ID_FOLDER_MEDIA, 11};
+    public static final int[] ITEMS_ROOT  = new int[]{0, ID_SOUND_TOGGLE, 1, ID_UPDATE_CHECK, ID_FOLDER_GAMES, ID_FOLDER_TOOLS, ID_FOLDER_MEDIA, 11};
     public static final int[] ITEMS_GAMES = new int[]{ID_BACK, 5, 6, 12};
     public static final int[] ITEMS_TOOLS = new int[]{ID_BACK, 3, 4, 2, 7};
     public static final int[] ITEMS_MEDIA = new int[]{ID_BACK, 8, 9, 10};
@@ -120,6 +121,7 @@ public class CoverNotifView extends View {
         if (itemId == ID_FOLDER_TOOLS) return en ? "TOOLS" : "NARZĘDZIA";
         if (itemId == ID_FOLDER_MEDIA) return "MEDIA";
         if (itemId == ID_SOUND_TOGGLE) return en ? "SOUND" : "DŹWIĘK";
+        if (itemId == ID_UPDATE_CHECK) return en ? "UPDATE" : "AKTUALIZ.";
         if (itemId < 0 || itemId >= MENU_LABELS.length) return "";
         return en ? MENU_LABELS_EN[itemId] : MENU_LABELS[itemId];
     }
@@ -464,9 +466,57 @@ public class CoverNotifView extends View {
         int h = getHeight();
         if (w <= 0 || h <= 0) return;
 
-        // Render onto crisp logical 128x128 coordinate space
+        // Apply custom resolution OR manual phone profile aspect ratio, plus rotation & fit mode!
+        int effW = AppConfig.getCustomResW(getContext());
+        int effH = AppConfig.getCustomResH(getContext());
+        if (effW < 32 || effH < 32) {
+            String savedId = AppConfig.getDeviceProfileId(getContext());
+            if (savedId != null && !"auto".equals(savedId) && !"generic_flip".equals(savedId)) {
+                DeviceProfiles.Profile prof = DeviceProfiles.getActiveProfile(getContext());
+                effW = prof.width;
+                effH = prof.height;
+            }
+        }
+        int rot = AppConfig.getCoverRotationDeg(getContext());
+        int fitMode = AppConfig.getCoverFitMode(getContext());
+
         canvas.save();
-        canvas.scale(w / 128f, h / 128f);
+        p.setColor(0xFF000000);
+        canvas.drawRect(0, 0, w, h, p);
+
+        if (effW >= 32 && effH >= 32) {
+            float s = Math.min((float) w / effW, (float) h / effH);
+            float vw = effW * s;
+            float vh = effH * s;
+            float vx = (w - vw) * 0.5f;
+            float vy = (h - vh) * 0.5f;
+            canvas.translate(vx, vy);
+            canvas.clipRect(0, 0, vw, vh);
+            w = Math.max(1, Math.round(vw));
+            h = Math.max(1, Math.round(vh));
+        }
+
+        if (rot != 0) {
+            canvas.translate(w * 0.5f, h * 0.5f);
+            canvas.rotate(rot);
+            boolean swap = (rot == 90 || rot == 270);
+            int rw = swap ? h : w;
+            int rh = swap ? w : h;
+            canvas.translate(-rw * 0.5f, -rh * 0.5f);
+            w = rw;
+            h = rh;
+        }
+
+        if (fitMode == DeviceProfiles.FIT_SQUARE && w != h) {
+            float side = Math.min(w, h);
+            float dx = (w - side) * 0.5f;
+            float dy = (h - side) * 0.5f;
+            canvas.translate(dx, dy);
+            canvas.clipRect(0, 0, side, side);
+            canvas.scale(side / 128f, side / 128f);
+        } else {
+            canvas.scale(w / 128f, h / 128f);
+        }
 
         if (snapping && snapBuffer != null && !snapBuffer.isRecycled()) {
             drawDustSnapFrame(canvas);
@@ -747,6 +797,8 @@ public class CoverNotifView extends View {
             boolean isVib = rl.contains("WIB") || rl.contains("VIB");
             iconColor = isSilent ? (isDark ? 0xFFFF3344 : acc)
                     : (isVib ? (isDark ? 0xFFFACC15 : acc) : (isDark ? 0xFF33FF66 : acc));
+        } else if (curId == ID_UPDATE_CHECK) {
+            iconColor = CoverUpdater.coverUpdateReady ? (isDark ? 0xFFFACC15 : acc) : (isDark ? 0xFF33FF66 : acc);
         } else if (curId >= 100) {
             iconColor = isDark ? 0xFFFACC15 : acc; // Folders glow amber!
         } else if (curId == 0 && unreadCount > 0) {
@@ -759,7 +811,8 @@ public class CoverNotifView extends View {
         if (curId == ID_FOLDER_GAMES) activeTitle += " [3]";
         else if (curId == ID_FOLDER_TOOLS) activeTitle += " [4]";
         else if (curId == ID_FOLDER_MEDIA) activeTitle += " [3]";
-        monoP.setColor(cardTitle); monoP.setFakeBoldText(true); monoP.setTextSize(10.8f);
+        int titleCol = (curId == ID_UPDATE_CHECK && CoverUpdater.coverUpdateReady && isDark) ? 0xFFFACC15 : cardTitle;
+        monoP.setColor(titleCol); monoP.setFakeBoldText(true); monoP.setTextSize(10.8f);
         monoP.setTextAlign(Paint.Align.LEFT);
         c.drawText(clip(activeTitle, monoP, 79), 39, 50.5f, monoP);
 
@@ -779,6 +832,8 @@ public class CoverNotifView extends View {
             boolean isVib = rl.contains("WIB") || rl.contains("VIB");
             subCol = isSilent ? (isDark ? 0xFFFF4444 : selTxt)
                     : (isVib ? (isDark ? 0xFFFACC15 : selTxt) : (isDark ? 0xFF33FF66 : selTxt));
+        } else if (curId == ID_UPDATE_CHECK) {
+            subCol = CoverUpdater.coverUpdateReady ? (isDark ? 0xFFFACC15 : selTxt) : (isDark ? 0xFF86EFAC : selTxt);
         } else if (curId >= 100) subCol = isDark ? 0xFFFACC15 : selTxt;
         else if (curId == 0 && unreadCount > 0) subCol = isDark ? 0xFFFF5555 : selTxt;
         monoP.setColor(subCol); monoP.setFakeBoldText(true); monoP.setTextSize(8.2f);
@@ -810,6 +865,10 @@ public class CoverNotifView extends View {
     }
 
     private void drawMenuNeighborRow(Canvas c, int rowPos, int itemId, float baselineY, int nameCol, int tagCol) {
+        if (itemId == ID_UPDATE_CHECK && CoverUpdater.coverUpdateReady) {
+            nameCol = 0xFFFACC15;
+            tagCol = 0xFFFACC15;
+        }
         monoP.setFakeBoldText(true); monoP.setTextSize(8.2f);
         monoP.setColor(tagCol); monoP.setTextAlign(Paint.Align.LEFT);
         c.drawText(itemId == ID_BACK ? "<<" : String.format(Locale.US, "%02d", rowPos + 1), 4, baselineY, monoP);
@@ -832,6 +891,10 @@ public class CoverNotifView extends View {
         if (idx == ID_FOLDER_TOOLS) return "[4]>";
         if (idx == ID_FOLDER_MEDIA) return "[3]>";
         if (idx == ID_SOUND_TOGGLE) return ringerLabel != null ? ringerLabel : "";
+        if (idx == ID_UPDATE_CHECK) {
+            if (CoverUpdater.coverUpdateReady) return en ? "★NEW!" : "★NOWA!";
+            return "v" + CoverUpdater.getCurrentVersion(getContext());
+        }
         switch (idx) {
             case 0: return unreadCount > 0 ? ("[" + unreadCount + "]") : "";
             case 1: return CoverGpsEngine.hasWaypoint ? "◆CEL" : "N↑";
@@ -859,6 +922,15 @@ public class CoverNotifView extends View {
         if (idx == ID_FOLDER_TOOLS) return en ? "4 TOOLS · ● OPEN" : "4 NARZĘDZIA · ● OTW.";
         if (idx == ID_FOLDER_MEDIA) return en ? "3 APPS · ● OPEN" : "3 APKI · ● OTWÓRZ";
         if (idx == ID_SOUND_TOGGLE) return (ringerLabel != null ? ringerLabel : "RING") + (en ? " · ● CYCLE" : " · ● ZMIEŃ");
+        if (idx == ID_UPDATE_CHECK) {
+            if (CoverUpdater.coverUpdateReady) {
+                return en ? "UPDATE IN MAIN APP" : "AKTUALIZUJ W APCE";
+            }
+            if (CoverUpdater.coverStatus != null && !CoverUpdater.coverStatus.isEmpty()) {
+                return CoverUpdater.coverStatus;
+            }
+            return (en ? "UP TO DATE v" : "AKTUALNA v") + CoverUpdater.getCurrentVersion(getContext());
+        }
         switch (idx) {
             case 0: return unreadCount > 0
                     ? (unreadCount + (en ? " NEW ALERTS" : " NOWE ALERTY"))
@@ -919,6 +991,9 @@ public class CoverNotifView extends View {
                 // Speaker with sound waves
                 g = new String[]{"00010010","00110001","11110101","11110101","11110101","00110001","00010010","00000000"};
             }
+        } else if (idx == ID_UPDATE_CHECK) {
+            // Crisp downward update arrow + tray
+            g = new String[]{"00011000","00011000","00011000","01111110","00111100","00011000","11111111","11111111"};
         } else if (idx >= 100) {
             // Crisp Folder icon
             g = new String[]{"01110000","11111110","10000001","10111101","10000001","10000001","11111111","00000000"};
@@ -2296,15 +2371,18 @@ public class CoverNotifView extends View {
             monoP.setColor(CoverGpsEngine.downloadBusy ? AMBER : GREEN);
             monoP.setTextSize(7.6f); monoP.setTextAlign(Paint.Align.CENTER);
             c.drawText(clip(CoverGpsEngine.downloadMsg, monoP, 120), 64, 110, monoP);
-        } else if (!pickingTarget && !browsing && (CoverGpsEngine.waitingFreshFix || !CoverGpsEngine.hasFix)) {
-            boolean pulseFix = ((System.currentTimeMillis() / 420L) & 1L) == 0;
+        } else if (!pickingTarget && !browsing && (!CoverGpsEngine.hasFix || CoverGpsEngine.waitingFreshFix || CoverGpsEngine.accuracyM > 80f)) {
+            boolean coarse = CoverGpsEngine.hasFix && !CoverGpsEngine.waitingFreshFix && CoverGpsEngine.accuracyM > 80f;
+            boolean pulseFix = !coarse && (((System.currentTimeMillis() / 500L) & 1L) == 0);
             p.setColor(0xE608120B); c.drawRect(3, 97, 125, 112, p);
             strokeP.setColor(pulseFix ? AMBER : DIM); strokeP.setStrokeWidth(0.9f);
             c.drawRect(3.5f, 97.5f, 124.5f, 111.5f, strokeP);
-            monoP.setColor(pulseFix ? AMBER : BRIGHT);
-            monoP.setFakeBoldText(true); monoP.setTextSize(7.8f); monoP.setTextAlign(Paint.Align.CENTER);
+            monoP.setColor(AMBER);
+            monoP.setFakeBoldText(true); monoP.setTextSize(7.6f); monoP.setTextAlign(Paint.Align.CENTER);
             String fixLbl;
-            if (CoverGpsEngine.satsVisible > 0) {
+            if (coarse) {
+                fixLbl = (enGps ? "◎ WEAK GPS (±" : "◎ SZUKAM GPS (±") + Math.round(CoverGpsEngine.accuracyM) + "m)";
+            } else if (CoverGpsEngine.satsVisible > 0) {
                 fixLbl = (enGps ? "◎ FIXING… SAT " : "◎ USTALAM… SAT ")
                         + CoverGpsEngine.satsUsed + "/" + CoverGpsEngine.satsVisible;
             } else {

@@ -33,6 +33,8 @@ import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
+    private static int activeTab = 0; // Persisted across recreate() on language switch
+
     private CoverNotifView preview;
     private Button previewModeBtn;
     private Button themeBtn;
@@ -40,11 +42,26 @@ public class MainActivity extends Activity {
     private Button testBtn;
     private Button durBtn;
     private Button updateBtn;
+    private Button permOvrBtn;
+    private Button permNotifBtn;
+    private Button permKeysBtn;
+
+    private TextView deviceTitleText;
+    private TextView deviceMetaText;
+    private View deviceIconView;
+    private Button displayCfgBtn;
+    private Button keyMapBtn;
+    private TextView deviceTipText;
+
     private Button dlPosBtn;
     private Button dlCityBtn;
     private TextView mapStatusText;
     private LinearLayout mapsListBox;
     private TextView statusText;
+
+    private final TextView[] tabButtons = new TextView[4];
+    private final LinearLayout[] tabPanels = new LinearLayout[4];
+    private ScrollView contentScroll;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private int testCountdown = 0;
@@ -54,39 +71,44 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        CoverLogger.init(this);
         OfflineVectorMap.ensureLoaded(this);
         CoverGpsEngine.loadSettings(this);
         CoverAlarm.load(this);
         CoverWeather.loadCached(this);
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(0xFF060B08);
+        final boolean en = AppConfig.isEn(this);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER_HORIZONTAL);
-        int pad = dp(10);
-        root.setPadding(pad, dp(10), pad, dp(18));
+        // --- ROOT SHELL (Sticky Header + Sticky 4-Tab Bar + Scrollable Tab Content) ---
+        LinearLayout shell = new LinearLayout(this);
+        shell.setOrientation(LinearLayout.VERTICAL);
+        shell.setBackgroundColor(0xFF050907);
 
-        // --- TOP HEADER BAR (Title + 1-click EN/PL language toggle!) ---
+        // 1. STICKY TOP HEADER BAR
         LinearLayout topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams topBarLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        topBarLp.bottomMargin = dp(8);
+        topBar.setBackgroundColor(0xFF09130D);
+        topBar.setPadding(dp(10), dp(7), dp(10), dp(7));
 
+        LinearLayout titleCol = new LinearLayout(this);
+        titleCol.setOrientation(LinearLayout.VERTICAL);
         TextView title = new TextView(this);
-        title.setText("CAT S22 · FRONT-SCREEN");
+        title.setText("CAT S22 MENU");
         title.setTextColor(0xFF33FF66);
         title.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        topBar.addView(title, titleLp);
+        titleCol.addView(title);
 
-        Button langBtn = makeButton(AppConfig.isEn(this) ? "LANG: EN ↻" : "JĘZYK: PL ↻", 0xFF102A18, 0xFFFACC15);
-        styleBtn(langBtn, 0xFF102A18, 0xFFFACC15, 0xFF287340);
-        langBtn.setPadding(dp(10), 0, dp(10), 0);
+        TextView verSub = new TextView(this);
+        verSub.setText("v" + CoverUpdater.getCurrentVersion(this) + " · FRONT-SCREEN");
+        verSub.setTextColor(0xFF5A8F6B);
+        verSub.setTypeface(Typeface.MONOSPACE);
+        verSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.5f);
+        titleCol.addView(verSub);
+        topBar.addView(titleCol, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        Button langBtn = makeCompactBtn(en ? "EN ↻" : "PL ↻", 0xFF102A18, 0xFFFACC15, 0xFF287340);
         langBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -94,51 +116,85 @@ public class MainActivity extends Activity {
                 recreate();
             }
         });
-        topBar.addView(langBtn, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(32)));
-        root.addView(topBar, topBarLp);
+        LinearLayout.LayoutParams langLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(30));
+        langLp.rightMargin = dp(6);
+        topBar.addView(langBtn, langLp);
 
-        // Prominent opt-in Updates & Changelog bar right at the top (immediately visible without scrolling!)
-        updateBtn = makeButton(AppConfig.tr(this,
-                "↻ AKTUALIZACJE & CHANGELOG (v" + CoverUpdater.getCurrentVersion(this) + ")",
-                "↻ CHECK UPDATES & CHANGELOG (v" + CoverUpdater.getCurrentVersion(this) + ")"),
-                0xFF0E2217, 0xFF8CFFAA);
-        styleBtn(updateBtn, 0xFF0E2217, 0xFF8CFFAA, 0xFF287340);
-        updateBtn.setOnClickListener(new View.OnClickListener() {
+        masterBtn = makeCompactBtn("● ON", 0xFF143521, Color.WHITE, 0xFF33FF66);
+        masterBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                updateBtn.setText(AppConfig.tr(MainActivity.this, "SPRAWDZAM GITHUB...", "CHECKING GITHUB..."));
-                CoverUpdater.checkForUpdate(MainActivity.this, true, new CoverUpdater.Callback() {
-                    @Override
-                    public void onResult(CoverUpdater.ReleaseInfo info) {
-                        refreshUpdateButton(info);
-                        showUpdateDialog(info);
-                    }
-                });
+                boolean next = !AppConfig.isEnabled(MainActivity.this);
+                AppConfig.setEnabled(MainActivity.this, next);
+                if (!next) CoverPopupController.fullDismiss();
+                refreshUi();
             }
         });
-        LinearLayout.LayoutParams updLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(38));
-        updLp.bottomMargin = dp(8);
-        root.addView(updateBtn, updLp);
+        topBar.addView(masterBtn, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(30)));
+        shell.addView(topBar, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        LinearLayout.LayoutParams fullLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(38));
-        fullLp.bottomMargin = dp(6);
+        // Subtle divider line
+        View topDiv = new View(this);
+        topDiv.setBackgroundColor(0xFF1B452A);
+        shell.addView(topDiv, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
 
-        // --- CARD 1: COVER DISPLAY PREVIEW & CORE CONTROLS ---
-        LinearLayout heroCard = makeCard(0xFF0A140E, 0xFF1D5C34);
-        heroCard.setGravity(Gravity.CENTER_HORIZONTAL);
+        // 2. STICKY 4-TAB BAR
+        LinearLayout tabBar = new LinearLayout(this);
+        tabBar.setOrientation(LinearLayout.HORIZONTAL);
+        tabBar.setBackgroundColor(0xFF070F0A);
+        String[] tabNames = en
+                ? new String[]{"HOME", "DEVICE", "GPS", "APPS"}
+                : new String[]{"GŁÓWNA", "TELEFON", "GPS", "APKI"};
+        for (int i = 0; i < 4; i++) {
+            final int idx = i;
+            TextView tb = new TextView(this);
+            tb.setText(tabNames[i]);
+            tb.setGravity(Gravity.CENTER);
+            tb.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+            tb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+            tb.setFocusable(true);
+            tb.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    selectTab(idx);
+                }
+            });
+            tabButtons[i] = tb;
+            tabBar.addView(tb, new LinearLayout.LayoutParams(0, dp(36), 1f));
+        }
+        shell.addView(tabBar, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
+        View tabDiv = new View(this);
+        tabDiv.setBackgroundColor(0xFF153420);
+        shell.addView(tabDiv, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
+
+        // 3. SCROLLABLE TAB CONTENT CONTAINER
+        contentScroll = new ScrollView(this);
+        contentScroll.setBackgroundColor(0xFF050907);
+
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(dp(10), dp(10), dp(10), dp(14));
+
+        // ============================================================
+        // TAB 0: HOME (Preview + 2x2 Quick Grid + Updates + Permissions)
+        // ============================================================
+        LinearLayout tabHome = new LinearLayout(this);
+        tabHome.setOrientation(LinearLayout.VERTICAL);
+        tabHome.setGravity(Gravity.CENTER_HORIZONTAL);
+
+        // Compact CRT preview frame
         LinearLayout frame = new LinearLayout(this);
         frame.setPadding(dp(4), dp(4), dp(4), dp(4));
         GradientDrawable frameBg = new GradientDrawable();
         frameBg.setColor(0xFF020604);
-        frameBg.setCornerRadius(dp(6));
+        frameBg.setCornerRadius(dp(8));
         frameBg.setStroke(dp(1), 0xFF33FF66);
         frame.setBackground(frameBg);
-        LinearLayout.LayoutParams frameLp = new LinearLayout.LayoutParams(dp(138), dp(138));
-        frameLp.topMargin = dp(2);
-        frameLp.bottomMargin = dp(8);
+        LinearLayout.LayoutParams frameLp = new LinearLayout.LayoutParams(dp(122), dp(122));
+        frameLp.bottomMargin = dp(4);
 
         preview = new CoverNotifView(this);
         preview.setOnClickListener(new View.OnClickListener() {
@@ -156,33 +212,21 @@ public class MainActivity extends Activity {
             }
         });
         frame.addView(preview, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.MATCH_PARENT
-        ));
-        heroCard.addView(frame, frameLp);
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
+        tabHome.addView(frame, frameLp);
 
-        // Master toggle
-        masterBtn = makeButton("", 0xFF1E293B, Color.WHITE);
-        masterBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                boolean next = !AppConfig.isEnabled(MainActivity.this);
-                AppConfig.setEnabled(MainActivity.this, next);
-                if (!next) CoverPopupController.fullDismiss();
-                refreshUi();
-            }
-        });
-        heroCard.addView(masterBtn, fullLp);
+        TextView previewHint = new TextView(this);
+        previewHint.setText(en ? "Tap screen to cycle preview ↻" : "Dotknij ekraniku, aby zmienić podgląd ↻");
+        previewHint.setTextColor(0xFF5D876C);
+        previewHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f);
+        previewHint.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams hintLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        hintLp.bottomMargin = dp(8);
+        tabHome.addView(previewHint, hintLp);
 
-        // 2-column row: Theme + Screen Timeout
-        LinearLayout row1 = new LinearLayout(this);
-        row1.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams row1Lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(38));
-        row1Lp.bottomMargin = dp(6);
-
-        themeBtn = makeButton("", 0xFF132218, 0xFFC8FFD8);
-        styleBtn(themeBtn, 0xFF132218, 0xFFC8FFD8, 0xFF287340);
+        // 2x2 Quick Controls Grid
+        themeBtn = makeGridBtn("", 0xFF102418, 0xFFC8FFD8, 0xFF287340);
         themeBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -192,12 +236,8 @@ public class MainActivity extends Activity {
                 refreshUi();
             }
         });
-        LinearLayout.LayoutParams halfLeft = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.35f);
-        halfLeft.rightMargin = dp(5);
-        row1.addView(themeBtn, halfLeft);
 
-        durBtn = makeButton("", 0xFF141B17, Color.WHITE);
-        styleBtn(durBtn, 0xFF141B17, Color.WHITE, 0xFF2C4035);
+        durBtn = makeGridBtn("", 0xFF121B16, Color.WHITE, 0xFF2C4035);
         durBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -207,13 +247,9 @@ public class MainActivity extends Activity {
                 refreshUi();
             }
         });
-        LinearLayout.LayoutParams halfRight = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 0.85f);
-        row1.addView(durBtn, halfRight);
-        heroCard.addView(row1, row1Lp);
+        tabHome.addView(makeTwoColRow(themeBtn, 1.3f, durBtn, 0.75f), makeRowLp(dp(6)));
 
-        // Preview mode + Test on Cover row
-        previewModeBtn = makeButton("", 0xFF101D15, 0xFF8CFFAA);
-        styleBtn(previewModeBtn, 0xFF101D15, 0xFF8CFFAA, 0xFF215233);
+        previewModeBtn = makeGridBtn("", 0xFF0E1D15, 0xFF8CFFAA, 0xFF215233);
         previewModeBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -221,10 +257,8 @@ public class MainActivity extends Activity {
                 refreshUi();
             }
         });
-        heroCard.addView(previewModeBtn, fullLp);
 
-        testBtn = makeButton(AppConfig.tr(this, "TESTUJ NA KLAPCE (zamknij w 4 s)", "TEST ON COVER (close lid in 4s)"),
-                0xFF1B1F26, Color.WHITE);
+        testBtn = makeGridBtn(en ? "▶ TEST (4s)" : "▶ TEST (4s)", 0xFF17202B, 0xFFE2E8F0, 0xFF3B4D61);
         testBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -236,20 +270,166 @@ public class MainActivity extends Activity {
                 startDelayedTest();
             }
         });
-        LinearLayout.LayoutParams testLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(36));
-        heroCard.addView(testBtn, testLp);
-        root.addView(heroCard, makeCardLp());
+        tabHome.addView(makeTwoColRow(previewModeBtn, 1.15f, testBtn, 0.9f), makeRowLp(dp(8)));
 
-        // --- CARD 2: QUICK OPTIONS & KEYMAPPER MODE ---
-        LinearLayout optCard = makeCard(0xFF0C1012, 0xFF26333B);
-        optCard.addView(makeSectionHeader(AppConfig.tr(this, "USTAWIENIA I TRYBY", "OPTIONS & CONTROLS"), 0xFFFACC15));
+        // Updates & Changelog bar
+        updateBtn = makeGridBtn(
+                en ? ("↻ UPDATES & CHANGELOG (v" + CoverUpdater.getCurrentVersion(this) + ")")
+                        : ("↻ AKTUALIZACJE & CHANGELOG (v" + CoverUpdater.getCurrentVersion(this) + ")"),
+                0xFF0E2217, 0xFF8CFFAA, 0xFF287340);
+        updateBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                updateBtn.setText(AppConfig.tr(MainActivity.this, "SPRAWDZAM GITHUB...", "CHECKING GITHUB..."));
+                CoverUpdater.checkForUpdate(MainActivity.this, true, new CoverUpdater.Callback() {
+                    @Override
+                    public void onResult(CoverUpdater.ReleaseInfo info) {
+                        refreshUpdateButton(info);
+                        showUpdateDialog(info);
+                    }
+                });
+            }
+        });
+        LinearLayout.LayoutParams updLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(36));
+        updLp.bottomMargin = dp(8);
+        tabHome.addView(updateBtn, updLp);
 
+        // Permissions 3-Pill Bar (tappable!)
+        LinearLayout permCard = makeCard(0xFF09110D, 0xFF1A3A26);
+        permCard.addView(makeSectionHeader(en ? "PERMISSIONS (TAP TO FIX)" : "UPRAWNIENIA (KLIKNIJ)", 0xFF6FA884));
+
+        LinearLayout permRow = new LinearLayout(this);
+        permRow.setOrientation(LinearLayout.HORIZONTAL);
+        permOvrBtn = makeCompactBtn("OVR", 0xFF12281B, 0xFF86EFAC, 0xFF22663B);
+        permOvrBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:" + getPackageName())));
+                } catch (Exception ignored) {}
+            }
+        });
+        permNotifBtn = makeCompactBtn("NOTIF", 0xFF12281B, 0xFF86EFAC, 0xFF22663B);
+        permNotifBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+                } catch (Exception ignored) {}
+            }
+        });
+        permKeysBtn = makeCompactBtn("KEYS", 0xFF12281B, 0xFF86EFAC, 0xFF22663B);
+        permKeysBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                } catch (Exception ignored) {}
+            }
+        });
+        LinearLayout.LayoutParams p1 = new LinearLayout.LayoutParams(0, dp(30), 1f);
+        p1.rightMargin = dp(5);
+        LinearLayout.LayoutParams p2 = new LinearLayout.LayoutParams(0, dp(30), 1f);
+        p2.rightMargin = dp(5);
+        LinearLayout.LayoutParams p3 = new LinearLayout.LayoutParams(0, dp(30), 1f);
+        permRow.addView(permOvrBtn, p1);
+        permRow.addView(permNotifBtn, p2);
+        permRow.addView(permKeysBtn, p3);
+        permCard.addView(permRow);
+
+        statusText = new TextView(this);
+        statusText.setTextColor(0xFF6B9479);
+        statusText.setTypeface(Typeface.MONOSPACE);
+        statusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f);
+        statusText.setPadding(dp(2), dp(6), dp(2), 0);
+        permCard.addView(statusText);
+        tabHome.addView(permCard, makeCardLp());
+
+        // ============================================================
+        // TAB 1: DEVICE (Phone Picker Card + Screen & Keys Grid + Tip + Logs)
+        // ============================================================
+        LinearLayout tabDevice = new LinearLayout(this);
+        tabDevice.setOrientation(LinearLayout.VERTICAL);
+
+        // Visual Active Phone Hero Card (tappable -> opens visual 22-phone picker!)
+        LinearLayout phoneCard = makeCard(0xFF0A1620, 0xFF0284C7);
+        phoneCard.setOrientation(LinearLayout.HORIZONTAL);
+        phoneCard.setGravity(Gravity.CENTER_VERTICAL);
+        phoneCard.setFocusable(true);
+        phoneCard.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showDeviceProfileDialog();
+            }
+        });
+
+        DeviceProfiles.Profile initProf = DeviceProfiles.getActiveProfile(this);
+        deviceIconView = makeDevicePhotoView(initProf.id, initProf.formFactor);
+        LinearLayout.LayoutParams dIconLp = new LinearLayout.LayoutParams(dp(54), dp(54));
+        dIconLp.rightMargin = dp(10);
+        phoneCard.addView(deviceIconView, dIconLp);
+
+        LinearLayout dInfoCol = new LinearLayout(this);
+        dInfoCol.setOrientation(LinearLayout.VERTICAL);
+
+        TextView dLbl = new TextView(this);
+        dLbl.setText(en ? "ACTIVE FLIP PHONE · TAP TO CHANGE ›" : "AKTYWNY TELEFON · KLIKNIJ ABY ZMIENIĆ ›");
+        dLbl.setTextColor(0xFF38BDF8);
+        dLbl.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        dLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
+        dInfoCol.addView(dLbl);
+
+        deviceTitleText = new TextView(this);
+        deviceTitleText.setTextColor(Color.WHITE);
+        deviceTitleText.setTypeface(Typeface.DEFAULT_BOLD);
+        deviceTitleText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        dInfoCol.addView(deviceTitleText);
+
+        deviceMetaText = new TextView(this);
+        deviceMetaText.setTextColor(0xFF93C5FD);
+        deviceMetaText.setTypeface(Typeface.MONOSPACE);
+        deviceMetaText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        dInfoCol.addView(deviceMetaText);
+
+        phoneCard.addView(dInfoCol, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        tabDevice.addView(phoneCard, makeCardLp());
+
+        // 2-Column Hardware Settings Row: Screen/Resolution + Button Mapping
+        displayCfgBtn = makeGridBtn("", 0xFF0D1D28, 0xFFBAE6FD, 0xFF0369A1);
+        displayCfgBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showDisplayConfigDialog();
+            }
+        });
+
+        keyMapBtn = makeGridBtn("", 0xFF1F1B0D, 0xFFFDE047, 0xFF854D0E);
+        keyMapBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showButtonMappingDialog();
+            }
+        });
+        tabDevice.addView(makeTwoColRow(displayCfgBtn, 1f, keyMapBtn, 1f), makeRowLp(dp(8)));
+
+        // Device Setup Tip Card
+        LinearLayout tipCard = makeCard(0xFF0A1218, 0xFF1E3A52);
+        deviceTipText = new TextView(this);
+        deviceTipText.setTextColor(0xFFBAE6FD);
+        deviceTipText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+        tipCard.addView(deviceTipText);
+        tabDevice.addView(tipCard, makeCardLp());
+
+        // KeyMapper Display-Only Mode Card
+        LinearLayout kmCard = makeCard(0xFF0E1210, 0xFF33413B);
         CheckBox displayOnlyCb = new CheckBox(this);
-        displayOnlyCb.setText(AppConfig.tr(this,
-                "Tryb samego ekranu (wyłącz przyciski/menu pod KeyMapper)",
-                "Display-only mode (disable side buttons/menus for KeyMapper)"));
+        displayOnlyCb.setText(en
+                ? "Display-only mode (disable side buttons/menus for KeyMapper)"
+                : "Tryb samego ekranu (wyłącz przyciski/menu pod KeyMapper)");
         displayOnlyCb.setTextColor(0xFFFACC15);
-        displayOnlyCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        displayOnlyCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
         displayOnlyCb.setChecked(AppConfig.isDisplayOnlyMode(this));
         displayOnlyCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
@@ -258,128 +438,98 @@ public class MainActivity extends Activity {
                 refreshUi();
             }
         });
-        optCard.addView(displayOnlyCb, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        kmCard.addView(displayOnlyCb);
+        tabDevice.addView(kmCard, makeCardLp());
 
-        CheckBox soundCb = new CheckBox(this);
-        soundCb.setText(AppConfig.tr(this,
-                "Krótka wibracja przy odhaczeniu i w menu",
-                "Short haptic feedback on dismiss & menu"));
-        soundCb.setTextColor(Color.WHITE);
-        soundCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
-        soundCb.setChecked(AppConfig.isSoundEnabled(this));
-        soundCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        // Diagnostics & Log Export Button
+        Button exportLogsBtn = makeGridBtn(
+                en ? "📄 EXPORT DIAGNOSTIC LOGS (.TXT)" : "📄 EKSPORTUJ LOGI BŁĘDÓW (.TXT)",
+                0xFF1C1214, 0xFFFCA5A5, 0xFF7F1D1D);
+        exportLogsBtn.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                AppConfig.setSoundEnabled(MainActivity.this, isChecked);
-                if (isChecked) RetroSound.hapticDismiss(MainActivity.this);
+            public void onClick(View v) {
+                exportDiagnosticLogs();
             }
         });
-        optCard.addView(soundCb, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        tabDevice.addView(exportLogsBtn, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(38)));
 
-        CheckBox manualCb = new CheckBox(this);
-        manualCb.setText(AppConfig.tr(this,
-                "Max bateria (nie budź sam przy nowych powiadomieniach)",
-                "Max battery (don't auto-wake on new notifications)"));
-        manualCb.setTextColor(0xFFD1D5DB);
-        manualCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
-        manualCb.setChecked(AppConfig.isManualOnlyMode(this));
-        manualCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                AppConfig.setManualOnlyMode(MainActivity.this, isChecked);
-            }
-        });
-        optCard.addView(manualCb, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        // ============================================================
+        // TAB 2: GPS (Maps Status + 3x2 Action Grid + Snap Option)
+        // ============================================================
+        LinearLayout tabGps = new LinearLayout(this);
+        tabGps.setOrientation(LinearLayout.VERTICAL);
 
-        statusText = new TextView(this);
-        statusText.setTextColor(0xFF86EFAC);
-        statusText.setTypeface(Typeface.MONOSPACE);
-        statusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
-        statusText.setPadding(dp(2), dp(6), dp(2), 0);
-        optCard.addView(statusText, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        root.addView(optCard, makeCardLp());
-
-        // --- CARD 3: OFFLINE GPS '97, WEATHER & ALARMS ---
-        LinearLayout mapBox = makeCard(0xFF0A140E, 0xFF19522C);
-        mapBox.addView(makeSectionHeader(AppConfig.tr(this, "GPS '97 OFFLINE, POGODA I BUDZIKI", "GPS '97 OFFLINE, WEATHER & ALARMS"), 0xFF33FF66));
-
+        LinearLayout mapsCard = makeCard(0xFF0A140E, 0xFF19522C);
+        mapsCard.addView(makeSectionHeader(en ? "OFFLINE MAPS INSTALLED" : "ZAINSTALOWANE MAPY OFFLINE", 0xFF33FF66));
         mapsListBox = new LinearLayout(this);
         mapsListBox.setOrientation(LinearLayout.VERTICAL);
-        mapsListBox.setPadding(0, dp(2), 0, dp(4));
-        mapBox.addView(mapsListBox);
+        mapsCard.addView(mapsListBox);
 
-        Button browseMapBtn = makeButton(AppConfig.tr(this, "⊕ PRZEGLĄDAJ MAPĘ OFFLINE", "⊕ BROWSE OFFLINE MAP"),
-                0xFF0A2E18, 0xFF33FF66);
-        styleBtn(browseMapBtn, 0xFF0A2E18, 0xFF33FF66, 0xFF33FF66);
+        mapStatusText = new TextView(this);
+        mapStatusText.setTextColor(0xFF86EFAC);
+        mapStatusText.setTypeface(Typeface.MONOSPACE);
+        mapStatusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f);
+        mapStatusText.setPadding(0, dp(4), 0, 0);
+        mapStatusText.setText(en ? "100% offline · Zero API keys" : "100% offline · Zero kluczy API");
+        mapsCard.addView(mapStatusText);
+        tabGps.addView(mapsCard, makeCardLp());
+
+        // Row 1: Browse Map | Set Target
+        Button browseMapBtn = makeGridBtn(en ? "⊕ BROWSE MAP" : "⊕ PRZEGLĄDAJ MAPĘ", 0xFF0A2E18, 0xFF33FF66, 0xFF33FF66);
         browseMapBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, CoverMapBrowserActivity.class));
             }
         });
-        mapBox.addView(browseMapBtn, fullLp);
-
-        dlCityBtn = makeButton(AppConfig.tr(this, "POBIERZ MIASTO / REGION (do 44 km)", "DOWNLOAD CITY / REGION (up to 44 km)"),
-                0xFF132D1B, 0xFF8CFFAA);
-        styleBtn(dlCityBtn, 0xFF132D1B, 0xFF8CFFAA, 0xFF288044);
-        dlCityBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (!downloadingMap) showCityDownloadDialog();
-            }
-        });
-        mapBox.addView(dlCityBtn, fullLp);
-
-        dlPosBtn = makeButton(AppConfig.tr(this, "POBIERZ OKOLICĘ (3.5 km)", "DOWNLOAD MY AREA (3.5 km)"),
-                0xFF161D18, 0xFFD1FAE5);
-        styleBtn(dlPosBtn, 0xFF161D18, 0xFFD1FAE5, 0xFF28593A);
-        dlPosBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (!downloadingMap) downloadAroundCurrentGps();
-            }
-        });
-        mapBox.addView(dlPosBtn, fullLp);
-
-        Button setTargetBtn = makeButton(AppConfig.tr(this, "◆ USTAW CEL SPACERU (ADRES)", "◆ SET WALKING TARGET (ADDRESS)"),
-                0xFF291214, 0xFFFCA5A5);
-        styleBtn(setTargetBtn, 0xFF291214, 0xFFFCA5A5, 0xFF991B1B);
+        Button setTargetBtn = makeGridBtn(en ? "◆ SET TARGET" : "◆ USTAW CEL", 0xFF291214, 0xFFFCA5A5, 0xFF991B1B);
         setTargetBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 showSetTargetDialog();
             }
         });
-        mapBox.addView(setTargetBtn, fullLp);
+        tabGps.addView(makeTwoColRow(browseMapBtn, 1f, setTargetBtn, 1f), makeRowLp(dp(6)));
 
-        Button weatherLocBtn = makeButton(AppConfig.tr(this, "☀ POGODA: ZMIEŃ MIASTO / ODŚWIEŻ", "☀ WEATHER: SET CITY / REFRESH"),
-                0xFF0E2228, 0xFF7DD3FC);
-        styleBtn(weatherLocBtn, 0xFF0E2228, 0xFF7DD3FC, 0xFF0369A1);
+        // Row 2: Download City | Download My Area
+        dlCityBtn = makeGridBtn(en ? "⬇ CITY / REGION" : "⬇ MIASTO / REGION", 0xFF132D1B, 0xFF8CFFAA, 0xFF288044);
+        dlCityBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!downloadingMap) showCityDownloadDialog();
+            }
+        });
+        dlPosBtn = makeGridBtn(en ? "◎ MY AREA 3.5km" : "◎ OKOLICA 3.5km", 0xFF161D18, 0xFFD1FAE5, 0xFF28593A);
+        dlPosBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!downloadingMap) downloadAroundCurrentGps();
+            }
+        });
+        tabGps.addView(makeTwoColRow(dlCityBtn, 1f, dlPosBtn, 1f), makeRowLp(dp(6)));
+
+        // Row 3: Weather | Alarms
+        Button weatherLocBtn = makeGridBtn(en ? "☀ WEATHER" : "☀ POGODA", 0xFF0E2228, 0xFF7DD3FC, 0xFF0369A1);
         weatherLocBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 showWeatherLocationDialog();
             }
         });
-        mapBox.addView(weatherLocBtn, fullLp);
-
-        Button alarmBtn = makeButton(AppConfig.tr(this, "⏰ BUDZIKI (ZEGAR SYSTEMOWY)", "⏰ ALARMS (SYSTEM CLOCK)"),
-                0xFF28200A, 0xFFFDE047);
-        styleBtn(alarmBtn, 0xFF28200A, 0xFFFDE047, 0xFF854D0E);
+        Button alarmBtn = makeGridBtn(en ? "⏰ ALARMS" : "⏰ BUDZIKI", 0xFF28200A, 0xFFFDE047, 0xFF854D0E);
         alarmBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 showAlarmTimeDialog();
             }
         });
-        mapBox.addView(alarmBtn, fullLp);
+        tabGps.addView(makeTwoColRow(weatherLocBtn, 1f, alarmBtn, 1f), makeRowLp(dp(8)));
 
+        // Snap to Roads Card
+        LinearLayout snapCard = makeCard(0xFF0A140E, 0xFF19522C);
         CheckBox snapCb = new CheckBox(this);
-        snapCb.setText(AppConfig.tr(this, "Snap do dróg i ścieżek (przyciąga GPS)", "Snap to roads & footpaths"));
+        snapCb.setText(en ? "Snap GPS dot to roads & footpaths" : "Snap do dróg i ścieżek (przyciąga GPS)");
         snapCb.setTextColor(0xFFA7F3D0);
         snapCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
         snapCb.setChecked(CoverGpsEngine.snapToRoadEnabled);
@@ -390,25 +540,69 @@ public class MainActivity extends Activity {
                 refreshUi();
             }
         });
-        mapBox.addView(snapCb, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        snapCard.addView(snapCb);
 
-        mapStatusText = new TextView(this);
-        mapStatusText.setTextColor(0xFF86EFAC);
-        mapStatusText.setTypeface(Typeface.MONOSPACE);
-        mapStatusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
-        mapStatusText.setText(AppConfig.tr(this, "100% offline · Zero kluczy API", "100% offline · Zero API keys"));
-        mapBox.addView(mapStatusText);
-        root.addView(mapBox, makeCardLp());
+        CheckBox autoMapCb = new CheckBox(this);
+        autoMapCb.setText(en
+                ? "Auto-update offline maps (>30 days; off = manual only)"
+                : "Auto-aktualizacja map offline (>30 dni; wył = ręcznie)");
+        autoMapCb.setTextColor(0xFF93C5FD);
+        autoMapCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+        autoMapCb.setChecked(AppConfig.isAutoUpdateMaps(this));
+        autoMapCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                AppConfig.setAutoUpdateMaps(MainActivity.this, isChecked);
+            }
+        });
+        snapCard.addView(autoMapCb);
+        tabGps.addView(snapCard, makeCardLp());
 
-        // --- CARD 4: WATCHED APPS ---
+        // ============================================================
+        // TAB 3: APPS (Haptic & Battery Options + 2-Col Watched Apps Grid)
+        // ============================================================
+        LinearLayout tabApps = new LinearLayout(this);
+        tabApps.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout behCard = makeCard(0xFF0B120E, 0xFF21422E);
+        behCard.addView(makeSectionHeader(en ? "BEHAVIOR & BATTERY" : "ZACHOWANIE I BATERIA", 0xFF86EFAC));
+
+        CheckBox soundCb = new CheckBox(this);
+        soundCb.setText(en ? "Short haptic feedback on dismiss & menu" : "Krótka wibracja przy odhaczeniu i w menu");
+        soundCb.setTextColor(Color.WHITE);
+        soundCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        soundCb.setChecked(AppConfig.isSoundEnabled(this));
+        soundCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                AppConfig.setSoundEnabled(MainActivity.this, isChecked);
+                if (isChecked) RetroSound.hapticDismiss(MainActivity.this);
+            }
+        });
+        behCard.addView(soundCb);
+
+        CheckBox manualCb = new CheckBox(this);
+        manualCb.setText(en ? "Max battery (manual wake only)" : "Max bateria (nie budź sam przy powiadomieniach)");
+        manualCb.setTextColor(0xFFD1D5DB);
+        manualCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        manualCb.setChecked(AppConfig.isManualOnlyMode(this));
+        manualCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                AppConfig.setManualOnlyMode(MainActivity.this, isChecked);
+            }
+        });
+        behCard.addView(manualCb);
+        tabApps.addView(behCard, makeCardLp());
+
+        // Watched Apps Card (2-column grid!)
         LinearLayout appsCard = makeCard(0xFF0C1012, 0xFF26333B);
-        appsCard.addView(makeSectionHeader(AppConfig.tr(this, "POWIADOMIENIA Z APLIKACJI", "NOTIFICATION APPS"), 0xFF9CA3AF));
+        appsCard.addView(makeSectionHeader(en ? "NOTIFICATION APPS" : "POWIADOMIENIA Z APLIKACJI", 0xFF9CA3AF));
 
         CheckBox allCb = new CheckBox(this);
-        allCb.setText(AppConfig.tr(this, "Wszystkie aplikacje (zalecane)", "All apps (recommended)"));
+        allCb.setText(en ? "All apps (recommended)" : "Wszystkie aplikacje (zalecane)");
         allCb.setTextColor(0xFF86EFAC);
-        allCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        allCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
         allCb.setChecked(AppConfig.isAllApps(this));
         allCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
@@ -416,28 +610,52 @@ public class MainActivity extends Activity {
                 AppConfig.setAllApps(MainActivity.this, isChecked);
             }
         });
-        appsCard.addView(allCb, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        appsCard.addView(allCb);
 
-        for (final AppConfig.AppEntry entry : AppConfig.WATCHED_APPS) {
-            CheckBox cb = new CheckBox(this);
-            cb.setText(entry.label);
-            cb.setTextColor(Color.WHITE);
-            cb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-            cb.setChecked(AppConfig.isAppEnabled(this, entry));
-            cb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-                @Override
-                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                    AppConfig.setAppEnabled(MainActivity.this, entry, isChecked);
+        // 2-column grid for individual apps
+        for (int i = 0; i < AppConfig.WATCHED_APPS.length; i += 2) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            for (int c = 0; c < 2; c++) {
+                int idx = i + c;
+                if (idx < AppConfig.WATCHED_APPS.length) {
+                    final AppConfig.AppEntry entry = AppConfig.WATCHED_APPS[idx];
+                    CheckBox cb = new CheckBox(this);
+                    cb.setText(entry.label);
+                    cb.setTextColor(Color.WHITE);
+                    cb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                    cb.setSingleLine(true);
+                    cb.setChecked(AppConfig.isAppEnabled(this, entry));
+                    cb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                        @Override
+                        public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                            AppConfig.setAppEnabled(MainActivity.this, entry, isChecked);
+                        }
+                    });
+                    row.addView(cb, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                } else {
+                    row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
                 }
-            });
-            appsCard.addView(cb, new LinearLayout.LayoutParams(
+            }
+            appsCard.addView(row);
+        }
+        tabApps.addView(appsCard, makeCardLp());
+
+        // Assemble 4 tab panels
+        tabPanels[0] = tabHome;
+        tabPanels[1] = tabDevice;
+        tabPanels[2] = tabGps;
+        tabPanels[3] = tabApps;
+        for (int i = 0; i < 4; i++) {
+            container.addView(tabPanels[i], new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         }
-        root.addView(appsCard, makeCardLp());
+        contentScroll.addView(container);
+        shell.addView(contentScroll, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        scroll.addView(root);
-        setContentView(scroll);
+        setContentView(shell);
+        selectTab(activeTab);
 
         // Safe to refresh weather & check for GitHub updates only AFTER all UI widgets are constructed!
         CoverWeather.refreshIfNeeded(this, false, new CoverWeather.Callback() {
@@ -454,6 +672,26 @@ public class MainActivity extends Activity {
                 if (openUpd && info != null) showUpdateDialog(info);
             }
         });
+        OfflineMapDownloader.maybeAutoRefreshStaleMaps(this);
+    }
+
+    private void selectTab(int idx) {
+        if (idx < 0 || idx >= 4) idx = 0;
+        activeTab = idx;
+        for (int i = 0; i < 4; i++) {
+            boolean sel = (i == idx);
+            if (tabPanels[i] != null) {
+                tabPanels[i].setVisibility(sel ? View.VISIBLE : View.GONE);
+            }
+            if (tabButtons[i] != null) {
+                tabButtons[i].setTextColor(sel ? 0xFF33FF66 : 0xFF6B8A75);
+                GradientDrawable gd = new GradientDrawable();
+                gd.setColor(sel ? 0xFF102A1A : 0xFF070F0A);
+                if (sel) gd.setStroke(dp(1), 0xFF287340);
+                tabButtons[i].setBackground(gd);
+            }
+        }
+        if (contentScroll != null) contentScroll.scrollTo(0, 0);
     }
 
     @Override
@@ -857,14 +1095,12 @@ public class MainActivity extends Activity {
             public void run() {
                 if (testCountdown > 0) {
                     testBtn.setText(AppConfig.tr(MainActivity.this,
-                            "ZAMKNIJ KLAPKĘ! Test za " + testCountdown + " s...",
-                            "CLOSE LID! Test in " + testCountdown + "s..."));
+                            "ZAMKNIJ! " + testCountdown + "s...",
+                            "CLOSE! " + testCountdown + "s..."));
                     testCountdown--;
                     handler.postDelayed(this, 1000L);
                 } else {
-                    testBtn.setText(AppConfig.tr(MainActivity.this,
-                            "TESTUJ NA KLAPCE (zamknij w 4 s)",
-                            "TEST ON COVER (close lid in 4s)"));
+                    testBtn.setText("▶ TEST (4s)");
                     NotifItem demo = new NotifItem(
                             "TEST_1", "com.whatsapp", "WhatsApp", 0xFF22C55E,
                             "Plissken", "Cel zlokalizowany. Czekam przy moście 69!",
@@ -885,26 +1121,45 @@ public class MainActivity extends Activity {
         themeBtn.setText(AppConfig.THEME_NAMES[theme] + " ↻");
 
         String[] pmLabels = en
-                ? new String[]{
-                "Preview: Notification (tap ↻)",
-                "Preview: Idle Clock & Sound (tap ↻)",
-                "Preview: Escape '97 Menu (tap ↻)",
-                "Preview: Offline GPS '97 (tap ↻)"
-        }
-                : new String[]{
-                "Podgląd: Powiadomienie (kliknij ↻)",
-                "Podgląd: Zegar + Dźwięk (kliknij ↻)",
-                "Podgląd: Menu Escape '97 (kliknij ↻)",
-                "Podgląd: Mapa GPS '97 (kliknij ↻)"
-        };
+                ? new String[]{"View: Notif ↻", "View: Clock ↻", "View: Menu ↻", "View: GPS ↻"}
+                : new String[]{"Widok: Powiad. ↻", "Widok: Zegar ↻", "Widok: Menu ↻", "Widok: GPS ↻"};
         previewModeBtn.setText(pmLabels[previewMode % pmLabels.length]);
 
         boolean on = AppConfig.isEnabled(this);
-        masterBtn.setText(on
-                ? (en ? "● ACTIVE (tap to disable)" : "● AKTYWNE (kliknij, aby wyłączyć)")
-                : (en ? "○ DISABLED (tap to enable)" : "○ WYŁĄCZONE (kliknij, aby włączyć)"));
-        styleBtn(masterBtn, on ? 0xFF143521 : 0xFF262930, Color.WHITE, on ? 0xFF33FF66 : 0xFF3A3E47);
-        durBtn.setText((en ? "TIME: " : "CZAS: ") + AppConfig.getDurationSec(this) + "s");
+        masterBtn.setText(on ? "● ON" : "○ OFF");
+        styleBtn(masterBtn, on ? 0xFF143521 : 0xFF262930, on ? 0xFF33FF66 : 0xFF9CA3AF, on ? 0xFF33FF66 : 0xFF4B5563);
+        durBtn.setText((en ? "TIME " : "CZAS ") + AppConfig.getDurationSec(this) + "s");
+
+        DeviceProfiles.Profile prof = DeviceProfiles.getActiveProfile(this);
+        int cw = AppConfig.getCustomResW(this), ch = AppConfig.getCustomResH(this);
+        String resStr = (cw >= 32 && ch >= 32) ? (cw + "×" + ch) : (prof.width + "×" + prof.height);
+        String fitStr = AppConfig.getCoverFitMode(this) == DeviceProfiles.FIT_STRETCH ? "FILL" : "1:1";
+        int rot = AppConfig.getCoverRotationDeg(this);
+
+        if (deviceTitleText != null) {
+            deviceTitleText.setText(prof.name);
+        }
+        if (deviceMetaText != null) {
+            String tag = DeviceProfiles.isAutoDetected(this) ? "AUTO" : (AppConfig.getDeviceProfileId(this).equals("auto") ? "GENERIC" : "MANUAL");
+            deviceMetaText.setText(tag + " · " + resStr + " · " + fitStr + (rot != 0 ? (" · " + rot + "°") : ""));
+        }
+        if (deviceIconView instanceof PhonePhotoView) {
+            ((PhonePhotoView) deviceIconView).setProfile(prof.id, prof.formFactor);
+        }
+        if (displayCfgBtn != null) {
+            displayCfgBtn.setText((en ? "⊞ SCREEN\n" : "⊞ EKRAN\n") + resStr + " · " + fitStr);
+        }
+        if (keyMapBtn != null) {
+            boolean customKeys = AppConfig.getMappedActionCode(this) > 0 || AppConfig.getMappedActionScan(this) > 0
+                    || AppConfig.getMappedUpCode(this) > 0 || AppConfig.getMappedDownCode(this) > 0;
+            String modeTag = AppConfig.isTwoButtonMode(this) ? "2-BTN" : "3-BTN";
+            keyMapBtn.setText(en
+                    ? ("⚙ BUTTONS\n" + modeTag + (customKeys ? " · CUSTOM" : ""))
+                    : ("⚙ PRZYCISKI\n" + modeTag + (customKeys ? " · WŁASNE" : "")));
+        }
+        if (deviceTipText != null) {
+            deviceTipText.setText("💡 " + prof.getTip(this));
+        }
 
         BatteryManager bm = (BatteryManager) getSystemService(BATTERY_SERVICE);
         int bat = bm != null ? bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) : 80;
@@ -919,7 +1174,6 @@ public class MainActivity extends Activity {
         } else if (previewMode == 2) {
             preview.setMenuState(theme, 2, 3, bat);
         } else {
-            // Center preview on user's first downloaded map if present, else Manhattan '97!
             List<OfflineVectorMap.MapRegion> uRegs = OfflineVectorMap.getUserRegions(this);
             if (!CoverGpsEngine.hasFix && !uRegs.isEmpty()) {
                 CoverGpsEngine.lat = uRegs.get(0).centerLat();
@@ -930,12 +1184,155 @@ public class MainActivity extends Activity {
 
         refreshMapsList();
 
-        statusText.setText(
-                "NOTIF:" + (CoverNotifListener.isConnected ? "OK" : "OFF")
-                        + "  KEYS:" + (CoverKeyAccessibilityService.isConnected ? "OK" : "OFF")
-                        + "  OVR:" + (Settings.canDrawOverlays(this) ? "OK" : "OFF") + "\n"
-                        + "STAN: " + CoverPopupController.lastStatus
-        );
+        boolean ovrOk = Settings.canDrawOverlays(this);
+        boolean notifOk = CoverNotifListener.isConnected;
+        boolean keysOk = CoverKeyAccessibilityService.isConnected;
+        updatePermPill(permOvrBtn, "OVR", ovrOk);
+        updatePermPill(permNotifBtn, "NOTIF", notifOk);
+        updatePermPill(permKeysBtn, "KEYS", keysOk);
+
+        if (statusText != null) {
+            statusText.setText((en ? "STATUS: " : "STAN: ") + CoverPopupController.lastStatus);
+        }
+    }
+
+    private void updatePermPill(Button b, String label, boolean ok) {
+        if (b == null) return;
+        b.setText(label + (ok ? ": OK" : ": OFF"));
+        if (ok) {
+            styleBtn(b, 0xFF102A1A, 0xFF86EFAC, 0xFF287340);
+        } else {
+            styleBtn(b, 0xFF2A1414, 0xFFFCA5A5, 0xFF991B1B);
+        }
+    }
+
+    private Button makeCompactBtn(String text, int bg, int fg, int border) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        b.setAllCaps(false);
+        b.setSingleLine(true);
+        b.setPadding(dp(8), 0, dp(8), 0);
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        b.setMinHeight(0);
+        b.setMinimumHeight(0);
+        b.setFocusable(true);
+        styleBtn(b, bg, fg, border);
+        return b;
+    }
+
+    private Button makeGridBtn(String text, int bg, int fg, int border) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+        b.setAllCaps(false);
+        b.setPadding(dp(6), dp(2), dp(6), dp(2));
+        b.setMinHeight(0);
+        b.setMinimumHeight(0);
+        b.setFocusable(true);
+        styleBtn(b, bg, fg, border);
+        return b;
+    }
+
+    private LinearLayout makeTwoColRow(View left, float wLeft, View right, float wRight) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams lpL = new LinearLayout.LayoutParams(0, dp(40), wLeft);
+        lpL.rightMargin = dp(6);
+        LinearLayout.LayoutParams lpR = new LinearLayout.LayoutParams(0, dp(40), wRight);
+        row.addView(left, lpL);
+        row.addView(right, lpR);
+        return row;
+    }
+
+    private LinearLayout.LayoutParams makeRowLp(int bottomMarginPx) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = bottomMarginPx;
+        return lp;
+    }
+
+    private static final java.util.Map<String, android.graphics.Bitmap> phonePhotoCache = new java.util.HashMap<String, android.graphics.Bitmap>();
+
+    private static android.graphics.Bitmap loadPhonePhoto(android.content.Context ctx, String profileId) {
+        if (ctx == null || profileId == null || profileId.isEmpty()) return null;
+        if (phonePhotoCache.containsKey(profileId)) return phonePhotoCache.get(profileId);
+        android.graphics.Bitmap bmp = null;
+        java.io.InputStream is = null;
+        try {
+            is = ctx.getAssets().open("phone_" + profileId + ".jpg");
+            bmp = android.graphics.BitmapFactory.decodeStream(is);
+        } catch (Exception ignored) {
+        } finally {
+            if (is != null) try { is.close(); } catch (Exception ignored) {}
+        }
+        phonePhotoCache.put(profileId, bmp);
+        return bmp;
+    }
+
+    private View makeDevicePhotoView(String profileId, int formFactor) {
+        return new PhonePhotoView(this, profileId, formFactor);
+    }
+
+    private static class PhonePhotoView extends View {
+        private String profileId;
+        private int formFactor;
+        private android.graphics.Bitmap photo;
+        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
+        private final android.graphics.Path clipPath = new android.graphics.Path();
+        private final android.graphics.RectF dstRect = new android.graphics.RectF();
+
+        PhonePhotoView(android.content.Context ctx, String profileId, int formFactor) {
+            super(ctx);
+            setProfile(profileId, formFactor);
+        }
+
+        void setProfile(String id, int ff) {
+            this.profileId = id;
+            this.formFactor = ff;
+            this.photo = loadPhonePhoto(getContext(), id);
+            invalidate();
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas c) {
+            float w = getWidth(), h = getHeight();
+            float r = Math.min(w, h) * 0.14f;
+            if (photo != null && !photo.isRecycled()) {
+                dstRect.set(1.5f, 1.5f, w - 1.5f, h - 1.5f);
+                clipPath.reset();
+                clipPath.addRoundRect(dstRect, r, r, android.graphics.Path.Direction.CW);
+                c.save();
+                c.clipPath(clipPath);
+                c.drawBitmap(photo, null, dstRect, paint);
+                c.restore();
+
+                paint.setStyle(android.graphics.Paint.Style.STROKE);
+                paint.setStrokeWidth(Math.max(1.5f, w * 0.03f));
+                paint.setColor(0xFF38BDF8);
+                c.drawRoundRect(dstRect, r, r, paint);
+                paint.setStyle(android.graphics.Paint.Style.FILL);
+                return;
+            }
+            // Fallback vector silhouette for Generic / Custom profile
+            float pad = w * 0.1f;
+            paint.setStyle(android.graphics.Paint.Style.FILL);
+            paint.setColor(0xFF1E293B);
+            c.drawRoundRect(pad, pad * 0.6f, w - pad, h - pad * 0.6f, r, r, paint);
+            paint.setStyle(android.graphics.Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1.5f, w * 0.04f));
+            paint.setColor(0xFF38BDF8);
+            c.drawRoundRect(pad, pad * 0.6f, w - pad, h - pad * 0.6f, r, r, paint);
+
+            paint.setStyle(android.graphics.Paint.Style.FILL);
+            paint.setColor(0xFF33FF66);
+            float cx = w * 0.5f;
+            float s = w * 0.42f;
+            c.drawRect(cx - s / 2f, h * 0.36f, cx + s / 2f, h * 0.36f + s, paint);
+        }
     }
 
     private Button makeButton(String text, int bg, int fg) {
@@ -1034,14 +1431,19 @@ public class MainActivity extends Activity {
         String body = (info.changelog != null && !info.changelog.isEmpty())
                 ? info.changelog
                 : (en ? "No changelog provided for this release." : "Brak opisu zmian dla tej wersji.");
+        String installInfo = info.updateAvailable
+                ? (en
+                ? "\n\n--- HOW IT INSTALLS ---\n• Downloads the official .APK from GitHub Releases.\n• Opens Android's package installer (your settings, themes & offline maps stay intact).\n• Nothing installs automatically without your confirmation.\n\nDo you agree to download & install " + info.tag + "?"
+                : "\n\n--- JAK PRZEBIEGA INSTALACJA ---\n• Pobiera oficjalny plik .APK z GitHub Releases.\n• Otwiera systemowy instalator Androida (ustawienia, motywy i mapy offline zostają zachowane).\n• Nic nie instaluje się samo bez Twojej zgody.\n\nCzy zgadzasz się pobrać i zainstalować " + info.tag + "?")
+                : "";
         tv.setText((en ? "Installed: v" : "Zainstalowana: v") + cur
                 + "\n" + (en ? "Latest:    " : "Najnowsza: ") + info.tag
-                + "\n\n--- CHANGELOG ---\n" + body);
+                + "\n\n--- CHANGELOG ---\n" + body + installInfo);
         sv.addView(tv);
         b.setView(sv);
 
         if (info.updateAvailable) {
-            b.setPositiveButton(en ? "Install " + info.tag : "Zainstaluj " + info.tag, new DialogInterface.OnClickListener() {
+            b.setPositiveButton(en ? "Agree & Install " + info.tag : "Zgadzam się i instaluj " + info.tag, new DialogInterface.OnClickListener() {
                 @Override
                 public void onClick(DialogInterface dialog, int which) {
                     CoverUpdater.downloadAndInstall(MainActivity.this, info);
@@ -1059,5 +1461,405 @@ public class MainActivity extends Activity {
         });
         b.setNegativeButton(info.updateAvailable ? (en ? "Not now" : "Nie teraz") : (en ? "Close" : "Zamknij"), null);
         b.show();
+    }
+
+    private void showDeviceProfileDialog() {
+        final boolean en = AppConfig.isEn(this);
+        final DeviceProfiles.Profile auto = DeviceProfiles.detectHardwareProfile();
+        final String curSaved = AppConfig.getDeviceProfileId(this);
+
+        ScrollView sv = new ScrollView(this);
+        sv.setBackgroundColor(0xFF070C0A);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(dp(10), dp(10), dp(10), dp(10));
+
+        final AlertDialog dlg = new AlertDialog.Builder(this)
+                .setTitle(en ? "Select Flip Phone & Setup Tips" : "Wybierz telefon i wskazówki")
+                .setView(sv)
+                .setNegativeButton(en ? "Close" : "Zamknij", null)
+                .create();
+
+        // 0. Auto-Detect Card
+        LinearLayout autoCard = makeDeviceRowCard(
+                auto != null ? auto.id : "generic_flip",
+                auto != null ? auto.formFactor : DeviceProfiles.FORM_RUGGED_SQ,
+                (en ? "★ Auto-Detect: " : "★ Auto-wykrywanie: ") + (auto != null ? auto.name : android.os.Build.MODEL),
+                auto != null ? (auto.width + "×" + auto.height + " · AUTO") : (en ? "Hardware Display 1 Auto" : "Automat z ekranu"),
+                auto != null ? auto.getTip(this) : (en ? "Automatically reads Display 1 resolution." : "Automatycznie odczytuje rozmiar ekranu."),
+                "auto".equals(curSaved)
+        );
+        autoCard.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                AppConfig.setDeviceProfileId(MainActivity.this, "auto");
+                AppConfig.setCustomRes(MainActivity.this, 0, 0);
+                CoverLogger.log("DEVICE", "Selected profile: auto");
+                CoverPopupController.fullDismiss();
+                refreshUi();
+                dlg.dismiss();
+            }
+        });
+        list.addView(autoCard);
+
+        // All 22 flip phone visual cards with real product photos!
+        for (final DeviceProfiles.Profile prof : DeviceProfiles.ALL) {
+            boolean selected = prof.id.equals(curSaved);
+            String meta = prof.width + "×" + prof.height + " · "
+                    + (prof.fitMode == DeviceProfiles.FIT_STRETCH ? "FILL" : "1:1");
+            LinearLayout card = makeDeviceRowCard(prof.id, prof.formFactor, prof.name, meta, prof.getTip(this), selected);
+            card.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    AppConfig.setDeviceProfileId(MainActivity.this, prof.id);
+                    AppConfig.setCustomRes(MainActivity.this, 0, 0);
+                    AppConfig.setCoverFitMode(MainActivity.this, prof.fitMode);
+                    CoverLogger.log("DEVICE", "Selected profile: " + prof.id + " (" + prof.width + "x" + prof.height + ")");
+                    CoverPopupController.fullDismiss();
+                    refreshUi();
+                    dlg.dismiss();
+                }
+            });
+            list.addView(card);
+        }
+
+        sv.addView(list);
+        dlg.show();
+    }
+
+    private LinearLayout makeDeviceRowCard(final String profileId, final int formFactor, String title, String meta, String tip, boolean selected) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(8), dp(8), dp(8), dp(8));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(selected ? 0xFF102A1A : 0xFF0E1418);
+        bg.setCornerRadius(dp(6));
+        bg.setStroke(dp(1), selected ? 0xFF33FF66 : 0xFF213642);
+        row.setBackground(bg);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rlp.bottomMargin = dp(6);
+        row.setLayoutParams(rlp);
+
+        View phonePhoto = makeDevicePhotoView(profileId, formFactor);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(58), dp(58));
+        iconLp.rightMargin = dp(10);
+        row.addView(phonePhoto, iconLp);
+
+        LinearLayout textCol = new LinearLayout(this);
+        textCol.setOrientation(LinearLayout.VERTICAL);
+
+        TextView tTv = new TextView(this);
+        tTv.setText(title);
+        tTv.setTextColor(selected ? 0xFF33FF66 : Color.WHITE);
+        tTv.setTypeface(Typeface.DEFAULT_BOLD);
+        tTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        textCol.addView(tTv);
+
+        TextView mTv = new TextView(this);
+        mTv.setText(meta);
+        mTv.setTextColor(0xFF38BDF8);
+        mTv.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        mTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        textCol.addView(mTv);
+
+        TextView tipTv = new TextView(this);
+        tipTv.setText(tip);
+        tipTv.setTextColor(0xFF9CA3AF);
+        tipTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        tipTv.setPadding(0, dp(2), 0, 0);
+        textCol.addView(tipTv);
+
+        row.addView(textCol, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        return row;
+    }
+
+    private void exportDiagnosticLogs() {
+        final boolean en = AppConfig.isEn(this);
+        CoverLogger.log("EXPORT", "User triggered log export from MainActivity");
+        final CoverLogger.ExportResult res = CoverLogger.exportToDownloads(this);
+        if (!res.ok) {
+            Toast.makeText(this, (en ? "Export failed: " : "Błąd eksportu: ") + res.error, Toast.LENGTH_LONG).show();
+            return;
+        }
+        AlertDialog.Builder b = new AlertDialog.Builder(this);
+        b.setTitle(en ? "Logs Exported (.txt)" : "Wyeksportowano logi (.txt)");
+        b.setMessage((en ? "Saved to:\n" : "Zapisano w:\n") + res.locationLabel
+                + (en ? "\n\nYou can attach this .txt file to a GitHub Issue or share it directly!"
+                : "\n\nMożesz wysłać ten plik .txt przy zgłoszeniu błędu na GitHubie lub udostępnić go od razu!"));
+        b.setPositiveButton(en ? "Share .txt" : "Udostępnij .txt", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                try {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("text/plain");
+                    send.putExtra(Intent.EXTRA_SUBJECT, "Cat S22 Front-Screen Menu Log (" + android.os.Build.MODEL + ")");
+                    if (res.uri != null) {
+                        send.putExtra(Intent.EXTRA_STREAM, res.uri);
+                        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    } else {
+                        send.putExtra(Intent.EXTRA_TEXT, res.reportText);
+                    }
+                    startActivity(Intent.createChooser(send, en ? "Send diagnostic log" : "Wyślij plik z logami"));
+                } catch (Exception ignored) {
+                }
+            }
+        });
+        b.setNeutralButton(en ? "Copy Text" : "Kopiuj tekst", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                try {
+                    android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("CatS22Log", res.reportText));
+                        Toast.makeText(MainActivity.this, en ? "Copied to clipboard!" : "Skopiowano do schowka!", Toast.LENGTH_SHORT).show();
+                    }
+                } catch (Exception ignored) {}
+            }
+        });
+        b.setNegativeButton(en ? "Close" : "Zamknij", null);
+        b.show();
+    }
+
+    private void showDisplayConfigDialog() {
+        final boolean en = AppConfig.isEn(this);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(16), dp(10), dp(16), dp(6));
+
+        TextView hint = new TextView(this);
+        hint.setText(en
+                ? "Leave W/H at 0 for automatic Display 1 detection, or pick a preset / enter custom pixels:"
+                : "Wpisz 0×0 dla automatycznego wykrywania ekranu, wybierz preset lub podaj własne piksele:");
+        hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        box.addView(hint);
+
+        LinearLayout whRow = new LinearLayout(this);
+        whRow.setOrientation(LinearLayout.HORIZONTAL);
+        whRow.setPadding(0, dp(6), 0, dp(6));
+
+        final EditText wEt = new EditText(this);
+        wEt.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        wEt.setHint("Width (e.g. 128)");
+        wEt.setText(String.valueOf(AppConfig.getCustomResW(this)));
+        whRow.addView(wEt, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        final EditText hEt = new EditText(this);
+        hEt.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        hEt.setHint("Height (e.g. 128)");
+        hEt.setText(String.valueOf(AppConfig.getCustomResH(this)));
+        whRow.addView(hEt, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        box.addView(whRow);
+
+        Button presetBtn = new Button(this);
+        presetBtn.setText(en ? "Pick Resolution Preset..." : "Wybierz preset rozdzielczości...");
+        presetBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String[] pLabels = new String[DeviceProfiles.RES_PRESETS.length];
+                for (int i = 0; i < DeviceProfiles.RES_PRESETS.length; i++) {
+                    int pw = DeviceProfiles.RES_PRESETS[i][0];
+                    int ph = DeviceProfiles.RES_PRESETS[i][1];
+                    pLabels[i] = (pw == 0) ? (en ? "Auto (Hardware Display 1)" : "Auto (z ekranu telefonu)") : (pw + " × " + ph);
+                }
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle(en ? "Resolution Presets" : "Presety rozdzielczości")
+                        .setItems(pLabels, new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface d, int idx) {
+                                wEt.setText(String.valueOf(DeviceProfiles.RES_PRESETS[idx][0]));
+                                hEt.setText(String.valueOf(DeviceProfiles.RES_PRESETS[idx][1]));
+                            }
+                        }).show();
+            }
+        });
+        box.addView(presetBtn);
+
+        final CheckBox stretchCb = new CheckBox(this);
+        stretchCb.setText(en ? "Stretch to fill full screen (off = crisp 1:1 square)" : "Rozciągnij na cały ekran (wył = ostry kwadrat 1:1)");
+        stretchCb.setChecked(AppConfig.getCoverFitMode(this) == DeviceProfiles.FIT_STRETCH);
+        box.addView(stretchCb);
+
+        final int[] targetDispHolder = new int[]{AppConfig.getTargetDisplayId(this)};
+        final List<android.view.Display> foundDisplays = CoverPopupController.getAllCandidateDisplays(this);
+        final Button dispPickBtn = new Button(this);
+        dispPickBtn.setText((en ? "Target Display: " : "Docelowy ekran: ")
+                + (targetDispHolder[0] < 0 ? ("AUTO (" + foundDisplays.size() + " found)") : ("Display #" + targetDispHolder[0])));
+        dispPickBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String[] dLabels = new String[foundDisplays.size() + 1];
+                final int[] dIds = new int[foundDisplays.size() + 1];
+                dLabels[0] = en ? "★ AUTO (Smart Built-in Detection)" : "★ AUTO (Inteligentne wykrywanie)";
+                dIds[0] = -1;
+                for (int i = 0; i < foundDisplays.size(); i++) {
+                    android.view.Display d = foundDisplays.get(i);
+                    android.graphics.Point sz = new android.graphics.Point();
+                    try { d.getRealSize(sz); } catch (Exception ignored) {}
+                    dLabels[i + 1] = "Display #" + d.getDisplayId() + " · " + d.getName() + " (" + sz.x + "×" + sz.y + ")";
+                    dIds[i + 1] = d.getDisplayId();
+                }
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle(en ? "Select External Display Driver" : "Wybierz ekran zewnętrzny")
+                        .setItems(dLabels, new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface d, int idx) {
+                                targetDispHolder[0] = dIds[idx];
+                                dispPickBtn.setText((en ? "Target Display: " : "Docelowy ekran: ")
+                                        + (targetDispHolder[0] < 0 ? ("AUTO (" + foundDisplays.size() + " found)") : ("Display #" + targetDispHolder[0])));
+                            }
+                        }).show();
+            }
+        });
+        box.addView(dispPickBtn);
+
+        final int[] rotHolder = new int[]{AppConfig.getCoverRotationDeg(this)};
+        final Button rotBtn = new Button(this);
+        rotBtn.setText((en ? "Rotation: " : "Obrót ekranu: ") + rotHolder[0] + "° ↻");
+        rotBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                rotHolder[0] = (rotHolder[0] + 90) % 360;
+                rotBtn.setText((en ? "Rotation: " : "Obrót ekranu: ") + rotHolder[0] + "° ↻");
+            }
+        });
+        box.addView(rotBtn);
+
+        new AlertDialog.Builder(this)
+                .setTitle(en ? "External Display Settings" : "Ustawienia ekraniku zewnętrznego")
+                .setView(box)
+                .setPositiveButton(en ? "Save" : "Zapisz", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        int rw = 0, rh = 0;
+                        try { rw = Integer.parseInt(wEt.getText().toString().trim()); } catch (Exception ignored) {}
+                        try { rh = Integer.parseInt(hEt.getText().toString().trim()); } catch (Exception ignored) {}
+                        AppConfig.setCustomRes(MainActivity.this, rw, rh);
+                        AppConfig.setCoverFitMode(MainActivity.this,
+                                stretchCb.isChecked() ? DeviceProfiles.FIT_STRETCH : DeviceProfiles.FIT_SQUARE);
+                        AppConfig.setCoverRotationDeg(MainActivity.this, rotHolder[0]);
+                        AppConfig.setTargetDisplayId(MainActivity.this, targetDispHolder[0]);
+                        CoverPopupController.fullDismiss();
+                        refreshUi();
+                    }
+                })
+                .setNegativeButton(en ? "Cancel" : "Anuluj", null)
+                .show();
+    }
+
+    private void showButtonMappingDialog() {
+        final boolean en = AppConfig.isEn(this);
+        DeviceProfiles.Profile prof = DeviceProfiles.getActiveProfile(this);
+        int aC = AppConfig.getMappedActionCode(this), aS = AppConfig.getMappedActionScan(this);
+        int uC = AppConfig.getMappedUpCode(this), uS = AppConfig.getMappedUpScan(this);
+        int dC = AppConfig.getMappedDownCode(this), dS = AppConfig.getMappedDownScan(this);
+
+        String aLbl = (aC > 0 || aS > 0) ? DeviceProfiles.keyCodeLabel(aC, aS) : DeviceProfiles.keyCodeLabel(prof.actionKeyCode, prof.actionScanCode);
+        String uLbl = (uC > 0 || uS > 0) ? DeviceProfiles.keyCodeLabel(uC, uS) : DeviceProfiles.keyCodeLabel(prof.upKeyCode, 0);
+        String dLbl = (dC > 0 || dS > 0) ? DeviceProfiles.keyCodeLabel(dC, dS) : DeviceProfiles.keyCodeLabel(prof.downKeyCode, 0);
+
+        int cm = AppConfig.getControlMode(this);
+        boolean twoBtn = AppConfig.isTwoButtonMode(this);
+        String cmLbl = (cm == 0)
+                ? ((en ? "AUTO (" : "AUTO (") + (twoBtn ? "2-BTN Vol±" : "3-BTN") + ")")
+                : (cm == 2 ? (en ? "2-BTN (Vol+ / Vol− only)" : "2-PRZYCISKI (tylko Vol+ / Vol−)")
+                        : (en ? "3-BTN (Vol± + Action)" : "3-PRZYCISKI (Vol± + Akcja)"));
+
+        String[] items = new String[]{
+                (en ? "★ Mode: " : "★ Tryb: ") + cmLbl + " ↻",
+                (en ? "1. Action / OK / Menu:  " : "1. Akcja / OK / Menu:  ") + aLbl,
+                (en ? "2. Up / Prev / Vol+:   " : "2. Góra / Poprz.:      ") + uLbl,
+                (en ? "3. Down / Next / Vol−: " : "3. Dół / Następny:     ") + dLbl,
+                en ? "↺ Reset to Device Defaults" : "↺ Przywróć domyślne dla telefonu"
+        };
+
+        String title = twoBtn
+                ? (en ? "Buttons (2-Btn: Long Vol+=OK · Vol+&−=Menu)" : "Przyciski (2-Btn: Dł.Vol+=OK · Vol+&−=Menu)")
+                : (en ? "Map Physical Side Buttons" : "Mapowanie przycisków fizycznych");
+
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        if (which == 0) {
+                            int next = (AppConfig.getControlMode(MainActivity.this) + 1) % 3;
+                            AppConfig.setControlMode(MainActivity.this, next);
+                            refreshUi();
+                            showButtonMappingDialog();
+                        } else if (which == 4) {
+                            AppConfig.resetMappedKeys(MainActivity.this);
+                            AppConfig.setControlMode(MainActivity.this, 0);
+                            Toast.makeText(MainActivity.this,
+                                    en ? "Button mappings reset!" : "Przywrócono domyślne przyciski!",
+                                    Toast.LENGTH_SHORT).show();
+                            refreshUi();
+                        } else {
+                            startKeyCaptureDialog(which - 1);
+                        }
+                    }
+                })
+                .setNegativeButton(en ? "Close" : "Zamknij", null)
+                .show();
+    }
+
+    private void startKeyCaptureDialog(final int slot) {
+        final boolean en = AppConfig.isEn(this);
+        String slotName = (slot == 0) ? (en ? "ACTION / OK / MENU" : "AKCJA / OK / MENU")
+                : (slot == 1 ? (en ? "UP / PREV" : "GÓRA / POPRZEDNI") : (en ? "DOWN / NEXT" : "DÓŁ / NASTĘPNY"));
+
+        final AlertDialog dlg = new AlertDialog.Builder(this)
+                .setTitle(en ? ("Press Button for " + slotName) : ("Wciśnij przycisk dla: " + slotName))
+                .setMessage(en
+                        ? "Press any physical button on your phone now (PTT, Camera, Side Key, Vol+, Vol−, etc.)..."
+                        : "Wciśnij teraz dowolny fizyczny przycisk na telefonie (PTT, Aparat, Boczny, Vol+, Vol− itp.)...")
+                .setNegativeButton(en ? "Cancel" : "Anuluj", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        CoverKeyAccessibilityService.keyCaptureListener = null;
+                    }
+                })
+                .create();
+
+        final CoverKeyAccessibilityService.KeyCaptureListener listener = new CoverKeyAccessibilityService.KeyCaptureListener() {
+            @Override
+            public void onKeyCaptured(final int keyCode, final int scanCode) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        CoverKeyAccessibilityService.keyCaptureListener = null;
+                        AppConfig.setMappedKey(MainActivity.this, slot, keyCode, scanCode);
+                        try { dlg.dismiss(); } catch (Exception ignored) {}
+                        Toast.makeText(MainActivity.this,
+                                (en ? "Mapped: " : "Przypisano: ") + DeviceProfiles.keyCodeLabel(keyCode, scanCode),
+                                Toast.LENGTH_SHORT).show();
+                        refreshUi();
+                        showButtonMappingDialog();
+                    }
+                });
+            }
+        };
+
+        CoverKeyAccessibilityService.keyCaptureListener = listener;
+        dlg.setOnKeyListener(new DialogInterface.OnKeyListener() {
+            @Override
+            public boolean onKey(DialogInterface d, int keyCode, android.view.KeyEvent event) {
+                if (event != null && event.getAction() == android.view.KeyEvent.ACTION_DOWN
+                        && keyCode != android.view.KeyEvent.KEYCODE_BACK
+                        && keyCode != android.view.KeyEvent.KEYCODE_HOME) {
+                    listener.onKeyCaptured(keyCode, event.getScanCode());
+                    return true;
+                }
+                return false;
+            }
+        });
+        dlg.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            @Override
+            public void onDismiss(DialogInterface d) {
+                CoverKeyAccessibilityService.keyCaptureListener = null;
+            }
+        });
+        dlg.show();
     }
 }

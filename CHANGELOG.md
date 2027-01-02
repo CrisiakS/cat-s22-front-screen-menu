@@ -2,6 +2,16 @@
 
 All notable changes to **Cat S22 Front-Screen Menu** are documented in this file.
 
+## [v4.9] — Multi-Device Keypad Flip Support, 4-Tab Companion UI, 2-Button Mode & Cover Update Check
+- **Redesigned 4-Tab Companion App (`HOME` · `DEVICE` · `GPS` · `APPS`):** Compact, single-screen tabbed layout tailored for 2.8" flip phone screens with a sticky top bar (`CAT S22 MENU`, 1-click `EN/PL`, `● ON/OFF`), 2-column button grids, and 3 tappable permission pills (`OVR` / `NOTIF` / `KEYS`).
+- **Multi-Device Keypad Flip Phone Support (17 Models + Generic):** Added visual phone picker with real bundled product photos and bilingual (`EN`/`PL`) setup tips for Cat S22 Flip *(natively tested)* plus 16 additional Android keypad flip phones *(untested — community feedback & logs welcome!)*.
+- **2-Button Control Mode (`Vol+` / `Vol−` only) & Live Hardware Button Remapping:** Phones without a 3rd PTT/side key automatically default to 2-Button Mode (`Short Vol±` = scroll/wake, `Long Vol+` = OK/Action/Answer, `Vol+ & Vol−` together = Menu/Back, `Long Vol−` = instant screen off), plus interactive live key capture in **DEVICE → Buttons**.
+- **Multi-Android (Android 8–17 / GSI) Display Detection & Viewport Controls:** 4-source display discovery (`PRESENTATION`, `DEFAULT`, `ALL_INCLUDING_DISABLED`, `BUILTIN`), 3-tier `Presentation` attachment chain, manual `Target Display ID` picker, custom resolution (`W×H` + presets), `1:1` Square vs `Stretch Fill`, and `0°/90°/180°/270°` rotation — reflected live on both the cover screen and main-app preview.
+- **Inline Cover `UPDATE` Button & Consent-First Installer:** Added an inline `UPDATE` row directly below `GPS '97` in the root cover menu — glows bright yellow when a new GitHub Release is available (`UPDATE IN MAIN APP`) and posts a clickable Android notification; installation is strictly manual from the main app after reviewing the Changelog and explicit consent (`Agree & Install`).
+- **Manual-Only Offline Maps (Opt-in Auto-Refresh):** Offline maps are 100% manual by default, with an optional `Auto-update offline maps (>30 days)` checkbox in the `GPS` tab.
+- **Built-In Diagnostic & Crash Logger (`CoverLogger`):** Captures uncaught exceptions, display driver details, and key events with 1-click export to `Downloads/CatS22Menu_Log_*.txt` + Share/Copy for GitHub bug reports.
+- **GPS Fix Acquisition Refinement:** Forces an immediate fresh GNSS/fused fix (`getCurrentLocation`), rejects coarse network jumps, and cleanly hides the `◎ ACQUIRING GPS...` / `◎ WEAK GPS` banner once locked (`<= 80 m`).
+
 ## [v4.8] — In-App Updater & Changelog
 - **In-App GitHub Updater (`CoverUpdater`):** Automatically checks GitHub Releases (at most once every 6 hours) when opening the companion app, plus a manual **Updates & Changelog** button in Settings.
 - **Update Notification & Changelog Viewer:** Posts a single non-nagging Android notification when a newer version is released; tapping it opens an in-app scrollable **Changelog** dialog with 1-click **Download & Install APK** via Android's `DownloadManager`.

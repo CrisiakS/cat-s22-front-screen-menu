@@ -46,13 +46,20 @@ public class CoverNotifPresentation extends Presentation {
 
         FrameLayout root = new FrameLayout(getContext());
         root.setBackgroundColor(Color.BLACK);
-        FrameLayout.LayoutParams full = new FrameLayout.LayoutParams(
+
+        FrameLayout.LayoutParams targetLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         );
-        root.addView(cameraPreview, full);
-        root.addView(notifView, full);
-        setContentView(root, full);
+        root.addView(cameraPreview, targetLp);
+        root.addView(notifView, targetLp);
+        setContentView(root, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+        if (w != null) {
+            w.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
+        }
     }
 
     public void setKeepAwake(boolean awake) {
