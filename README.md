@@ -127,6 +127,24 @@ Switch themes live right from **`SYSTEM → THEME`** on the cover screen:
 
 ---
 
+## Custom Cover Wallpaper Editor (`JPG / PNG / GIF / WebM / MP4`)
+
+Personalize any of the 9 themes right from the **`HOME`** tab with a **sticky live preview** pinned at the top of the screen:
+
+- **Replaces Theme Background Only:** Your image, animated GIF, or short video clip (`MP4` / `WebM`) renders behind the active theme's clock, HUD, and notifications (for example, replacing the Manhattan skyline in **Escape '97** while keeping the full USPF-97 HUD!). Tap **Default** at any time to restore the original theme background.
+- **Appearance Sliders (Live Preview):**
+  - **Background Opacity (`0–100%`)** — dial in how bright or subtle your wallpaper looks.
+  - **Theme Color Filter (`0–100%`)** — blend from original full colors (`0%`) to a full theme-matched retro tint (`100%`).
+  - **Clock & HUD Backdrop (`0–100%`)** — add an adjustable translucent dark/LCD plate behind the clock and text for sharp readability over bright artwork.
+- **Position & Size (`W / H / X / Y`):** Independently adjust **Width (`25–250%`)**, **Height (`25–250%`)**, **Offset X**, and **Offset Y** (preserving full original aspect ratio), plus 1-tap **Center & Reset**.
+- **Animation Controls** *(automatically shown for GIF / WebM / MP4)*:
+  - **Loop** (`0 → N → 0`) or **Ping-Pong** (`0 → N → 0` smooth reverse playback).
+  - **Animation Speed (`2–24 FPS`)** slider.
+  - **Smoothness:** **Blended Crossfade** vs **Crisp Pixel Step** (great for pixel-art GIFs).
+  - *Tip: stick to lightweight, short clips (~3–4 s) to keep RAM usage tiny and battery life high.*
+
+---
+
 ## Controls Cheat Sheet (3-Button & 2-Button Modes)
 
 ### 3-Button Mode (Cat S22 Flip, Sonim XP3plus, Kyocera DuraXV)
