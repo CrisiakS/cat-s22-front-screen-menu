@@ -188,7 +188,7 @@ Switch themes live right from **`SYSTEM → THEME`** on the cover screen:
 
 ### Option A — Ready-to-Install `.apk` (No PC Required)
 1. Download the latest pre-built signed APK:
-   - **[CatS22FrontScreenMenu-v4.9.1.apk (Direct Download from Releases)](https://github.com/CrisiakS/cat-s22-front-screen-menu/releases/latest/download/CatS22FrontScreenMenu-v4.9.1.apk)** *(or grab it directly from [`APK/CatS22FrontScreenMenu-v4.9.1.apk`](APK/CatS22FrontScreenMenu-v4.9.1.apk) · see full [CHANGELOG.md](CHANGELOG.md))*
+   - **[CatS22FrontScreenMenu-v4.9.2.apk (Direct Download from Releases)](https://github.com/CrisiakS/cat-s22-front-screen-menu/releases/latest/download/CatS22FrontScreenMenu-v4.9.2.apk)** *(or grab it directly from [`APK/CatS22FrontScreenMenu-v4.9.2.apk`](APK/CatS22FrontScreenMenu-v4.9.2.apk) · see full [CHANGELOG.md](CHANGELOG.md))*
 2. Transfer it to your **Cat S22 Flip** (or download it in the phone's browser) and tap to install *(enable "Install unknown apps" if prompted)*.
 3. Open **Settings** on the phone and enable:
    - **Display over other apps** → `Cat S22 Front-Screen Menu`
