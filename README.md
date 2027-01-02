@@ -8,6 +8,9 @@
 [![Languages](https://img.shields.io/badge/Languages-EN%20%2F%20PL-FACC15?style=for-the-badge)](#-system-settings)
 [![License](https://img.shields.io/badge/License-MIT-2CF2FF?style=for-the-badge)](LICENSE)
 
+> [!TIP]
+> **New in v4.9:** Redesigned compact 4-tab companion UI (`HOME` · `DEVICE` · `GPS` · `APPS`), experimental profiles with real photos for **17 Android keypad flip phones**, a new **2-Button Mode (`Vol+`/`Vol−` only)**, and multi-Android display detection with manual Target Display & resolution controls. Also adds an inline yellow **`UPDATE`** check row below GPS on the cover screen, manual-only offline maps by default, and 1-click `.txt` diagnostic log export — see the full [Changelog](CHANGELOG.md).
+
 > [!NOTE]
 > **100% Vibecoded Personal Project:** This app was 100% vibecoded as a personal side project to cut down on screentime and make it possible to handle most everyday tasks on the Cat S22 Flip **without even opening the phone**. Feel free to download, use, or modify it if it's useful to you — shared as-is!
 
