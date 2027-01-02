@@ -129,6 +129,10 @@ Switch themes live right from **`SYSTEM → THEME`** on the cover screen:
 
 ## Custom Cover Wallpaper Editor (`JPG / PNG / GIF / WebM / MP4`)
 
+<p align="center">
+  <img src="docs/screenshots/wallpaper_editor.jpg" width="460" alt="Custom Cover Wallpaper Editor with sticky live preview and external display" />
+</p>
+
 Personalize any of the 9 themes right from the **`HOME`** tab with a **sticky live preview** pinned at the top of the screen:
 
 - **Replaces Theme Background Only:** Your image, animated GIF, or short video clip (`MP4` / `WebM`) renders behind the active theme's clock, HUD, and notifications (for example, replacing the Manhattan skyline in **Escape '97** while keeping the full USPF-97 HUD!). Tap **Default** at any time to restore the original theme background.
