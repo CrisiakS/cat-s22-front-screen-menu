@@ -52,6 +52,7 @@ public class CoverGpsEngine {
     public static volatile boolean active = false;
     public static volatile boolean hasFix = false;
     public static volatile boolean waitingFreshFix = false;
+    private static volatile long gpsStartedElapsedMs = 0L;
     public static volatile boolean isGpsLocked = false;
     public static volatile String fixSource = "SZUKAM";
     public static volatile double rawLat = 40.7128;
@@ -184,6 +185,7 @@ public class CoverGpsEngine {
         active = true;
         isGpsLocked = false;
         waitingFreshFix = true;
+        gpsStartedElapsedMs = SystemClock.elapsedRealtime();
         statusMsg = AppConfig.tr(appCtxRef, "SZUKAM GPS + SIEĆ...", "SEARCHING GPS...");
 
         try {
@@ -313,7 +315,7 @@ public class CoverGpsEngine {
 
         hasFix = true;
         if (acc <= 65f) lastAccurateFixElapsedMs = now;
-        if (!isCachedSeed && (fromGps || acc <= 65f)) {
+        if (!isCachedSeed || acc <= 55f || (now - gpsStartedElapsedMs) > 7000L) {
             waitingFreshFix = false;
         }
         if (fromGps || (fromFused && acc <= 45f)) isGpsLocked = true;
@@ -430,10 +432,6 @@ public class CoverGpsEngine {
             }
         }
         final OfflineVectorMap.MapRegion reg = getActiveRegion(ctx);
-        if (reg == null) {
-            activeRoute = null;
-            return;
-        }
         final double sLat = lat, sLon = lon;
         final double eLat = wpLat, eLon = wpLon;
         routeComputing = true;
@@ -445,7 +443,12 @@ public class CoverGpsEngine {
             @Override
             public void run() {
                 try {
-                    OfflineRouter.RouteResult res = OfflineRouter.computeWalkingRoute(reg, sLat, sLon, eLat, eLon);
+                    // 1. Try real OpenStreetMap OSRM Foot Router first (exact pedestrian streets/sidewalks!)
+                    OfflineRouter.RouteResult res = OfflineRouter.fetchOsrmFootRoute(sLat, sLon, eLat, eLon);
+                    // 2. Seamless 100% offline A* fallback when without internet!
+                    if (res == null && reg != null) {
+                        res = OfflineRouter.computeWalkingRoute(reg, sLat, sLon, eLat, eLon);
+                    }
                     activeRoute = res;
                 } catch (Exception ignored) {
                 } finally {

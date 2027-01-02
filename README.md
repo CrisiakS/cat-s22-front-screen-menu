@@ -2,13 +2,22 @@
 
 > **Turn the tiny 128×128 external cover display of the Cat S22 Flip into a full-featured, 3-button retro CRT Mini-OS** — inspired by *Escape from New York (1981 / USPF-97)*, with offline vector GPS & A\* walking navigation, 3-button & accelerometer arcade games, native Google Clock alarm sync, kitchen timer, weather, 5MP cover selfie camera, voice recorder, and 9 switchable themes.
 
-[![Device](https://img.shields.io/badge/Device-Cat%20S22%20Flip%20(Android%2011%20Go)-33FF66?style=for-the-badge&logo=android&logoColor=000)](APK/CatS22FrontScreenMenu-v4.7.8.apk)
-[![Version](https://img.shields.io/badge/Release-v4.7.8-FF2A2A?style=for-the-badge)](APK/CatS22FrontScreenMenu-v4.7.8.apk)
+[![Device](https://img.shields.io/badge/Device-Cat%20S22%20Flip%20(Android%2011%20Go)-33FF66?style=for-the-badge&logo=android&logoColor=000)](APK/CatS22FrontScreenMenu-v4.8.apk)
+[![Version](https://img.shields.io/badge/Release-v4.8-FF2A2A?style=for-the-badge)](APK/CatS22FrontScreenMenu-v4.8.apk)
+[![Changelog](https://img.shields.io/badge/Changelog-View%20History-38BDF8?style=for-the-badge)](CHANGELOG.md)
 [![Languages](https://img.shields.io/badge/Languages-EN%20%2F%20PL-FACC15?style=for-the-badge)](#-system-settings)
 [![License](https://img.shields.io/badge/License-MIT-2CF2FF?style=for-the-badge)](LICENSE)
 
 > [!NOTE]
 > **100% Vibecoded Personal Project:** This app was 100% vibecoded as a personal side project to cut down on screentime and make it possible to handle most everyday tasks on the Cat S22 Flip **without even opening the phone**. Feel free to download, use, or modify it if it's useful to you — shared as-is!
+
+---
+
+## Real Hardware Photos (Cat S22 Flip)
+
+| <img src="docs/photos/photo_clock_desk.jpg" width="190" alt="Cat S22 Flip Escape '97 Clock on desk" /> | <img src="docs/photos/photo_clock_hand.jpg" width="190" alt="Cat S22 Flip Escape '97 Clock in hand" /> | <img src="docs/photos/photo_tetris_hand.jpg" width="190" alt="Playing Tetris '97 on cover screen" /> | <img src="docs/photos/photo_selfie_hand.jpg" width="190" alt="Live 5MP Cover Selfie viewfinder" /> |
+| :---: | :---: | :---: | :---: |
+| **USPF-97 Idle Clock** | **In Hand (CRT Glow)** | **Tetris '97 Live** | **5MP Cover Selfie** |
 
 ---
 
@@ -133,7 +142,7 @@ Switch themes live right from **`SYSTEM → THEME`** on the cover screen:
 
 ### Option A — Ready-to-Install `.apk` (No PC Required)
 1. Download the latest pre-built signed APK:
-   - **[CatS22FrontScreenMenu-v4.7.8.apk (Direct Download from Releases)](https://github.com/CrisiakS/cat-s22-front-screen-menu/releases/latest/download/CatS22FrontScreenMenu-v4.7.8.apk)** *(or grab it directly from [`APK/CatS22FrontScreenMenu-v4.7.8.apk`](APK/CatS22FrontScreenMenu-v4.7.8.apk))*
+   - **[CatS22FrontScreenMenu-v4.8.apk (Direct Download from Releases)](https://github.com/CrisiakS/cat-s22-front-screen-menu/releases/latest/download/CatS22FrontScreenMenu-v4.8.apk)** *(or grab it directly from [`APK/CatS22FrontScreenMenu-v4.8.apk`](APK/CatS22FrontScreenMenu-v4.8.apk) · see full [CHANGELOG.md](CHANGELOG.md))*
 2. Transfer it to your **Cat S22 Flip** (or download it in the phone's browser) and tap to install *(enable "Install unknown apps" if prompted)*.
 3. Open **Settings** on the phone and enable:
    - **Display over other apps** → `Cat S22 Front-Screen Menu`

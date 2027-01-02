@@ -2134,7 +2134,7 @@ public class CoverNotifView extends View {
     // ESCAPE FROM NEW YORK (1981) OFFLINE VECTOR GPS HUD (128x128)
     // =========================================================================
     private void renderGpsScreen(Canvas c) {
-        final int BG = 0xFF000603, SCAN = 0xFF04140A, GRID = 0xFF0A2B16,
+        final int BG = 0xFF000603, SCAN = 0xFF04140A, GRID = 0xFF05180C,
                 GREEN = 0xFF33FF66, BRIGHT = 0xFFC8FFD8, DIM = 0xFF105C28,
                 RED = 0xFFFF2A2A, AMBER = 0xFFFACC15;
 

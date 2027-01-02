@@ -1,0 +1,44 @@
+# Changelog
+
+All notable changes to **Cat S22 Front-Screen Menu** are documented in this file.
+
+## [v4.8] — In-App Updater & Changelog
+- **In-App GitHub Updater (`CoverUpdater`):** Automatically checks GitHub Releases (at most once every 6 hours) when opening the companion app, plus a manual **Updates & Changelog** button in Settings.
+- **Update Notification & Changelog Viewer:** Posts a single non-nagging Android notification when a newer version is released; tapping it opens an in-app scrollable **Changelog** dialog with 1-click **Download & Install APK** via Android's `DownloadManager`.
+- Added `CHANGELOG.md` to the repository.
+
+## [v4.7.8] — Companion Settings UI Overhaul & Language Toggle
+- **Redesigned Main Companion App (`MainActivity`):** Clean 4-card Escape '97 dark CRT layout (Cover Preview & Core Controls, Options & KeyMapper Mode, GPS '97 / Weather / Alarms, and Notification Apps).
+- **1-Click Language Switch (`LANG: EN / PL`):** Added a top-bar language toggle right inside the main app with full English & Polish localization across all buttons and labels.
+
+## [v4.7.7] — Android 12–17 (GSI / Custom ROM) Support
+- Uses `createDisplayContext(cover).createWindowContext(TYPE_APPLICATION_OVERLAY, null)` on API 31+ along with `FLAG_TURN_SCREEN_ON` so the cover overlay attaches cleanly on newer Android GSIs without `BadTokenException`.
+
+## [v4.7.6] — Display-Only Mode (KeyMapper Friendly)
+- Added **"Display-only mode (disable side buttons/menus for KeyMapper)"** in main app settings so users with custom KeyMapper button remaps can use the custom cover screen and notifications with zero button interference.
+
+## [v4.7.5] — GPS Fix Acquisition Banner
+- Added a pulsing `◎ ACQUIRING GPS...` / `◎ USTALAM POZYCJĘ...` banner (with live satellite count `SAT x/y`) on `GPS '97` until the first fresh, accurate GNSS/fused fix arrives.
+
+## [v4.7.4] — Offline A\* Walking Router Fix
+- Added fast spatial-grid proximity stitching (`~6 m`) in `OfflineRouter` to weld nearby sidewalks, footpaths, crosswalks, and T-junctions across separate OSM ways, eliminating weird detours from disconnected pedestrian islands.
+- Fixed A\* edge weights to be strictly admissible (`>= 1.0f`) for guaranteed optimal shortest walking routes.
+
+## [v4.7.3] — GPS '97 Vector Road Rendering Fix & Smart Defaults
+- Stopped background building polygons from exhausting the per-frame time budget and starving residential roads/footpaths in dense cities.
+- Added off-screen segment culling in batched road drawing and improved visual contrast between background buildings and phosphor streets.
+- Smart first-launch defaults: auto-selects English on non-Polish phones, `Escape '97 NY` theme, and All-Apps notifications enabled out of the box.
+
+## [v4.7.2] — 1-Click Sound Mode Toggle in Root Menu
+- Added a dedicated `SOUND` / `DŹWIĘK` quick-toggle directly under Notifications in the root menu — 1 press of Yellow cycles `RING → VIBRATE → SILENT` with a dynamic pixel speaker icon and color.
+
+## [v4.7.1] — Animated Charging Battery & PC Cover Viewer
+- Added retro sweeping charging fill bars and a pulsing pixel lightning bolt (`⚡`) inside the top-bar battery icon when plugged in (zero drain when screen is off).
+- Added zero-dependency `tools/cover_viewer.py` (`cover_viewer.bat`) live 128×128 cover display viewer & screenshot grabber for Windows/PC.
+
+## [v4.7] — Hands-Free Closed-Lid Speakerphone Call HUD
+- Added Escape '97 CRT incoming & active call HUD (`MODE_CALL`) with Caller ID (Contacts + Dialer notification).
+- 1-press **Yellow** answers directly onto **Speakerphone** without opening the flip lid (`Vol+` silence, `Vol−` decline; during call: live `MM:SS` timer, speaker toggle, mic mute, hang up).
+
+## [v4.6.2] — Public Release Foundation
+- Renamed app to **Cat S22 Front-Screen Menu** with counted subfolders (`GAMES [3]`, `TOOLS [4]`, `MEDIA [3]`), 9 retro themes, full `EN / PL` cover localization, offline vector `GPS '97`, `Tetris '97`, `Escape '97`, `Maze '97`, native Google Clock alarm sync, Kitchen Timer, Weather, Walk + Barometer, Selfie 5MP, Voice Recorder, and Sand 360°.

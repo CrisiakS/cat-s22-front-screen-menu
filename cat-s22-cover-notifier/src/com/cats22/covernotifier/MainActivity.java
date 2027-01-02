@@ -39,6 +39,7 @@ public class MainActivity extends Activity {
     private Button masterBtn;
     private Button testBtn;
     private Button durBtn;
+    private Button updateBtn;
     private Button dlPosBtn;
     private Button dlCityBtn;
     private TextView mapStatusText;
@@ -47,7 +48,7 @@ public class MainActivity extends Activity {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private int testCountdown = 0;
-    private int previewMode = 2; // 0 = Notif, 1 = Idle Clock, 2 = Escape '97 Menu, 3 = GPS '97 Map
+    private int previewMode = 1; // 0 = Notif, 1 = Idle Clock, 2 = Escape '97 Menu, 3 = GPS '97 Map
     private boolean downloadingMap = false;
 
     @Override
@@ -163,6 +164,7 @@ public class MainActivity extends Activity {
             public void onClick(View v) {
                 int next = (AppConfig.getTheme(MainActivity.this) + 1) % AppConfig.THEME_NAMES.length;
                 AppConfig.setTheme(MainActivity.this, next);
+                if (previewMode == 3) previewMode = 1;
                 refreshUi();
             }
         });
@@ -272,9 +274,29 @@ public class MainActivity extends Activity {
         statusText.setTextColor(0xFF86EFAC);
         statusText.setTypeface(Typeface.MONOSPACE);
         statusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
-        statusText.setPadding(dp(2), dp(6), dp(2), 0);
+        statusText.setPadding(dp(2), dp(6), dp(2), dp(6));
         optCard.addView(statusText, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        updateBtn = makeButton(AppConfig.tr(this,
+                "↻ SPRAWDŹ AKTUALIZACJE & CHANGELOG (v" + CoverUpdater.getCurrentVersion(this) + ")",
+                "↻ CHECK UPDATES & CHANGELOG (v" + CoverUpdater.getCurrentVersion(this) + ")"),
+                0xFF10241A, 0xFF8CFFAA);
+        styleBtn(updateBtn, 0xFF10241A, 0xFF8CFFAA, 0xFF287340);
+        updateBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                updateBtn.setText(AppConfig.tr(MainActivity.this, "SPRAWDZAM GITHUB...", "CHECKING GITHUB..."));
+                CoverUpdater.checkForUpdate(MainActivity.this, true, new CoverUpdater.Callback() {
+                    @Override
+                    public void onResult(CoverUpdater.ReleaseInfo info) {
+                        refreshUpdateButton(info);
+                        showUpdateDialog(info);
+                    }
+                });
+            }
+        });
+        optCard.addView(updateBtn, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(36)));
         root.addView(optCard, makeCardLp());
 
         // --- CARD 3: OFFLINE GPS '97, WEATHER & ALARMS ---
@@ -413,12 +435,19 @@ public class MainActivity extends Activity {
         scroll.addView(root);
         setContentView(scroll);
 
-        // Safe to refresh weather only AFTER all UI widgets are constructed!
+        // Safe to refresh weather & check for GitHub updates only AFTER all UI widgets are constructed!
         CoverWeather.refreshIfNeeded(this, false, new CoverWeather.Callback() {
             @Override public void onUpdated(boolean ok) {
                 runOnUiThread(new Runnable() {
                     @Override public void run() { refreshUi(); }
                 });
+            }
+        });
+        final boolean openUpd = getIntent() != null && getIntent().getBooleanExtra("open_update_dialog", false);
+        CoverUpdater.checkForUpdate(this, openUpd, new CoverUpdater.Callback() {
+            @Override public void onResult(CoverUpdater.ReleaseInfo info) {
+                refreshUpdateButton(info);
+                if (openUpd && info != null) showUpdateDialog(info);
             }
         });
     }
@@ -823,11 +852,15 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 if (testCountdown > 0) {
-                    testBtn.setText("ZAMKNIJ KLAPKĘ! Test za " + testCountdown + " s...");
+                    testBtn.setText(AppConfig.tr(MainActivity.this,
+                            "ZAMKNIJ KLAPKĘ! Test za " + testCountdown + " s...",
+                            "CLOSE LID! Test in " + testCountdown + "s..."));
                     testCountdown--;
                     handler.postDelayed(this, 1000L);
                 } else {
-                    testBtn.setText("TESTUJ NA KLAPCE (zamknij w 4 s)");
+                    testBtn.setText(AppConfig.tr(MainActivity.this,
+                            "TESTUJ NA KLAPCE (zamknij w 4 s)",
+                            "TEST ON COVER (close lid in 4s)"));
                     NotifItem demo = new NotifItem(
                             "TEST_1", "com.whatsapp", "WhatsApp", 0xFF22C55E,
                             "Plissken", "Cel zlokalizowany. Czekam przy moście 69!",
@@ -952,5 +985,75 @@ public class MainActivity extends Activity {
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
         tv.setPadding(0, 0, 0, dp(6));
         return tv;
+    }
+
+    private void refreshUpdateButton(CoverUpdater.ReleaseInfo info) {
+        if (updateBtn == null) return;
+        String cur = CoverUpdater.getCurrentVersion(this);
+        if (info != null && info.error == null && info.updateAvailable) {
+            updateBtn.setText(AppConfig.tr(this,
+                    "★ NOWA WERSJA: " + info.tag + " (KLIKNIJ!)",
+                    "★ UPDATE AVAILABLE: " + info.tag + " (TAP!)"));
+            styleBtn(updateBtn, 0xFF143D22, 0xFFFACC15, 0xFF33FF66);
+        } else {
+            updateBtn.setText(AppConfig.tr(this,
+                    "↻ AKTUALIZACJE & CHANGELOG (v" + cur + ")",
+                    "↻ UPDATES & CHANGELOG (v" + cur + ")"));
+            styleBtn(updateBtn, 0xFF10241A, 0xFF8CFFAA, 0xFF287340);
+        }
+    }
+
+    private void showUpdateDialog(final CoverUpdater.ReleaseInfo info) {
+        boolean en = AppConfig.isEn(this);
+        String cur = CoverUpdater.getCurrentVersion(this);
+        AlertDialog.Builder b = new AlertDialog.Builder(this);
+
+        if (info == null || info.error != null) {
+            b.setTitle(en ? "Update Check" : "Sprawdzanie aktualizacji");
+            b.setMessage(en
+                    ? ("Could not reach GitHub (" + (info != null ? info.error : "offline") + ").\nInstalled: v" + cur)
+                    : ("Nie udało się połączyć z GitHub (" + (info != null ? info.error : "offline") + ").\nZainstalowana: v" + cur));
+            b.setPositiveButton("OK", null);
+            b.show();
+            return;
+        }
+
+        b.setTitle(info.updateAvailable
+                ? (en ? ("★ New Update: " + info.tag) : ("★ Nowa wersja: " + info.tag))
+                : (en ? ("Up to Date (v" + cur + ")") : ("Masz najnowszą wersję (v" + cur + ")")));
+
+        ScrollView sv = new ScrollView(this);
+        TextView tv = new TextView(this);
+        tv.setPadding(dp(16), dp(12), dp(16), dp(12));
+        tv.setTypeface(Typeface.MONOSPACE);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        String body = (info.changelog != null && !info.changelog.isEmpty())
+                ? info.changelog
+                : (en ? "No changelog provided for this release." : "Brak opisu zmian dla tej wersji.");
+        tv.setText((en ? "Installed: v" : "Zainstalowana: v") + cur
+                + "\n" + (en ? "Latest:    " : "Najnowsza: ") + info.tag
+                + "\n\n--- CHANGELOG ---\n" + body);
+        sv.addView(tv);
+        b.setView(sv);
+
+        if (info.updateAvailable) {
+            b.setPositiveButton(en ? "Download & Install APK" : "Pobierz i zainstaluj APK", new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface dialog, int which) {
+                    CoverUpdater.downloadAndInstall(MainActivity.this, info);
+                    Toast.makeText(MainActivity.this,
+                            AppConfig.tr(MainActivity.this, "Pobieranie APK " + info.tag + "...", "Downloading APK " + info.tag + "..."),
+                            Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+        b.setNeutralButton("GitHub", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                CoverUpdater.openUrl(MainActivity.this, info.htmlUrl);
+            }
+        });
+        b.setNegativeButton(en ? "Close" : "Zamknij", null);
+        b.show();
     }
 }

@@ -1,7 +1,15 @@
 package com.cats22.covernotifier;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Locale;
 
 /**
  * 100% offline A* walking route engine + road-snapping built directly on top of
@@ -121,6 +129,56 @@ public class OfflineRouter {
             }
         }
         return new SnapResult(bestSnapLat, bestSnapLon, found ? Math.sqrt(bestDistSq) : 9999.0, found);
+    }
+
+    /**
+     * Online OpenStreetMap OSRM Foot Router (official OSM pedestrian routing server, 100% free, zero API key).
+     * Returns exact street/footpath walking geometry + total meters, or null if offline/unreachable.
+     */
+    public static RouteResult fetchOsrmFootRoute(double startLat, double startLon, double endLat, double endLon) {
+        HttpURLConnection conn = null;
+        try {
+            String urlStr = String.format(Locale.US,
+                    "https://routing.openstreetmap.de/routed-foot/route/v1/foot/%.6f,%.6f;%.6f,%.6f?overview=full&geometries=geojson",
+                    startLon, startLat, endLon, endLat);
+            conn = (HttpURLConnection) new URL(urlStr).openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(3500);
+            conn.setReadTimeout(4000);
+            conn.setRequestProperty("User-Agent", "CatS22FrontScreenMenu/4.8");
+            if (conn.getResponseCode() != 200) return null;
+
+            BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = br.readLine()) != null) sb.append(line);
+            br.close();
+
+            JSONObject root = new JSONObject(sb.toString());
+            if (!"Ok".equalsIgnoreCase(root.optString("code", ""))) return null;
+            JSONArray routes = root.optJSONArray("routes");
+            if (routes == null || routes.length() == 0) return null;
+            JSONObject r0 = routes.getJSONObject(0);
+            float distM = (float) r0.optDouble("distance", 0.0);
+            JSONObject geom = r0.optJSONObject("geometry");
+            if (geom == null) return null;
+            JSONArray coords = geom.optJSONArray("coordinates");
+            if (coords == null || coords.length() < 2) return null;
+
+            int n = coords.length();
+            int[] latE6 = new int[n];
+            int[] lonE6 = new int[n];
+            for (int i = 0; i < n; i++) {
+                JSONArray pt = coords.getJSONArray(i);
+                lonE6[i] = (int) Math.round(pt.getDouble(0) * 1_000_000.0);
+                latE6[i] = (int) Math.round(pt.getDouble(1) * 1_000_000.0);
+            }
+            return new RouteResult(latE6, lonE6, distM, true);
+        } catch (Exception ignored) {
+            return null;
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
     }
 
     /** Computes a 100% offline A* walking route between (startLat, startLon) and (endLat, endLon). */

@@ -446,13 +446,13 @@ public class OfflineVectorMap {
             }
         }
 
-        // 2. Subtle Background Building Polygons (muted dark green so roads POP cleanly on 128x128!)
+        // 2. Clean Dark Architectural Building Blocks (solid subtle fill, no noisy bright outlines competing with roads!)
         if (!fastPan && halfRadiusMeters <= 240f && (SystemClock.uptimeMillis() - startMs) < BG_BUDGET_MS) {
-            fillP.setColor(0xFF041C0E);
-            lineP.setColor(0xFF0D4D25);
-            lineP.setStrokeWidth(0.65f);
+            fillP.setColor(0xFF072212);
+            lineP.setColor(0xFF0B361C);
+            lineP.setStrokeWidth(0.45f);
             int bDrawn = 0;
-            for (int i = 0; i < r.wayCount && bDrawn < 220; i++) {
+            for (int i = 0; i < r.wayCount && bDrawn < 200; i++) {
                 if (r.wayType[i] != TYPE_BUILDING) continue;
                 if (r.wMaxLat[i] < vMinLat || r.wMinLat[i] > vMaxLat
                         || r.wMaxLon[i] < vMinLon || r.wMinLon[i] > vMaxLon) continue;
