@@ -164,7 +164,11 @@ public class CoverPopupController {
                 renderCurrentScreen(lastAppCtx);
                 mainHandler.postDelayed(this, 500L);
             } else if (currentMode == CoverNotifView.MODE_NOTIFS || currentMode == CoverNotifView.MODE_MENU) {
-                if (CoverModules.readBatteryInfo(lastAppCtx).plugged) {
+                boolean animWp = (currentMode == CoverNotifView.MODE_NOTIFS && CoverWallpaper.isAnimated(lastAppCtx));
+                if (animWp) {
+                    renderCurrentScreen(lastAppCtx);
+                    mainHandler.postDelayed(this, CoverWallpaper.getTickIntervalMs(lastAppCtx));
+                } else if (CoverModules.readBatteryInfo(lastAppCtx).plugged) {
                     renderCurrentScreen(lastAppCtx);
                     mainHandler.postDelayed(this, 320L);
                 }
@@ -186,6 +190,10 @@ public class CoverPopupController {
 
     public static boolean isInteractiveSession() {
         return interactiveSession && activePresentation != null && activePresentation.isShowing();
+    }
+
+    public static boolean isInMenuOrApp() {
+        return isInteractiveSession() && currentMode != CoverNotifView.MODE_NOTIFS;
     }
 
     public static boolean isTetrisActive() {
@@ -1135,8 +1143,12 @@ public class CoverPopupController {
             } else if (interactiveSession && currentMode != CoverNotifView.MODE_NOTIFS && currentMode != CoverNotifView.MODE_MENU && currentMode != CoverNotifView.MODE_SELFIE) {
                 long interval = (currentMode == CoverNotifView.MODE_STOPWATCH && (CoverModules.timerRunning || CoverModules.timerRinging)) ? 250L : 500L;
                 mainHandler.postDelayed(liveRefreshTask, interval);
-            } else if (interactiveSession && (currentMode == CoverNotifView.MODE_NOTIFS || currentMode == CoverNotifView.MODE_MENU) && CoverModules.readBatteryInfo(appCtx).plugged) {
-                mainHandler.postDelayed(liveRefreshTask, 320L);
+            } else if (interactiveSession && (currentMode == CoverNotifView.MODE_NOTIFS || currentMode == CoverNotifView.MODE_MENU)) {
+                if (currentMode == CoverNotifView.MODE_NOTIFS && CoverWallpaper.isAnimated(appCtx)) {
+                    mainHandler.postDelayed(liveRefreshTask, CoverWallpaper.getTickIntervalMs(appCtx));
+                } else if (CoverModules.readBatteryInfo(appCtx).plugged) {
+                    mainHandler.postDelayed(liveRefreshTask, 320L);
+                }
             }
         } catch (Exception e) {
             lastStatus = Lang.tf(appCtx, "menu", "status_disp_err", e.getClass().getSimpleName());

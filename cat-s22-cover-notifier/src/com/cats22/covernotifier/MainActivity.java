@@ -52,6 +52,22 @@ public class MainActivity extends Activity {
     private Button displayCfgBtn;
     private Button keyMapBtn;
     private TextView deviceTipText;
+    private Button wpModeBtn;
+    private Button wpSmoothBtn;
+    private LinearLayout wpCustomControlsBox;
+    private LinearLayout wpAnimBox;
+    private TextView wpStatusText;
+    private static final int REQ_PICK_WALLPAPER = 4041;
+
+    private final Runnable wpPreviewTicker = new Runnable() {
+        @Override
+        public void run() {
+            if (preview != null && (previewMode == 0 || previewMode == 1) && CoverWallpaper.isAnimated(MainActivity.this)) {
+                preview.invalidate();
+                handler.postDelayed(this, CoverWallpaper.getTickIntervalMs(MainActivity.this));
+            }
+        }
+    };
 
     private Button dlPosBtn;
     private Button dlCityBtn;
@@ -61,6 +77,7 @@ public class MainActivity extends Activity {
 
     private final TextView[] tabButtons = new TextView[4];
     private final LinearLayout[] tabPanels = new LinearLayout[4];
+    private LinearLayout stickyPreviewBar;
     private ScrollView contentScroll;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -172,22 +189,13 @@ public class MainActivity extends Activity {
         tabDiv.setBackgroundColor(0xFF153420);
         shell.addView(tabDiv, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
 
-        // 3. SCROLLABLE TAB CONTENT CONTAINER
-        contentScroll = new ScrollView(this);
-        contentScroll.setBackgroundColor(0xFF050907);
+        // 2.5 STICKY LIVE PREVIEW BAR (pinned above scroll on HOME tab so sliders & crop controls update live in view!)
+        stickyPreviewBar = new LinearLayout(this);
+        stickyPreviewBar.setOrientation(LinearLayout.VERTICAL);
+        stickyPreviewBar.setGravity(Gravity.CENTER_HORIZONTAL);
+        stickyPreviewBar.setBackgroundColor(0xFF040806);
+        stickyPreviewBar.setPadding(dp(8), dp(6), dp(8), dp(4));
 
-        LinearLayout container = new LinearLayout(this);
-        container.setOrientation(LinearLayout.VERTICAL);
-        container.setPadding(dp(10), dp(10), dp(10), dp(14));
-
-        // ============================================================
-        // TAB 0: HOME (Preview + 2x2 Quick Grid + Updates + Permissions)
-        // ============================================================
-        LinearLayout tabHome = new LinearLayout(this);
-        tabHome.setOrientation(LinearLayout.VERTICAL);
-        tabHome.setGravity(Gravity.CENTER_HORIZONTAL);
-
-        // Compact CRT preview frame
         LinearLayout frame = new LinearLayout(this);
         frame.setPadding(dp(4), dp(4), dp(4), dp(4));
         GradientDrawable frameBg = new GradientDrawable();
@@ -195,8 +203,8 @@ public class MainActivity extends Activity {
         frameBg.setCornerRadius(dp(8));
         frameBg.setStroke(dp(1), 0xFF33FF66);
         frame.setBackground(frameBg);
-        LinearLayout.LayoutParams frameLp = new LinearLayout.LayoutParams(dp(122), dp(122));
-        frameLp.bottomMargin = dp(4);
+        LinearLayout.LayoutParams frameLp = new LinearLayout.LayoutParams(dp(112), dp(112));
+        frameLp.bottomMargin = dp(2);
 
         preview = new CoverNotifView(this);
         preview.setOnClickListener(new View.OnClickListener() {
@@ -215,17 +223,39 @@ public class MainActivity extends Activity {
         });
         frame.addView(preview, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
-        tabHome.addView(frame, frameLp);
+        stickyPreviewBar.addView(frame, frameLp);
 
         TextView previewHint = new TextView(this);
         previewHint.setText(en ? "Tap screen to cycle preview ↻" : "Dotknij ekraniku, aby zmienić podgląd ↻");
         previewHint.setTextColor(0xFF5D876C);
-        previewHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f);
+        previewHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
         previewHint.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams hintLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        hintLp.bottomMargin = dp(8);
-        tabHome.addView(previewHint, hintLp);
+        stickyPreviewBar.addView(previewHint, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        View prevDiv = new View(this);
+        prevDiv.setBackgroundColor(0xFF153420);
+        LinearLayout.LayoutParams pdLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
+        pdLp.topMargin = dp(4);
+        stickyPreviewBar.addView(prevDiv, pdLp);
+
+        shell.addView(stickyPreviewBar, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        // 3. SCROLLABLE TAB CONTENT CONTAINER
+        contentScroll = new ScrollView(this);
+        contentScroll.setBackgroundColor(0xFF050907);
+
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(dp(10), dp(8), dp(10), dp(14));
+
+        // ============================================================
+        // TAB 0: HOME (2x2 Quick Grid + Wallpaper + Cover Activity + Updates + Permissions)
+        // ============================================================
+        LinearLayout tabHome = new LinearLayout(this);
+        tabHome.setOrientation(LinearLayout.VERTICAL);
+        tabHome.setGravity(Gravity.CENTER_HORIZONTAL);
 
         // 2x2 Quick Controls Grid
         themeBtn = makeGridBtn("", 0xFF102418, 0xFFC8FFD8, 0xFF287340);
@@ -273,6 +303,327 @@ public class MainActivity extends Activity {
             }
         });
         tabHome.addView(makeTwoColRow(previewModeBtn, 1.15f, testBtn, 0.9f), makeRowLp(dp(6)));
+
+        // Custom Cover Wallpaper Card right below Preview so sliders update live while watching!
+        LinearLayout wpCard = makeCard(0xFF0E111A, 0xFF334155);
+        wpCard.addView(makeSectionHeader(Lang.t(this, "main", "wp_header"), 0xFF93C5FD));
+
+        Button wpPickBtn = makeCompactBtn(Lang.t(this, "main", "wp_btn_pick"), 0xFF152538, 0xFF7DD3FC, 0xFF2B6B94);
+        wpPickBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"});
+                    startActivityForResult(i, REQ_PICK_WALLPAPER);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, Lang.t(MainActivity.this, "main", "wp_err_decode"), Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+        Button wpResetBtn = makeCompactBtn(Lang.t(this, "main", "wp_btn_reset"), 0xFF26171A, 0xFFFCA5A5, 0xFF6B2D38);
+        wpResetBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                CoverWallpaper.clear(MainActivity.this);
+                CoverPopupController.onCoverDisplayTurnedOn(MainActivity.this);
+                Toast.makeText(MainActivity.this, Lang.t(MainActivity.this, "main", "wp_reset_ok"), Toast.LENGTH_SHORT).show();
+                refreshUi();
+            }
+        });
+        wpCard.addView(makeTwoColRow(wpPickBtn, 1.25f, wpResetBtn, 0.85f), makeRowLp(dp(4)));
+
+        // Helpful lightweight-file tip
+        TextView wpTipText = new TextView(this);
+        wpTipText.setText(Lang.t(this, "main", "wp_tip_light"));
+        wpTipText.setTextColor(0xFF94A3B8);
+        wpTipText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
+        wpTipText.setPadding(dp(2), 0, dp(2), dp(4));
+        wpCard.addView(wpTipText);
+
+        // Controls shown only when a custom wallpaper is active
+        wpCustomControlsBox = new LinearLayout(this);
+        wpCustomControlsBox.setOrientation(LinearLayout.VERTICAL);
+
+        Button wpRefreshBtn = makeCompactBtn(Lang.t(this, "main", "wp_btn_refresh"), 0xFF0E2217, 0xFF8CFFAA, 0xFF287340);
+        wpRefreshBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                CoverPopupController.onCoverDisplayTurnedOn(MainActivity.this);
+                refreshUi();
+                Toast.makeText(MainActivity.this, Lang.t(MainActivity.this, "main", "wp_refreshed"), Toast.LENGTH_SHORT).show();
+            }
+        });
+        LinearLayout.LayoutParams refLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(30));
+        refLp.bottomMargin = dp(5);
+        wpCustomControlsBox.addView(wpRefreshBtn, refLp);
+
+        final TextView wpOpLbl = new TextView(this);
+        wpOpLbl.setText(Lang.tf(this, "main", "wp_opacity_lbl", AppConfig.getWallpaperOpacityPct(this)));
+        wpOpLbl.setTextColor(0xFFCBD5E1);
+        wpOpLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        wpCustomControlsBox.addView(wpOpLbl);
+
+        android.widget.SeekBar wpOpSeek = new android.widget.SeekBar(this);
+        wpOpSeek.setMax(100);
+        wpOpSeek.setProgress(AppConfig.getWallpaperOpacityPct(this));
+        wpOpSeek.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar sb, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                AppConfig.setWallpaperOpacityPct(MainActivity.this, progress);
+                wpOpLbl.setText(Lang.tf(MainActivity.this, "main", "wp_opacity_lbl", progress));
+                if (preview != null) preview.invalidate();
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar sb) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar sb) {
+                CoverPopupController.onCoverDisplayTurnedOn(MainActivity.this);
+            }
+        });
+        wpCustomControlsBox.addView(wpOpSeek, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        // Slider 1.5: Theme Color Tint Filter (0% = original colors, 100% = full theme tint)
+        final TextView wpTintLbl = new TextView(this);
+        wpTintLbl.setText(Lang.tf(this, "main", "wp_tint_lbl", AppConfig.getWallpaperTintPct(this)));
+        wpTintLbl.setTextColor(0xFFCBD5E1);
+        wpTintLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        wpTintLbl.setPadding(0, dp(3), 0, 0);
+        wpCustomControlsBox.addView(wpTintLbl);
+
+        android.widget.SeekBar wpTintSeek = new android.widget.SeekBar(this);
+        wpTintSeek.setMax(100);
+        wpTintSeek.setProgress(AppConfig.getWallpaperTintPct(this));
+        wpTintSeek.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar sb, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                AppConfig.setWallpaperTintPct(MainActivity.this, progress);
+                wpTintLbl.setText(Lang.tf(MainActivity.this, "main", "wp_tint_lbl", progress));
+                if (preview != null) preview.invalidate();
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar sb) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar sb) {
+                CoverPopupController.onCoverDisplayTurnedOn(MainActivity.this);
+            }
+        });
+        wpCustomControlsBox.addView(wpTintSeek, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        final TextView hudBgLbl = new TextView(this);
+        hudBgLbl.setText(Lang.tf(this, "main", "wp_hud_bg_lbl", AppConfig.getHudBackdropPct(this)));
+        hudBgLbl.setTextColor(0xFFCBD5E1);
+        hudBgLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        hudBgLbl.setPadding(0, dp(3), 0, 0);
+        wpCustomControlsBox.addView(hudBgLbl);
+
+        android.widget.SeekBar hudBgSeek = new android.widget.SeekBar(this);
+        hudBgSeek.setMax(100);
+        hudBgSeek.setProgress(AppConfig.getHudBackdropPct(this));
+        hudBgSeek.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar sb, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                AppConfig.setHudBackdropPct(MainActivity.this, progress);
+                hudBgLbl.setText(Lang.tf(MainActivity.this, "main", "wp_hud_bg_lbl", progress));
+                if (preview != null) preview.invalidate();
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar sb) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar sb) {
+                CoverPopupController.onCoverDisplayTurnedOn(MainActivity.this);
+            }
+        });
+        wpCustomControlsBox.addView(hudBgSeek, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        // Animation-only controls (shown ONLY when an animated GIF/WebM/MP4 is loaded!)
+        wpAnimBox = new LinearLayout(this);
+        wpAnimBox.setOrientation(LinearLayout.VERTICAL);
+        wpAnimBox.setPadding(0, dp(4), 0, 0);
+
+        wpModeBtn = makeCompactBtn("", 0xFF141D29, 0xFFE2E8F0, 0xFF3B4D61);
+        wpModeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean next = !AppConfig.isWallpaperPingPong(MainActivity.this);
+                AppConfig.setWallpaperPingPong(MainActivity.this, next);
+                CoverPopupController.onCoverDisplayTurnedOn(MainActivity.this);
+                refreshUi();
+            }
+        });
+        wpAnimBox.addView(wpModeBtn, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(30)));
+
+        final TextView wpFpsLbl = new TextView(this);
+        wpFpsLbl.setText(Lang.tf(this, "main", "wp_fps_lbl", AppConfig.getWallpaperFps(this)));
+        wpFpsLbl.setTextColor(0xFFCBD5E1);
+        wpFpsLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        wpFpsLbl.setPadding(0, dp(4), 0, 0);
+        wpAnimBox.addView(wpFpsLbl);
+
+        android.widget.SeekBar wpFpsSeek = new android.widget.SeekBar(this);
+        wpFpsSeek.setMax(22); // 0..22 -> 2..24 FPS
+        wpFpsSeek.setProgress(Math.max(0, AppConfig.getWallpaperFps(this) - 2));
+        wpFpsSeek.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar sb, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                int fps = progress + 2;
+                AppConfig.setWallpaperFps(MainActivity.this, fps);
+                wpFpsLbl.setText(Lang.tf(MainActivity.this, "main", "wp_fps_lbl", fps));
+                handler.removeCallbacks(wpPreviewTicker);
+                if ((previewMode == 0 || previewMode == 1) && CoverWallpaper.isAnimated(MainActivity.this)) {
+                    handler.post(wpPreviewTicker);
+                }
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar sb) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar sb) {
+                CoverPopupController.onCoverDisplayTurnedOn(MainActivity.this);
+            }
+        });
+        wpAnimBox.addView(wpFpsSeek, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        wpSmoothBtn = makeCompactBtn("", 0xFF141D29, 0xFFDDD6FE, 0xFF4C3F7A);
+        wpSmoothBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean next = !AppConfig.isWallpaperSmooth(MainActivity.this);
+                AppConfig.setWallpaperSmooth(MainActivity.this, next);
+                CoverPopupController.onCoverDisplayTurnedOn(MainActivity.this);
+                refreshUi();
+            }
+        });
+        LinearLayout.LayoutParams smLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(30));
+        smLp.topMargin = dp(4);
+        wpAnimBox.addView(wpSmoothBtn, smLp);
+        wpCustomControlsBox.addView(wpAnimBox);
+
+        // Collapsible Position & Size panel (Width / Height / Offset X / Offset Y + Center)
+        final LinearLayout wpCropBox = new LinearLayout(this);
+        wpCropBox.setOrientation(LinearLayout.VERTICAL);
+        wpCropBox.setVisibility(View.GONE);
+        wpCropBox.setPadding(0, dp(4), 0, dp(2));
+
+        Button wpCropToggleBtn = makeCompactBtn(Lang.t(this, "main", "wp_crop_toggle"), 0xFF101B26, 0xFF93C5FD, 0xFF284B6E);
+        wpCropToggleBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                wpCropBox.setVisibility(wpCropBox.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+            }
+        });
+        LinearLayout.LayoutParams ctLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(30));
+        ctLp.topMargin = dp(4);
+        wpCustomControlsBox.addView(wpCropToggleBtn, ctLp);
+
+        // Width (25..250%)
+        final TextView wpWLbl = new TextView(this);
+        wpWLbl.setText(Lang.tf(this, "main", "wp_scale_w_lbl", AppConfig.getWallpaperScaleW(this)));
+        wpWLbl.setTextColor(0xFFCBD5E1); wpWLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        wpCropBox.addView(wpWLbl);
+        final android.widget.SeekBar wpWSeek = new android.widget.SeekBar(this);
+        wpWSeek.setMax(225); // +25 -> 25..250%
+        wpWSeek.setProgress(AppConfig.getWallpaperScaleW(this) - 25);
+        wpWSeek.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(android.widget.SeekBar sb, int p, boolean u) {
+                if (!u) return;
+                int v = p + 25;
+                AppConfig.setWallpaperScaleW(MainActivity.this, v);
+                wpWLbl.setText(Lang.tf(MainActivity.this, "main", "wp_scale_w_lbl", v));
+                if (preview != null) preview.invalidate();
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar sb) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar sb) { CoverPopupController.onCoverDisplayTurnedOn(MainActivity.this); }
+        });
+        wpCropBox.addView(wpWSeek);
+
+        // Height (25..250%)
+        final TextView wpHLbl = new TextView(this);
+        wpHLbl.setText(Lang.tf(this, "main", "wp_scale_h_lbl", AppConfig.getWallpaperScaleH(this)));
+        wpHLbl.setTextColor(0xFFCBD5E1); wpHLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        wpCropBox.addView(wpHLbl);
+        final android.widget.SeekBar wpHSeek = new android.widget.SeekBar(this);
+        wpHSeek.setMax(225);
+        wpHSeek.setProgress(AppConfig.getWallpaperScaleH(this) - 25);
+        wpHSeek.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(android.widget.SeekBar sb, int p, boolean u) {
+                if (!u) return;
+                int v = p + 25;
+                AppConfig.setWallpaperScaleH(MainActivity.this, v);
+                wpHLbl.setText(Lang.tf(MainActivity.this, "main", "wp_scale_h_lbl", v));
+                if (preview != null) preview.invalidate();
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar sb) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar sb) { CoverPopupController.onCoverDisplayTurnedOn(MainActivity.this); }
+        });
+        wpCropBox.addView(wpHSeek);
+
+        // Offset X (-64..+64)
+        final TextView wpXLbl = new TextView(this);
+        wpXLbl.setText(Lang.tf(this, "main", "wp_off_x_lbl", AppConfig.getWallpaperOffsetX(this)));
+        wpXLbl.setTextColor(0xFFCBD5E1); wpXLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        wpCropBox.addView(wpXLbl);
+        final android.widget.SeekBar wpXSeek = new android.widget.SeekBar(this);
+        wpXSeek.setMax(128);
+        wpXSeek.setProgress(AppConfig.getWallpaperOffsetX(this) + 64);
+        wpXSeek.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(android.widget.SeekBar sb, int p, boolean u) {
+                if (!u) return;
+                int v = p - 64;
+                AppConfig.setWallpaperOffsetX(MainActivity.this, v);
+                wpXLbl.setText(Lang.tf(MainActivity.this, "main", "wp_off_x_lbl", v));
+                if (preview != null) preview.invalidate();
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar sb) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar sb) { CoverPopupController.onCoverDisplayTurnedOn(MainActivity.this); }
+        });
+        wpCropBox.addView(wpXSeek);
+
+        // Offset Y (-64..+64)
+        final TextView wpYLbl = new TextView(this);
+        wpYLbl.setText(Lang.tf(this, "main", "wp_off_y_lbl", AppConfig.getWallpaperOffsetY(this)));
+        wpYLbl.setTextColor(0xFFCBD5E1); wpYLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        wpCropBox.addView(wpYLbl);
+        final android.widget.SeekBar wpYSeek = new android.widget.SeekBar(this);
+        wpYSeek.setMax(128);
+        wpYSeek.setProgress(AppConfig.getWallpaperOffsetY(this) + 64);
+        wpYSeek.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(android.widget.SeekBar sb, int p, boolean u) {
+                if (!u) return;
+                int v = p - 64;
+                AppConfig.setWallpaperOffsetY(MainActivity.this, v);
+                wpYLbl.setText(Lang.tf(MainActivity.this, "main", "wp_off_y_lbl", v));
+                if (preview != null) preview.invalidate();
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar sb) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar sb) { CoverPopupController.onCoverDisplayTurnedOn(MainActivity.this); }
+        });
+        wpCropBox.addView(wpYSeek);
+
+        Button wpCenterBtn = makeCompactBtn(Lang.t(this, "main", "wp_btn_center"), 0xFF14241A, 0xFF8CFFAA, 0xFF287340);
+        wpCenterBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                AppConfig.resetWallpaperTransform(MainActivity.this);
+                wpWSeek.setProgress(75); wpHSeek.setProgress(75);
+                wpXSeek.setProgress(64); wpYSeek.setProgress(64);
+                wpWLbl.setText(Lang.tf(MainActivity.this, "main", "wp_scale_w_lbl", 100));
+                wpHLbl.setText(Lang.tf(MainActivity.this, "main", "wp_scale_h_lbl", 100));
+                wpXLbl.setText(Lang.tf(MainActivity.this, "main", "wp_off_x_lbl", 0));
+                wpYLbl.setText(Lang.tf(MainActivity.this, "main", "wp_off_y_lbl", 0));
+                if (preview != null) preview.invalidate();
+                CoverPopupController.onCoverDisplayTurnedOn(MainActivity.this);
+            }
+        });
+        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(28));
+        cLp.topMargin = dp(4);
+        wpCropBox.addView(wpCenterBtn, cLp);
+        wpCustomControlsBox.addView(wpCropBox);
+        wpCard.addView(wpCustomControlsBox);
+
+        wpStatusText = new TextView(this);
+        wpStatusText.setTextColor(0xFF94A3B8);
+        wpStatusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f);
+        wpStatusText.setPadding(dp(2), dp(4), dp(2), 0);
+        wpCard.addView(wpStatusText);
+        tabHome.addView(wpCard, makeCardLp());
 
         LinearLayout fullCard = makeCard(0xFF0A141D, 0xFF1E4D6B);
         Button fullCoverBtn = makeGridBtn(Lang.t(this, "main", "btn_open_fullscreen"), 0xFF10202C, 0xFF7DD3FC, 0xFF2B6B94);
@@ -762,6 +1113,9 @@ public class MainActivity extends Activity {
     private void selectTab(int idx) {
         if (idx < 0 || idx >= 4) idx = 0;
         activeTab = idx;
+        if (stickyPreviewBar != null) {
+            stickyPreviewBar.setVisibility(idx == 0 ? View.VISIBLE : View.GONE);
+        }
         for (int i = 0; i < 4; i++) {
             boolean sel = (i == idx);
             if (tabPanels[i] != null) {
@@ -782,6 +1136,10 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshUi();
+        handler.removeCallbacks(wpPreviewTicker);
+        if ((previewMode == 0 || previewMode == 1) && CoverWallpaper.isAnimated(this)) {
+            handler.postDelayed(wpPreviewTicker, CoverWallpaper.getTickIntervalMs(this));
+        }
         OfflineVectorMap.ensureLoadedAsync(this, new Runnable() {
             @Override
             public void run() {
@@ -790,6 +1148,35 @@ public class MainActivity extends Activity {
                 });
             }
         });
+    }
+
+    @Override
+    protected void onPause() {
+        handler.removeCallbacks(wpPreviewTicker);
+        super.onPause();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_PICK_WALLPAPER && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            Uri uri = data.getData();
+            if (wpStatusText != null) wpStatusText.setText(Lang.t(this, "main", "wp_importing"));
+            Toast.makeText(this, Lang.t(this, "main", "wp_importing"), Toast.LENGTH_SHORT).show();
+            CoverWallpaper.importFromUriAsync(this, uri, new CoverWallpaper.ImportCallback() {
+                @Override
+                public void onDone(final boolean ok, final String summary) {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(MainActivity.this, summary, Toast.LENGTH_SHORT).show();
+                            if (ok) previewMode = 1;
+                            refreshUi();
+                        }
+                    });
+                }
+            });
+        }
     }
 
     private void showCityDownloadDialog() {
@@ -1248,6 +1635,37 @@ public class MainActivity extends Activity {
         }
         if (deviceTipText != null) {
             deviceTipText.setText("💡 " + prof.getTip(this));
+        }
+        boolean hasWp = CoverWallpaper.hasWallpaper(this);
+        boolean animWp = CoverWallpaper.isAnimated(this);
+        if (wpCustomControlsBox != null) {
+            wpCustomControlsBox.setVisibility(hasWp ? View.VISIBLE : View.GONE);
+        }
+        if (wpAnimBox != null) {
+            wpAnimBox.setVisibility(animWp ? View.VISIBLE : View.GONE);
+        }
+        if (wpModeBtn != null) {
+            boolean pp = AppConfig.isWallpaperPingPong(this);
+            wpModeBtn.setText(Lang.t(this, "main", pp ? "wp_mode_pingpong" : "wp_mode_loop"));
+        }
+        if (wpSmoothBtn != null) {
+            boolean sm = AppConfig.isWallpaperSmooth(this);
+            wpSmoothBtn.setText(Lang.t(this, "main", sm ? "wp_smooth_on" : "wp_smooth_off"));
+        }
+        if (wpStatusText != null) {
+            if (!CoverWallpaper.hasWallpaper(this)) {
+                wpStatusText.setText(Lang.t(this, "main", "wp_status_default"));
+            } else if (CoverWallpaper.isAnimated(this)) {
+                wpStatusText.setText(Lang.tf(this, "main", "wp_status_anim",
+                        CoverWallpaper.getFrameCount(this),
+                        AppConfig.isWallpaperPingPong(this) ? "PING-PONG" : "LOOP"));
+            } else {
+                wpStatusText.setText(Lang.t(this, "main", "wp_status_static"));
+            }
+        }
+        handler.removeCallbacks(wpPreviewTicker);
+        if ((previewMode == 0 || previewMode == 1) && CoverWallpaper.isAnimated(this)) {
+            handler.postDelayed(wpPreviewTicker, CoverWallpaper.getTickIntervalMs(this));
         }
 
         BatteryManager bm = (BatteryManager) getSystemService(BATTERY_SERVICE);
@@ -1875,8 +2293,12 @@ public class MainActivity extends Activity {
                 : (cm == 2 ? (en ? "2-BTN (Vol+ / Vol− only)" : "2-PRZYCISKI (tylko Vol+ / Vol−)")
                         : (en ? "3-BTN (Vol± + Action)" : "3-PRZYCISKI (Vol± + Akcja)"));
 
+        boolean volFb = AppConfig.isVolumeBroadcastMode(this);
+        String volFbLbl = Lang.tf(this, "main", "vol_fb_label", volFb ? "ON" : "OFF");
+
         String[] items = new String[]{
                 (en ? "★ Mode: " : "★ Tryb: ") + cmLbl + " ↻",
+                volFbLbl,
                 (en ? "1. Action / OK / Menu:  " : "1. Akcja / OK / Menu:  ") + aLbl,
                 (en ? "2. Up / Prev / Vol+:   " : "2. Góra / Poprz.:      ") + uLbl,
                 (en ? "3. Down / Next / Vol−: " : "3. Dół / Następny:     ") + dLbl,
@@ -1897,15 +2319,24 @@ public class MainActivity extends Activity {
                             AppConfig.setControlMode(MainActivity.this, next);
                             refreshUi();
                             showButtonMappingDialog();
-                        } else if (which == 4) {
+                        } else if (which == 1) {
+                            boolean next = !AppConfig.isVolumeBroadcastMode(MainActivity.this);
+                            AppConfig.setVolumeBroadcastMode(MainActivity.this, next);
+                            Toast.makeText(MainActivity.this,
+                                    Lang.t(MainActivity.this, "main", next ? "vol_fb_toast_on" : "vol_fb_toast_off"),
+                                    Toast.LENGTH_LONG).show();
+                            refreshUi();
+                            showButtonMappingDialog();
+                        } else if (which == 5) {
                             AppConfig.resetMappedKeys(MainActivity.this);
                             AppConfig.setControlMode(MainActivity.this, 0);
+                            AppConfig.setVolumeBroadcastMode(MainActivity.this, false);
                             Toast.makeText(MainActivity.this,
                                     en ? "Button mappings reset!" : "Przywrócono domyślne przyciski!",
                                     Toast.LENGTH_SHORT).show();
                             refreshUi();
                         } else {
-                            startKeyCaptureDialog(which - 1);
+                            startKeyCaptureDialog(which - 2);
                         }
                     }
                 })

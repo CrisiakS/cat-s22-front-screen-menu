@@ -106,6 +106,7 @@ public class CoverNotifListener extends NotificationListenerService {
             registerReceiver(pttReceiver, f);
         } catch (Exception ignored) {
         }
+        CoverVolumeFallback.register(this);
         // If lid is already closed when service starts, attach silently right away
         if (AppConfig.isEnabled(this) && CoverPopupController.isLidClosed(this)) {
             CoverPopupController.attachSilentForClosedLid(this);
@@ -118,6 +119,7 @@ public class CoverNotifListener extends NotificationListenerService {
             try { displayManager.unregisterDisplayListener(displayListener); } catch (Exception ignored) {}
         }
         try { unregisterReceiver(pttReceiver); } catch (Exception ignored) {}
+        CoverVolumeFallback.unregister(this);
         instance = null;
         isConnected = false;
         CoverPopupController.fullDismiss();

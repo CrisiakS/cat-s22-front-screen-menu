@@ -2,6 +2,15 @@
 
 All notable changes to **Cat S22 Front-Screen Menu** are documented in this file.
 
+## [v4.9.3] — Custom Animated Cover Wallpapers (JPG/GIF/WebM/MP4) & ALT MIVE 2 Volume-Broadcast Controls
+- **Custom Theme Backgrounds (`CoverWallpaper` — JPG / PNG / WebP / GIF / WebM / MP4):** Replace the background behind any of the 9 themes (including replacing the Manhattan skyline in Escape '97 while keeping the full USPF-97 HUD!) on both the idle clock and notifications, with 1-click **Reset to Default**.
+- **Full Live Wallpaper Studio (Sticky Home Preview):** Pinned the live cover preview to the top of the `HOME` tab so every tweak updates in real time:
+  - **Background Opacity (`0–100%`)**, **Theme Color Filter (`0–100%`)**, and **Clock & HUD Backdrop (`0–100%`)** sliders.
+  - **Position & Size (`Width`, `Height`, `Offset X`, `Offset Y` + Center reset)** preserving original aspect ratio.
+  - **Animation Controls** *(shown automatically for GIF / WebM / MP4)*: **Loop vs Ping-Pong**, **2–24 FPS** speed slider, and **Smooth Crossfade vs Crisp Pixel Step**.
+- **Experimental Volume-Broadcast Control Fallback (`CoverVolumeFallback` — for ALT MIVE Style Folder 2 & locked-key ROMs):** Opt-in toggle under **DEVICE → Buttons** that listens to system volume broadcasts when the flip is closed (`1× Vol±` = scroll, `2× Vol+` = OK/Shutter, `2× Vol−` = Menu/Back). Smart music-friendly: while music is playing on the idle clock, normal `Vol+`/`Vol−` still adjusts music volume, and a quick `Vol+ → Vol−` combo opens Menu control!
+- **Automatic Log Cleanup on Upgrade:** `CoverLogger` now resets old diagnostic logs automatically when updating to a new version so exported `.txt` reports stay small and clean.
+
 ## [v4.9.2] — Standalone Fullscreen Cover Activity, Telstra T-Flip 5G Profile & Complete Per-App `.lang` Localization
 - **Standalone Fullscreen `CoverScreenActivity` (No-Overlay Mode + ADB `--display` Support):** Launch the full interactive cover UI as a regular Android Activity — directly from the Home tab (**On This Screen** for testing/preview, or **On Cover Disp** to push it straight to the external display via `ActivityOptions.setLaunchDisplayId()` without needing ADB!), via `adb shell am start --display 1 -n com.cats22.covernotifier/.CoverScreenActivity`, or automatically as a **Tier 5 fallback** if a ROM blocks all overlay tiers. Supports both hardware buttons and touch zones (top/bottom = scroll, center = OK, hold center = Menu).
 - **Telstra T-Flip 5G (ZTE Z2338T) Device Profile:** Added built-in `128×160` 2-Button profile with auto-detection for `Z2338T` / `T-Flip` / `Telstra`.

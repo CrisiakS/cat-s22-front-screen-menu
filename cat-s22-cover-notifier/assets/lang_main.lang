@@ -38,3 +38,40 @@ about_header=O APLIKACJI|ABOUT
 about_body=Stworzone przez CrisiakS — osobisty, w 100% darmowy projekt open-source dla klapkowców z Androidem (mniej screentime, obsługa bez otwierania klapki).|Made by CrisiakS — a free, open-source personal project for Android flip phones (less screen time, use your phone without flipping it open).
 about_btn_github=↗ GITHUB REPO|↗ GITHUB REPO
 about_btn_issue=🐛 ZGŁOŚ BŁĄD|🐛 REPORT BUG
+
+wp_header=TŁO MOTYWU (JPG / GIF / WebM / MP4)|THEME BACKGROUND (JPG / GIF / WebM / MP4)
+wp_btn_pick=🖼 ZASTĄP TŁO|🖼 REPLACE BG
+wp_btn_refresh=↻ ODŚWIEŻ|↻ REFRESH
+wp_btn_reset=↺ DOMYŚLNA|↺ DEFAULT
+wp_refreshed=Odświeżono tło na ekraniku!|Cover background refreshed!
+wp_mode_loop=↻ PĘTLA: ZWYKŁA|↻ MODE: LOOP
+wp_mode_pingpong=⇄ PĘTLA: PING-PONG|⇄ MODE: PING-PONG
+wp_status_default=Domyślna tapeta wybranego motywu.|Using default theme background.
+wp_status_static=Własne zdjęcie aktywne na zegarze.|Custom photo active on idle clock.
+wp_status_anim=Animacja (%d kl.) · %s|Animated (%d frames) · %s
+wp_importing=Przetwarzam plik na klatki...|Processing media frames...
+wp_saved_static=Ustawiono własną tapetę!|Custom wallpaper set!
+wp_saved_anim=Zapisano %s (%d klatek)!|Saved %s (%d frames)!
+wp_err_decode=Nie udało się odczytać pliku (użyj JPG/PNG/GIF/MP4/WebM).|Could not decode file (use JPG/PNG/GIF/MP4/WebM).
+wp_reset_ok=Przywrócono domyślną tapetę motywu.|Restored default theme background.
+vol_fb_label=★ Tryb głośności (MIVE 2 / zablok. klawisze): %s|★ Volume Fallback (MIVE 2 / locked keys): %s
+vol_fb_toast_on=Włączono! Gdy klapka zamknięta: 1×=przewiń, 2×Vol+=OK, 2×Vol−=Menu (z muzyką: Vol+→Vol− = Menu).|Enabled! While closed: 1×=scroll, 2×Vol+=OK, 2×Vol−=Menu (during music: Vol+→Vol− = Menu).
+vol_fb_toast_off=Wyłączono tryb awaryjny głośności.|Volume fallback disabled.
+
+wp_opacity_lbl=Widoczność tła: %d%%|Background opacity: %d%%
+wp_hud_bg_lbl=Tło pod zegarem / tekstem: %d%%|Clock & HUD backdrop: %d%%
+
+wp_fps_lbl=Prędkość animacji: %d FPS|Animation speed: %d FPS
+wp_smooth_on=✨ PŁYNNOŚĆ: PŁYNNE (CROSSFADE)|✨ SMOOTH: BLENDED (CROSSFADE)
+wp_smooth_off=▣ PŁYNNOŚĆ: OSTRE (PIKSELE)|▣ SMOOTH: CRISP (PIXEL STEP)
+
+wp_crop_toggle=⊞ KADROWANIE (SZER / WYS / X / Y) ▾|⊞ POSITION & SIZE (W / H / X / Y) ▾
+wp_scale_w_lbl=Szerokość: %d%%|Width: %d%%
+wp_scale_h_lbl=Wysokość: %d%%|Height: %d%%
+wp_off_x_lbl=Przesunięcie X: %+d|Offset X: %+d
+wp_off_y_lbl=Przesunięcie Y: %+d|Offset Y: %+d
+wp_btn_center=◎ WYŚRODKUJ (100%% · 0,0)|◎ CENTER & RESET (100%% · 0,0)
+
+wp_tint_lbl=Filtr koloru motywu: %d%%|Theme color filter: %d%%
+
+wp_tip_light=💡 Wskazówka: używaj lekkich plików (krótkie GIF/MP4/WebM do 3–4 s), żeby telefon nie mulił i oszczędzał baterię.|💡 Tip: keep files lightweight (short 3–4s GIF/MP4/WebM) so your phone stays snappy and saves battery.

@@ -539,6 +539,106 @@ public class CoverNotifView extends View {
         canvas.restore();
     }
 
+    private boolean drawThemeWallpaperBg(Canvas c, int fallbackBg, boolean lightTheme) {
+        CoverWallpaper.FrameBlend fb = CoverWallpaper.getCurrentFrameBlend(getContext());
+        if (fb != null && fb.curr != null && !fb.curr.isRecycled()) {
+            // User-adjustable theme color tint filter (0% = original full colors, 100% = full theme filter!)
+            int tintPct = AppConfig.getWallpaperTintPct(getContext());
+            android.graphics.ColorMatrixColorFilter cf = null;
+            if (tintPct > 0) {
+                float k = tintPct / 100f;
+                android.graphics.ColorMatrix target = new android.graphics.ColorMatrix();
+                if (theme == AppConfig.THEME_ESCAPE97) {
+                    target.setSaturation(1f - 0.72f * k);
+                    target.postConcat(new android.graphics.ColorMatrix(new float[]{
+                            1f - 0.45f * k, 0, 0, 0, 0,
+                            0, 1f - 0.05f * k, 0, 0, 6f * k,
+                            0, 0, 1f - 0.42f * k, 0, 0,
+                            0, 0, 0, 1, 0
+                    }));
+                } else if (theme == AppConfig.THEME_PAGER) {
+                    target.setSaturation(1f - 0.75f * k);
+                    target.postConcat(new android.graphics.ColorMatrix(new float[]{
+                            1f, 0, 0, 0, 6f * k,
+                            0, 1f - 0.28f * k, 0, 0, 0,
+                            0, 0, 1f - 0.75f * k, 0, 0,
+                            0, 0, 0, 1, 0
+                    }));
+                } else if (theme == AppConfig.THEME_KEITAI) {
+                    target.setSaturation(1f - 0.55f * k);
+                    target.postConcat(new android.graphics.ColorMatrix(new float[]{
+                            1f - 0.42f * k, 0, 0, 0, 0,
+                            0, 1f - 0.12f * k, 0, 0, 4f * k,
+                            0, 0, 1f, 0, 6f * k,
+                            0, 0, 0, 1, 0
+                    }));
+                } else if (lightTheme) {
+                    target.setSaturation(1f - 0.70f * k);
+                } else {
+                    target.setSaturation(1f - 0.65f * k);
+                }
+                cf = new android.graphics.ColorMatrixColorFilter(target);
+            }
+
+            // Fill theme background first (visible if user scales/moves wallpaper smaller than 128x128)
+            p.setColor(fallbackBg);
+            c.drawRect(0, 0, 128, 128, p);
+
+            // Compute custom W/H scale & X/Y position preserving source aspect at 100%x100%
+            int fw = Math.max(1, fb.curr.getWidth());
+            int fh = Math.max(1, fb.curr.getHeight());
+            float baseScale = 128f / (float) Math.min(fw, fh); // cover-fit at 100%
+            float drawW = fw * baseScale * (AppConfig.getWallpaperScaleW(getContext()) / 100f);
+            float drawH = fh * baseScale * (AppConfig.getWallpaperScaleH(getContext()) / 100f);
+            float cx = 64f + AppConfig.getWallpaperOffsetX(getContext());
+            float cy = 64f + AppConfig.getWallpaperOffsetY(getContext());
+            RectF dstRect = new RectF(cx - drawW * 0.5f, cy - drawH * 0.5f, cx + drawW * 0.5f, cy + drawH * 0.5f);
+
+            boolean smooth = AppConfig.isWallpaperSmooth(getContext());
+            bmpP.setFilterBitmap(smooth);
+            bmpP.setColorFilter(cf);
+            bmpP.setAlpha(255);
+            c.drawBitmap(fb.curr, new Rect(0, 0, fw, fh), dstRect, bmpP);
+            if (smooth && fb.next != null && !fb.next.isRecycled() && fb.frac > 0.02f) {
+                bmpP.setAlpha(Math.max(0, Math.min(255, Math.round(fb.frac * 255f))));
+                c.drawBitmap(fb.next, new Rect(0, 0, fb.next.getWidth(), fb.next.getHeight()), dstRect, bmpP);
+                bmpP.setAlpha(255);
+            }
+            bmpP.setColorFilter(null);
+            bmpP.setFilterBitmap(true);
+
+            // User-adjustable wallpaper opacity (100% = full brightness, 0% = hidden behind theme bg)
+            int wpOpacity = AppConfig.getWallpaperOpacityPct(getContext());
+            int dimAlpha = Math.round(((100 - wpOpacity) / 100f) * 245f);
+            if (dimAlpha > 0) {
+                p.setColor((dimAlpha << 24) | (fallbackBg & 0x00FFFFFF));
+                c.drawRect(0, 0, 128, 128, p);
+            }
+
+            // User-adjustable dark (or light-LCD) backdrop behind clock, header & notification text!
+            int hudPct = AppConfig.getHudBackdropPct(getContext());
+            if (hudPct > 0) {
+                int hudAlpha = Math.round((hudPct / 100f) * 235f);
+                int plateRgb = lightTheme ? (fallbackBg & 0x00FFFFFF) : 0x000000;
+                p.setColor((hudAlpha << 24) | plateRgb);
+                // Top HUD bar backdrop
+                c.drawRect(0, 0, 128, 16, p);
+                if (emptyMode) {
+                    // Clean rounded pill behind main clock + bottom date/weather bar
+                    c.drawRoundRect(new RectF(6, 21, 122, 70), 5f, 5f, p);
+                    c.drawRect(0, 108, 128, 128, p);
+                } else {
+                    // Clean card backdrop behind notification sender & message
+                    c.drawRoundRect(new RectF(3, 18, 125, 114), 4f, 4f, p);
+                }
+            }
+            return true;
+        }
+        p.setColor(fallbackBg);
+        c.drawRect(0, 0, 128, 128, p);
+        return false;
+    }
+
     private void drawDustSnapFrame(Canvas c) {
         int bg = getThemeBgColor();
         // 1. Top bar (0..17) stays 100% crisp and untouched
@@ -1642,9 +1742,11 @@ public class CoverNotifView extends View {
     // =========================================================================
     private void renderNokia(Canvas c) {
         final int BG = 0xFF98B57C, BG2 = 0xFF8AA86E, INK = 0xFF162412;
-        p.setColor(BG); c.drawRect(0, 0, 128, 128, p);
-        p.setColor(BG2);
-        for (int y = 0; y < 128; y += 2) c.drawRect(0, y, 128, y + 1, p);
+        boolean hasWp = drawThemeWallpaperBg(c, BG, true);
+        if (!hasWp) {
+            p.setColor(BG2);
+            for (int y = 0; y < 128; y += 2) c.drawRect(0, y, 128, y + 1, p);
+        }
 
         // Top bar
         p.setColor(INK);
@@ -1697,7 +1799,7 @@ public class CoverNotifView extends View {
     // =========================================================================
     private void renderCasio(Canvas c) {
         final int LCD = 0xFFC5CBBD, GHOST = 0xFFB3BAAB, INK = 0xFF1A1E1A, BLUE = 0xFF1D3C78, RED = 0xFFB91C1C;
-        p.setColor(LCD); c.drawRect(0, 0, 128, 128, p);
+        drawThemeWallpaperBg(c, LCD, true);
         strokeP.setColor(BLUE); strokeP.setStrokeWidth(1f);
         c.drawRect(2, 2, 125, 125, strokeP);
 
@@ -1757,8 +1859,8 @@ public class CoverNotifView extends View {
     // =========================================================================
     private void renderMac84(Canvas c) {
         final int WHITE = 0xFFF3F3F0, BLACK = 0xFF111111;
-        p.setColor(WHITE); c.drawRect(0, 0, 128, 128, p);
-        drawDitherRect(c, 0, 15, 128, 113, BLACK);
+        boolean hasWp = drawThemeWallpaperBg(c, WHITE, true);
+        if (!hasWp) drawDitherRect(c, 0, 15, 128, 113, BLACK);
 
         // Classic Mac menu bar
         p.setColor(WHITE); c.drawRect(0, 0, 128, 15, p);
@@ -1823,7 +1925,7 @@ public class CoverNotifView extends View {
     // =========================================================================
     private void renderNothing(Canvas c) {
         final int BG = 0xFF000000, FG = 0xFFFFFFFF, MUTED = 0xFF737373, RED = 0xFFFF2D20;
-        p.setColor(BG); c.drawRect(0, 0, 128, 128, p);
+        drawThemeWallpaperBg(c, BG, false);
 
         p.setColor(emptyMode ? MUTED : RED);
         c.drawCircle(8, 9, 3, p);
@@ -1874,7 +1976,7 @@ public class CoverNotifView extends View {
     // =========================================================================
     private void renderPager(Canvas c) {
         final int BG = 0xFF080500, AMB = 0xFFFF9F1C, BRIGHT = 0xFFFFD166, DIM = 0xFF6E4106;
-        p.setColor(BG); c.drawRect(0, 0, 128, 128, p);
+        drawThemeWallpaperBg(c, BG, false);
 
         monoP.setColor(AMB); monoP.setFakeBoldText(true); monoP.setTextSize(10f);
         monoP.setTextAlign(Paint.Align.LEFT); c.drawText(timeFmt.format(new Date()), 5, 12, monoP);
@@ -1919,7 +2021,7 @@ public class CoverNotifView extends View {
     // =========================================================================
     private void renderPlaydate(Canvas c) {
         final int PAPER = 0xFFE5E1D4, INK = 0xFF161614;
-        p.setColor(PAPER); c.drawRect(0, 0, 128, 128, p);
+        drawThemeWallpaperBg(c, PAPER, true);
 
         monoP.setColor(INK); monoP.setFakeBoldText(true); monoP.setTextSize(10f);
         monoP.setTextAlign(Paint.Align.LEFT); c.drawText(timeFmt.format(new Date()), 5, 11, monoP);
@@ -1966,7 +2068,7 @@ public class CoverNotifView extends View {
     // =========================================================================
     private void renderLeica(Canvas c) {
         final int BG = 0xFF000000, IVORY = 0xFFF5F0E6, MUTED = 0xFF78736A, BRASS = 0xFFD4A359;
-        p.setColor(BG); c.drawRect(0, 0, 128, 128, p);
+        drawThemeWallpaperBg(c, BG, false);
 
         tp.setTypeface(Typeface.SERIF); tp.setFakeBoldText(false); tp.setTextSize(10f); tp.setColor(MUTED);
         tp.setTextAlign(Paint.Align.LEFT); c.drawText(timeFmt.format(new Date()), 8, 13, tp);
@@ -2005,7 +2107,7 @@ public class CoverNotifView extends View {
     // =========================================================================
     private void renderKeitai(Canvas c) {
         final int BG = 0xFF000408, CYAN = 0xFF38E8FF, DIM = 0xFF0D4A57, PINK = 0xFFFF4D94;
-        p.setColor(BG); c.drawRect(0, 0, 128, 128, p);
+        drawThemeWallpaperBg(c, BG, false);
 
         // Keitai antenna + bars
         p.setColor(CYAN);
@@ -2065,9 +2167,11 @@ public class CoverNotifView extends View {
     private void renderEscape97(Canvas c) {
         final int BG = 0xFF000502, SCAN = 0xFF05180B, GREEN = 0xFF33FF66,
                 BRIGHT = 0xFFB8FFCC, DIM = 0xFF0E5A27, RED = 0xFFFF2A2A, GHOST_RED = 0xFF280606;
-        p.setColor(BG); c.drawRect(0, 0, 128, 128, p);
-        p.setColor(SCAN);
-        for (int y = 0; y < 128; y += 2) c.drawRect(0, y, 128, y + 1, p);
+        boolean hasWp = drawThemeWallpaperBg(c, BG, false);
+        if (!hasWp) {
+            p.setColor(SCAN);
+            for (int y = 0; y < 128; y += 2) c.drawRect(0, y, 128, y + 1, p);
+        }
 
         // Top tactical CRT header with unmistakable Sound Profile badge (DZWONEK / WIBRACJE / CICHY)
         monoP.setFakeBoldText(true); monoP.setTextSize(8.5f);
@@ -2127,23 +2231,31 @@ public class CoverNotifView extends View {
             draw7Seg(c, now.charAt(3), 73, 30, 17, 30, 3, RED, GHOST_RED);
             draw7Seg(c, now.charAt(4), 94, 30, 17, 30, 3, RED, GHOST_RED);
 
-            // Wireframe Manhattan '97 skyline silhouette (glowing phosphor green!)
-            strokeP.setColor(GREEN); strokeP.setStrokeWidth(1f);
-            int baseY = 104;
-            int[][] bldgs = {
-                    {8, 92, 16, baseY}, {18, 86, 28, baseY}, {30, 94, 39, baseY},
-                    {43, 74, 53, baseY}, {56, 74, 66, baseY}, // Iconic Twin Towers silhouette
-                    {70, 88, 82, baseY}, {84, 80, 93, baseY}, {95, 91, 106, baseY}, {108, 85, 118, baseY}
-            };
-            for (int[] b : bldgs) {
-                p.setColor(0xFF062210);
-                c.drawRect(b[0], b[1], b[2], b[3], p);
-                c.drawRect(b[0], b[1], b[2], b[3], strokeP);
+            // Wireframe Manhattan '97 skyline silhouette (replaced by user's custom wallpaper/GIF/video when set!)
+            if (!hasWp) {
+                strokeP.setColor(GREEN); strokeP.setStrokeWidth(1f);
+                int baseY = 104;
+                int[][] bldgs = {
+                        {8, 92, 16, baseY}, {18, 86, 28, baseY}, {30, 94, 39, baseY},
+                        {43, 74, 53, baseY}, {56, 74, 66, baseY}, // Iconic Twin Towers silhouette
+                        {70, 88, 82, baseY}, {84, 80, 93, baseY}, {95, 91, 106, baseY}, {108, 85, 118, baseY}
+                };
+                for (int[] b : bldgs) {
+                    p.setColor(0xFF062210);
+                    c.drawRect(b[0], b[1], b[2], b[3], p);
+                    c.drawRect(b[0], b[1], b[2], b[3], strokeP);
+                }
+                // Twin tower spire + horizon vector line
+                p.setColor(GREEN);
+                c.drawRect(47, 69, 49, 74, p);
+                c.drawRect(4, baseY, 124, baseY + 1, p);
+                // Perspective grid lines beneath horizon
+                strokeP.setColor(DIM);
+                c.drawLine(64, baseY, 12, 127, strokeP);
+                c.drawLine(64, baseY, 44, 127, strokeP);
+                c.drawLine(64, baseY, 84, 127, strokeP);
+                c.drawLine(64, baseY, 116, 127, strokeP);
             }
-            // Twin tower spire + horizon vector line
-            p.setColor(GREEN);
-            c.drawRect(47, 69, 49, 74, p);
-            c.drawRect(4, baseY, 124, baseY + 1, p);
 
             // Conditional Alarm Bell icon + time ONLY when Alarm is armed (hidden when OFF!)
             if (CoverAlarm.enabled) {
@@ -2152,12 +2264,6 @@ public class CoverNotifView extends View {
                 monoP.setTextAlign(Paint.Align.LEFT);
                 c.drawText(CoverAlarm.getTimeString(), 84, 77.5f, monoP);
             }
-            // Perspective grid lines beneath horizon
-            strokeP.setColor(DIM);
-            c.drawLine(64, baseY, 12, 127, strokeP);
-            c.drawLine(64, baseY, 44, 127, strokeP);
-            c.drawLine(64, baseY, 84, 127, strokeP);
-            c.drawLine(64, baseY, 116, 127, strokeP);
 
             if (CoverWeather.hasData) {
                 int wt = CoverWeather.getCurrentIconType();

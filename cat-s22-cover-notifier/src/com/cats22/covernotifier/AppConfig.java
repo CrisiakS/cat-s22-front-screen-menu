@@ -26,6 +26,17 @@ public class AppConfig {
     private static final String KEY_MAP_UP_SCAN = "map_up_scan";
     private static final String KEY_MAP_DOWN_CODE = "map_down_code";
     private static final String KEY_MAP_DOWN_SCAN = "map_down_scan";
+    private static final String KEY_VOL_BROADCAST_MODE = "vol_broadcast_mode";
+    private static final String KEY_WALLPAPER_PINGPONG = "wallpaper_pingpong";
+    private static final String KEY_WALLPAPER_OPACITY = "wallpaper_opacity_pct";
+    private static final String KEY_HUD_BACKDROP = "wallpaper_hud_backdrop_pct";
+    private static final String KEY_WALLPAPER_FPS = "wallpaper_fps";
+    private static final String KEY_WALLPAPER_SMOOTH = "wallpaper_smooth";
+    private static final String KEY_WP_SCALE_W = "wallpaper_scale_w";
+    private static final String KEY_WP_SCALE_H = "wallpaper_scale_h";
+    private static final String KEY_WP_OFF_X = "wallpaper_off_x";
+    private static final String KEY_WP_OFF_Y = "wallpaper_off_y";
+    private static final String KEY_WP_TINT = "wallpaper_tint_pct";
     private static final String KEY_THEME = "cover_theme";
     private static final String KEY_LANG_EN = "lang_en";
     private static final String KEY_FAKE_MAP = "fake_map_demo";
@@ -211,6 +222,103 @@ public class AppConfig {
         if (m == 2) return true;
         if (m == 1) return false;
         return DeviceProfiles.getActiveProfile(ctx).twoButtonDefault;
+    }
+
+    /** Opt-in Volume-Broadcast control fallback for ROMs (e.g. ALT MIVE 2) blocking Accessibility keys while closed. */
+    public static boolean isVolumeBroadcastMode(Context ctx) {
+        return ctx != null && prefs(ctx).getBoolean(KEY_VOL_BROADCAST_MODE, false);
+    }
+
+    public static void setVolumeBroadcastMode(Context ctx, boolean enabled) {
+        if (ctx != null) prefs(ctx).edit().putBoolean(KEY_VOL_BROADCAST_MODE, enabled).apply();
+    }
+
+    /** Wallpaper animation loop mode: false = Loop (0..N-1..0), true = Ping-Pong (0..N-1..0 reversed). */
+    public static boolean isWallpaperPingPong(Context ctx) {
+        return ctx != null && prefs(ctx).getBoolean(KEY_WALLPAPER_PINGPONG, false);
+    }
+
+    public static void setWallpaperPingPong(Context ctx, boolean pingPong) {
+        if (ctx != null) prefs(ctx).edit().putBoolean(KEY_WALLPAPER_PINGPONG, pingPong).apply();
+    }
+
+    /** Wallpaper visibility / opacity (0..100%, default 55%). */
+    public static int getWallpaperOpacityPct(Context ctx) {
+        return ctx != null ? Math.max(0, Math.min(100, prefs(ctx).getInt(KEY_WALLPAPER_OPACITY, 55))) : 55;
+    }
+
+    public static void setWallpaperOpacityPct(Context ctx, int pct) {
+        if (ctx != null) prefs(ctx).edit().putInt(KEY_WALLPAPER_OPACITY, Math.max(0, Math.min(100, pct))).apply();
+    }
+
+    /** Dark translucent backdrop behind clock & HUD elements when custom wallpaper is active (0..100%, default 45%). */
+    public static int getHudBackdropPct(Context ctx) {
+        return ctx != null ? Math.max(0, Math.min(100, prefs(ctx).getInt(KEY_HUD_BACKDROP, 45))) : 45;
+    }
+
+    public static void setHudBackdropPct(Context ctx, int pct) {
+        if (ctx != null) prefs(ctx).edit().putInt(KEY_HUD_BACKDROP, Math.max(0, Math.min(100, pct))).apply();
+    }
+
+    /** Animated wallpaper speed in FPS (2..24, default 10 FPS). */
+    public static int getWallpaperFps(Context ctx) {
+        return ctx != null ? Math.max(2, Math.min(24, prefs(ctx).getInt(KEY_WALLPAPER_FPS, 10))) : 10;
+    }
+
+    public static void setWallpaperFps(Context ctx, int fps) {
+        if (ctx != null) prefs(ctx).edit().putInt(KEY_WALLPAPER_FPS, Math.max(2, Math.min(24, fps))).apply();
+    }
+
+    /** Smoothness mode: true = smooth crossfade + bilinear filter, false = crisp retro pixel stepping. */
+    public static boolean isWallpaperSmooth(Context ctx) {
+        return ctx != null && prefs(ctx).getBoolean(KEY_WALLPAPER_SMOOTH, true);
+    }
+
+    public static void setWallpaperSmooth(Context ctx, boolean smooth) {
+        if (ctx != null) prefs(ctx).edit().putBoolean(KEY_WALLPAPER_SMOOTH, smooth).apply();
+    }
+
+    /** Wallpaper width/height scale (25..250%, default 100%) and X/Y offset (-64..+64, default 0). */
+    public static int getWallpaperScaleW(Context ctx) {
+        return ctx != null ? Math.max(25, Math.min(250, prefs(ctx).getInt(KEY_WP_SCALE_W, 100))) : 100;
+    }
+    public static void setWallpaperScaleW(Context ctx, int pct) {
+        if (ctx != null) prefs(ctx).edit().putInt(KEY_WP_SCALE_W, Math.max(25, Math.min(250, pct))).apply();
+    }
+    public static int getWallpaperScaleH(Context ctx) {
+        return ctx != null ? Math.max(25, Math.min(250, prefs(ctx).getInt(KEY_WP_SCALE_H, 100))) : 100;
+    }
+    public static void setWallpaperScaleH(Context ctx, int pct) {
+        if (ctx != null) prefs(ctx).edit().putInt(KEY_WP_SCALE_H, Math.max(25, Math.min(250, pct))).apply();
+    }
+    public static int getWallpaperOffsetX(Context ctx) {
+        return ctx != null ? Math.max(-64, Math.min(64, prefs(ctx).getInt(KEY_WP_OFF_X, 0))) : 0;
+    }
+    public static void setWallpaperOffsetX(Context ctx, int px) {
+        if (ctx != null) prefs(ctx).edit().putInt(KEY_WP_OFF_X, Math.max(-64, Math.min(64, px))).apply();
+    }
+    public static int getWallpaperOffsetY(Context ctx) {
+        return ctx != null ? Math.max(-64, Math.min(64, prefs(ctx).getInt(KEY_WP_OFF_Y, 0))) : 0;
+    }
+    public static void setWallpaperOffsetY(Context ctx, int px) {
+        if (ctx != null) prefs(ctx).edit().putInt(KEY_WP_OFF_Y, Math.max(-64, Math.min(64, px))).apply();
+    }
+    /** Theme color filter / tint strength over custom wallpaper (0..100%, default 50%). */
+    public static int getWallpaperTintPct(Context ctx) {
+        return ctx != null ? Math.max(0, Math.min(100, prefs(ctx).getInt(KEY_WP_TINT, 50))) : 50;
+    }
+    public static void setWallpaperTintPct(Context ctx, int pct) {
+        if (ctx != null) prefs(ctx).edit().putInt(KEY_WP_TINT, Math.max(0, Math.min(100, pct))).apply();
+    }
+    public static void resetWallpaperTransform(Context ctx) {
+        if (ctx != null) {
+            prefs(ctx).edit()
+                    .putInt(KEY_WP_SCALE_W, 100)
+                    .putInt(KEY_WP_SCALE_H, 100)
+                    .putInt(KEY_WP_OFF_X, 0)
+                    .putInt(KEY_WP_OFF_Y, 0)
+                    .apply();
+        }
     }
 
     // Custom keycodes/scancodes (-1 = use active DeviceProfile default!)

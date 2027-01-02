@@ -2,14 +2,14 @@
 
 > **Turn the tiny 128×128 external cover display of the Cat S22 Flip into a full-featured, 3-button retro CRT Mini-OS** — inspired by *Escape from New York (1981 / USPF-97)*, with offline vector GPS & A\* walking navigation, 3-button & accelerometer arcade games, native Google Clock alarm sync, kitchen timer, weather, 5MP cover selfie camera, voice recorder, and 9 switchable themes.
 
-[![Device](https://img.shields.io/badge/Device-Cat%20S22%20Flip%20%2B%2017%20Keypad%20Flips-33FF66?style=for-the-badge&logo=android&logoColor=000)](APK/CatS22FrontScreenMenu-v4.9.2.apk)
-[![Version](https://img.shields.io/badge/Release-v4.9.2-FF2A2A?style=for-the-badge)](APK/CatS22FrontScreenMenu-v4.9.2.apk)
+[![Device](https://img.shields.io/badge/Device-Cat%20S22%20Flip%20%2B%2017%20Keypad%20Flips-33FF66?style=for-the-badge&logo=android&logoColor=000)](APK/CatS22FrontScreenMenu-v4.9.3.apk)
+[![Version](https://img.shields.io/badge/Release-v4.9.3-FF2A2A?style=for-the-badge)](APK/CatS22FrontScreenMenu-v4.9.3.apk)
 [![Changelog](https://img.shields.io/badge/Changelog-View%20History-38BDF8?style=for-the-badge)](CHANGELOG.md)
 [![Languages](https://img.shields.io/badge/Languages-EN%20%2F%20PL-FACC15?style=for-the-badge)](#-system-settings)
 [![License](https://img.shields.io/badge/License-MIT-2CF2FF?style=for-the-badge)](LICENSE)
 
 > [!TIP]
-> **New in v4.9.2:** Added standalone fullscreen **`CoverScreenActivity`** (launchable right from the Home tab on the current screen, sent directly to the external display without ADB via **On Cover Disp**, or via `adb --display 1`, plus automatic Tier 5 fallback), added **Telstra T-Flip 5G (ZTE Z2338T)** profile, refactored every module into dedicated per-app **`.lang` localization files** for 100% clean EN/PL coverage, and added an **About & GitHub** card — see the full [Changelog](CHANGELOG.md).
+> **New in v4.9.3:** Added **Custom Cover Wallpapers** (`JPG / PNG / GIF / WebM / MP4`) directly behind all 9 themes (replacing the Manhattan skyline in Escape '97!) with **Loop / Ping-Pong**, **2–24 FPS**, **Smooth Crossfade vs Crisp Pixels**, **Opacity / Theme Color Filter / Clock Backdrop** sliders, **Width / Height / X / Y** framing & a **sticky live preview** on Home, plus an experimental **Volume-Broadcast Control Fallback** for **ALT MIVE Style Folder 2** (with smart music-friendly combo) and automatic log cleanup on update — see the full [Changelog](CHANGELOG.md).
 
 > [!NOTE]
 > **100% Vibecoded Personal Project:** This app was 100% vibecoded as a personal side project to cut down on screentime and make it possible to handle most everyday tasks on the Cat S22 Flip **without even opening the phone**. Feel free to download, use, or modify it if it's useful to you — shared as-is!
@@ -188,7 +188,7 @@ Switch themes live right from **`SYSTEM → THEME`** on the cover screen:
 
 ### Option A — Ready-to-Install `.apk` (No PC Required)
 1. Download the latest pre-built signed APK:
-   - **[CatS22FrontScreenMenu-v4.9.2.apk (Direct Download from Releases)](https://github.com/CrisiakS/cat-s22-front-screen-menu/releases/latest/download/CatS22FrontScreenMenu-v4.9.2.apk)** *(or grab it directly from [`APK/CatS22FrontScreenMenu-v4.9.2.apk`](APK/CatS22FrontScreenMenu-v4.9.2.apk) · see full [CHANGELOG.md](CHANGELOG.md))*
+   - **[CatS22FrontScreenMenu-v4.9.3.apk (Direct Download from Releases)](https://github.com/CrisiakS/cat-s22-front-screen-menu/releases/latest/download/CatS22FrontScreenMenu-v4.9.3.apk)** *(or grab it directly from [`APK/CatS22FrontScreenMenu-v4.9.3.apk`](APK/CatS22FrontScreenMenu-v4.9.3.apk) · see full [CHANGELOG.md](CHANGELOG.md))*
 2. Transfer it to your **Cat S22 Flip** (or download it in the phone's browser) and tap to install *(enable "Install unknown apps" if prompted)*.
 3. Open **Settings** on the phone and enable:
    - **Display over other apps** → `Cat S22 Front-Screen Menu`

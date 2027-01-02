@@ -56,7 +56,20 @@ public class CoverLogger {
                 }
             }
         });
-        log("INIT", "App started v" + CoverUpdater.getCurrentVersion(appCtxRef)
+        String curVer = CoverUpdater.getCurrentVersion(appCtxRef);
+        try {
+            android.content.SharedPreferences lp = appCtxRef.getSharedPreferences("cover_logger_prefs", Context.MODE_PRIVATE);
+            String prevVer = lp.getString("last_ver", "");
+            if (!curVer.equals(prevVer)) {
+                File f = new File(appCtxRef.getFilesDir(), LOG_FILE);
+                if (f.exists()) f.delete();
+                File old = new File(appCtxRef.getFilesDir(), LOG_FILE + ".prev");
+                if (old.exists()) old.delete();
+                lp.edit().putString("last_ver", curVer).apply();
+            }
+        } catch (Throwable ignored) {
+        }
+        log("INIT", "App started v" + curVer
                 + " | " + DeviceProfiles.getHardwareFingerprint()
                 + " | Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
     }
