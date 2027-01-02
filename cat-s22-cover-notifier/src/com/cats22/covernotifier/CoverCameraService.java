@@ -64,11 +64,20 @@ public class CoverCameraService extends Service {
         if (Build.VERSION.SDK_INT >= 29) {
             try {
                 startForeground(NOTIF_ID, n, fgType);
-            } catch (Exception e) {
-                startForeground(NOTIF_ID, n);
+            } catch (Throwable e) {
+                try {
+                    startForeground(NOTIF_ID, n);
+                } catch (Throwable e2) {
+                    CoverLogger.log("FGS", "startForeground blocked on API " + Build.VERSION.SDK_INT + ": " + e2.getClass().getSimpleName());
+                    stopSelf();
+                }
             }
         } else {
-            startForeground(NOTIF_ID, n);
+            try {
+                startForeground(NOTIF_ID, n);
+            } catch (Throwable e) {
+                stopSelf();
+            }
         }
         return START_NOT_STICKY;
     }

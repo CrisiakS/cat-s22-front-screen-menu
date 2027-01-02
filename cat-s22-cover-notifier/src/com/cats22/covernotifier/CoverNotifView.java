@@ -481,8 +481,10 @@ public class CoverNotifView extends View {
         int fitMode = AppConfig.getCoverFitMode(getContext());
 
         canvas.save();
-        p.setColor(0xFF000000);
-        canvas.drawRect(0, 0, w, h, p);
+        if (screenMode != MODE_SELFIE) {
+            p.setColor(0xFF000000);
+            canvas.drawRect(0, 0, w, h, p);
+        }
 
         if (effW >= 32 && effH >= 32) {
             float s = Math.min((float) w / effW, (float) h / effH);

@@ -173,27 +173,29 @@ public class CoverLogger {
         res.fileName = "CatS22Menu_Log_" + ts + ".txt";
         res.reportText = buildFullReport(app);
 
-        try {
-            ContentValues cv = new ContentValues();
-            cv.put(MediaStore.Downloads.DISPLAY_NAME, res.fileName);
-            cv.put(MediaStore.Downloads.MIME_TYPE, "text/plain");
-            cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-            ContentResolver cr = app.getContentResolver();
-            Uri uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
-            if (uri != null) {
-                OutputStream os = cr.openOutputStream(uri);
-                if (os != null) {
-                    os.write(res.reportText.getBytes("UTF-8"));
-                    os.flush();
-                    os.close();
-                    res.ok = true;
-                    res.uri = uri;
-                    res.locationLabel = "Downloads/" + res.fileName;
-                    return res;
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            try {
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Downloads.DISPLAY_NAME, res.fileName);
+                cv.put(MediaStore.Downloads.MIME_TYPE, "text/plain");
+                cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                ContentResolver cr = app.getContentResolver();
+                Uri uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                if (uri != null) {
+                    OutputStream os = cr.openOutputStream(uri);
+                    if (os != null) {
+                        os.write(res.reportText.getBytes("UTF-8"));
+                        os.flush();
+                        os.close();
+                        res.ok = true;
+                        res.uri = uri;
+                        res.locationLabel = "Downloads/" + res.fileName;
+                        return res;
+                    }
                 }
+            } catch (Throwable e) {
+                res.error = e.getMessage();
             }
-        } catch (Exception e) {
-            res.error = e.getMessage();
         }
 
         // Fallback to app external files dir

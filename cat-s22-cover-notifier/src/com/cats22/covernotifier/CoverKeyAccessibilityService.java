@@ -120,7 +120,8 @@ public class CoverKeyAccessibilityService extends AccessibilityService {
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
-        if (!CoverPopupController.isLidClosed(this) && CoverPopupController.isInteractiveSession()) {
+        if (!CoverPopupController.isLidClosed(this) && CoverPopupController.isInteractiveSession()
+                && !CoverPopupController.isForceTestActive()) {
             CoverPopupController.fullDismiss();
         }
     }

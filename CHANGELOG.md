@@ -2,6 +2,13 @@
 
 All notable changes to **Cat S22 Front-Screen Menu** are documented in this file.
 
+## [v4.9.1] — Android 12–17 / ALT MIVE 2 Display Fix, Android 8.0+ Support & Stability Hardening
+- **Android 12–17 / ALT MIVE Style Folder 2 Cover Overlay Fix (`CoverWindowHost`):** Fixed `IllegalArgumentException: Window type mismatch (2037 vs 2038)` on Android 14+ by introducing `DirectOverlayHost` using `createWindowContext(display, TYPE_APPLICATION_OVERLAY)` + `WindowManager.addView()` directly (verified live on Android 14 `284×240` secondary display!).
+- **Eliminated 60 FPS Binder IPC Stalls / ANRs:** Throttled battery/alarm/ringer system polls to 2-second intervals during high-FPS cover games (`Sand 360°`, `Escape '97`, `Maze '97`, `Tetris '97`) and cached preview icons in `MainActivity` to prevent "app busy / not responding" on low-RAM Android Go phones.
+- **Selfie 5MP Black Screen & Camera Rotation:** Fixed solid black background covering the live `TextureView` in `Selfie 5MP`, added camera session race protection on rapid open/close, and added a **Selfie Camera Rotation (`AUTO / 90° / 180° / 270° / 0°`)** option in **DEVICE → Screen**.
+- **Android 8.0 Oreo+ (`minSdkVersion 26`) Support:** Lowered minimum SDK from Android 10 (API 29) to Android 8.0 (API 26) and guarded API 28–34+ calls across `GPS '97`, `TelecomManager.endCall()`, `MediaStore` (Selfie & Voice Recorder), `CoverCameraService`, `CoverLogger`, `PendingIntent`, and `registerReceiver`.
+- **Android Go Overlay Tip & ALT MIVE 2 Profile Update:** Updated `ALT MIVE Style Folder 2` default resolution to `284×240` and added a helpful 1-line ADB tip when tapping `OVR: OFF` on Android Go devices.
+
 ## [v4.9] — Multi-Device Keypad Flip Support, 4-Tab Companion UI, 2-Button Mode & Cover Update Check
 - **Redesigned 4-Tab Companion App (`HOME` · `DEVICE` · `GPS` · `APPS`):** Compact, single-screen tabbed layout tailored for 2.8" flip phone screens with a sticky top bar (`CAT S22 MENU`, 1-click `EN/PL`, `● ON/OFF`), 2-column button grids, and 3 tappable permission pills (`OVR` / `NOTIF` / `KEYS`).
 - **Multi-Device Keypad Flip Phone Support (17 Models + Generic):** Added visual phone picker with real bundled product photos and bilingual (`EN`/`PL`) setup tips for Cat S22 Flip *(natively tested)* plus 16 additional Android keypad flip phones *(untested — community feedback & logs welcome!)*.

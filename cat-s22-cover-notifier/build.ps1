@@ -51,7 +51,7 @@ if ($LASTEXITCODE -ne 0) { throw "javac failed" }
 
 Write-Host "[4/6] Converting bytecode to DEX (d8)..."
 $classFiles = @(Get-ChildItem "$buildDir\classes" -Filter "*.class" -Recurse | Select-Object -ExpandProperty FullName)
-& $java -cp "$bt\lib\d8.jar" com.android.tools.r8.D8 --lib $androidJar --min-api 29 --output "$buildDir\dex" $classFiles
+& $java -cp "$bt\lib\d8.jar" com.android.tools.r8.D8 --lib $androidJar --min-api 26 --output "$buildDir\dex" $classFiles
 if ($LASTEXITCODE -ne 0) { throw "d8 failed" }
 
 Write-Host "[5/6] Packaging & zipalign..."

@@ -12,12 +12,18 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
-public class CoverNotifPresentation extends Presentation {
+public class CoverNotifPresentation extends Presentation implements CoverWindowHost {
     private final TextureView cameraPreview;
     private final CoverNotifView notifView;
+    private final boolean useOverlayType;
 
     public CoverNotifPresentation(Context outerContext, Display display) {
+        this(outerContext, display, true);
+    }
+
+    public CoverNotifPresentation(Context outerContext, Display display, boolean useOverlayType) {
         super(outerContext, display);
+        this.useOverlayType = useOverlayType;
         this.cameraPreview = new TextureView(getContext());
         this.cameraPreview.setVisibility(View.GONE);
         this.notifView = new CoverNotifView(getContext());
@@ -29,7 +35,9 @@ public class CoverNotifPresentation extends Presentation {
         super.onCreate(savedInstanceState);
         Window w = getWindow();
         if (w != null) {
-            w.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
+            if (useOverlayType) {
+                w.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
+            }
             w.addFlags(
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                     | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE

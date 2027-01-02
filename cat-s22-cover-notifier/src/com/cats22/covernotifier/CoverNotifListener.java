@@ -47,7 +47,8 @@ public class CoverNotifListener extends NotificationListenerService {
             if (displayId == Display.DEFAULT_DISPLAY) {
                 int prev = lastMainState;
                 lastMainState = st;
-                if (st == Display.STATE_ON && prev != Display.STATE_ON) {
+                boolean wasOff = (prev == Display.STATE_OFF || prev == Display.STATE_DOZE || prev == Display.STATE_DOZE_SUSPEND);
+                if (st == Display.STATE_ON && wasOff) {
                     // Lid opened: cleanly remove cover overlay
                     CoverPopupController.fullDismiss();
                 } else if (st != Display.STATE_ON && prev == Display.STATE_ON) {

@@ -34,7 +34,7 @@ javac --release 8 -encoding UTF-8 -cp "$ANDROID_JAR" -d "$BUILD_DIR/classes" @"$
 
 echo "[4/6] Converting bytecode to DEX (d8)..."
 find "$BUILD_DIR/classes" -name "*.class" > "$BUILD_DIR/classes.txt"
-java -cp "$BT/lib/d8.jar" com.android.tools.r8.D8 --lib "$ANDROID_JAR" --min-api 29 \
+java -cp "$BT/lib/d8.jar" com.android.tools.r8.D8 --lib "$ANDROID_JAR" --min-api 26 \
   --output "$BUILD_DIR/dex" @"$BUILD_DIR/classes.txt"
 
 echo "[5/6] Packaging & zipalign..."

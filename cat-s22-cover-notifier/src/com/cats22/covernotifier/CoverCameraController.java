@@ -64,9 +64,11 @@ public class CoverCameraController {
     private static Context appCtx;
     private static TextureView activeTexture;
     private static Callback activeCallback;
+    private static volatile int sessionGen = 0;
 
     public static void start(Context ctx, final TextureView textureView, final Callback cb) {
         stop(ctx);
+        final int myGen = ++sessionGen;
         appCtx = ctx.getApplicationContext();
         activeTexture = textureView;
         activeCallback = cb;
@@ -179,9 +181,14 @@ public class CoverCameraController {
                 }
             }, camHandler);
 
+            final int openGen = sessionGen;
             cm.openCamera(backCamId, new CameraDevice.StateCallback() {
                 @Override
                 public void onOpened(CameraDevice camera) {
+                    if (openGen != sessionGen || activeTexture != tv) {
+                        try { camera.close(); } catch (Exception ignored) {}
+                        return;
+                    }
                     cameraDevice = camera;
                     isOpen = true;
                     createPreviewSession(tv);
@@ -283,6 +290,10 @@ public class CoverCameraController {
         // Closed flip hinge rotates the lid camera 180 degrees relative to the open phone!
         // Rotate 180 (scale -1, -1) + horizontal mirror (scale -1, +1) => ( +scaleX, -scaleY )
         m.setScale(scaleX, -scaleY, cx, cy);
+        int extraRot = AppConfig.getCameraRotationDeg(appCtx);
+        if (extraRot > 0) {
+            m.postRotate(extraRot, cx, cy);
+        }
         tv.setTransform(m);
     }
 
@@ -325,6 +336,23 @@ public class CoverCameraController {
     private static boolean saveJpegToGallery(byte[] jpeg) {
         if (appCtx == null) return false;
         String name = "SELFIE_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".jpg";
+        if (android.os.Build.VERSION.SDK_INT < 29) {
+            try {
+                java.io.File dir = appCtx.getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+                if (dir != null && !dir.exists()) dir.mkdirs();
+                java.io.File out = new java.io.File(dir, name);
+                java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
+                try {
+                    fos.write(jpeg);
+                    fos.flush();
+                } finally {
+                    fos.close();
+                }
+                return true;
+            } catch (Throwable e) {
+                return false;
+            }
+        }
         ContentValues cv = new ContentValues();
         cv.put(MediaStore.Images.Media.DISPLAY_NAME, name);
         cv.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
@@ -353,6 +381,7 @@ public class CoverCameraController {
     }
 
     public static void stop(Context ctx) {
+        sessionGen++;
         isOpen = false;
         activeCallback = null;
         activeTexture = null;

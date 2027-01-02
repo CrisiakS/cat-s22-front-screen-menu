@@ -162,11 +162,11 @@ public class CoverCallController {
     public static void endOrDeclineCall(Context ctx) {
         if (ctx == null) return;
         wantSpeakerOnConnect = false;
+        if (android.os.Build.VERSION.SDK_INT < 28) return;
         try {
             TelecomManager tm = (TelecomManager) ctx.getApplicationContext().getSystemService(Context.TELECOM_SERVICE);
             if (tm != null) tm.endCall();
-        } catch (SecurityException ignored) {
-        } catch (Exception ignored) {
+        } catch (Throwable ignored) {
         }
     }
 

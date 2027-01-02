@@ -407,36 +407,47 @@ public class CoverModules {
         Context appCtx = ctx.getApplicationContext();
         stopRecording(appCtx);
         try {
-            appCtx.startForegroundService(new Intent(appCtx, CoverCameraService.class));
-        } catch (Exception ignored) {}
+            Intent micSvc = new Intent(appCtx, CoverCameraService.class);
+            micSvc.setAction(CoverCameraService.ACTION_MIC);
+            appCtx.startForegroundService(micSvc);
+        } catch (Throwable ignored) {}
 
         try {
             String name = "NOTE_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".m4a";
-            ContentValues cv = new ContentValues();
-            cv.put(MediaStore.Audio.Media.DISPLAY_NAME, name);
-            cv.put(MediaStore.Audio.Media.MIME_TYPE, "audio/mp4");
-            cv.put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/CoverNotes");
-            cv.put(MediaStore.Audio.Media.IS_PENDING, 1);
-
-            ContentResolver cr = appCtx.getContentResolver();
-            recUri = cr.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, cv);
-            if (recUri == null) {
-                recStatus = "BŁĄD ZAPISU";
-                return;
-            }
-            recPfd = cr.openFileDescriptor(recUri, "w");
-            if (recPfd == null) {
-                recStatus = "BŁĄD PLIKU";
-                return;
-            }
-
             mediaRecorder = new MediaRecorder();
             mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
             mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
             mediaRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
             mediaRecorder.setAudioEncodingBitRate(96000);
             mediaRecorder.setAudioSamplingRate(44100);
-            mediaRecorder.setOutputFile(recPfd.getFileDescriptor());
+
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Audio.Media.DISPLAY_NAME, name);
+                cv.put(MediaStore.Audio.Media.MIME_TYPE, "audio/mp4");
+                cv.put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/CoverNotes");
+                cv.put(MediaStore.Audio.Media.IS_PENDING, 1);
+
+                ContentResolver cr = appCtx.getContentResolver();
+                recUri = cr.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, cv);
+                if (recUri == null) {
+                    recStatus = "BŁĄD ZAPISU";
+                    cleanupRecorder(appCtx, false);
+                    return;
+                }
+                recPfd = cr.openFileDescriptor(recUri, "w");
+                if (recPfd == null) {
+                    recStatus = "BŁĄD PLIKU";
+                    cleanupRecorder(appCtx, false);
+                    return;
+                }
+                mediaRecorder.setOutputFile(recPfd.getFileDescriptor());
+            } else {
+                java.io.File dir = appCtx.getExternalFilesDir(Environment.DIRECTORY_MUSIC);
+                if (dir != null && !dir.exists()) dir.mkdirs();
+                java.io.File out = new java.io.File(dir, name);
+                mediaRecorder.setOutputFile(out.getAbsolutePath());
+            }
             mediaRecorder.prepare();
             mediaRecorder.start();
 

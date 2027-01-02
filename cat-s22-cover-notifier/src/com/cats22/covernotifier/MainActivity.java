@@ -67,6 +67,8 @@ public class MainActivity extends Activity {
     private int testCountdown = 0;
     private int previewMode = 1; // 0 = Notif, 1 = Idle Clock, 2 = Escape '97 Menu, 3 = GPS '97 Map
     private boolean downloadingMap = false;
+    private android.graphics.Bitmap cachedDemoIcon = null;
+    private boolean demoIconLoaded = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -305,10 +307,29 @@ public class MainActivity extends Activity {
         permOvrBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                try {
-                    startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:" + getPackageName())));
-                } catch (Exception ignored) {}
+                if (!Settings.canDrawOverlays(MainActivity.this)) {
+                    boolean isEn = AppConfig.isEn(MainActivity.this);
+                    new AlertDialog.Builder(MainActivity.this)
+                            .setTitle(isEn ? "Overlay Permission (Android Go Tip)" : "Uprawnienie Nakładki (Android Go)")
+                            .setMessage(isEn
+                                    ? "Tap 'Open Settings' to enable Display over other apps.\n\nOn Android Go flip phones (Cat S22, Vortex V3, TCL) where Settings disables this toggle, grant it once via PC ADB:\n\nadb shell appops set com.cats22.covernotifier SYSTEM_ALERT_WINDOW allow"
+                                    : "Kliknij 'Otwórz ustawienia', aby włączyć Wyświetlanie nad innymi aplikacjami.\n\nNa telefonach Android Go (Cat S22, Vortex V3, TCL), gdzie system blokuje ten przełącznik, nadaj go raz przez ADB:\n\nadb shell appops set com.cats22.covernotifier SYSTEM_ALERT_WINDOW allow")
+                            .setPositiveButton(isEn ? "Open Settings" : "Otwórz ustawienia", new DialogInterface.OnClickListener() {
+                                @Override public void onClick(DialogInterface d, int w) {
+                                    try {
+                                        startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                                Uri.parse("package:" + getPackageName())));
+                                    } catch (Exception ignored) {}
+                                }
+                            })
+                            .setNegativeButton(isEn ? "Close" : "Zamknij", null)
+                            .show();
+                } else {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:" + getPackageName())));
+                    } catch (Exception ignored) {}
+                }
             }
         });
         permNotifBtn = makeCompactBtn("NOTIF", 0xFF12281B, 0xFF86EFAC, 0xFF22663B);
@@ -1166,8 +1187,12 @@ public class MainActivity extends Activity {
         preview.setRingerLabel(CoverModules.getRingerLabel(this));
 
         if (previewMode == 0) {
+            if (!demoIconLoaded) {
+                demoIconLoaded = true;
+                cachedDemoIcon = CoverNotifListener.loadAppIcon(this, "com.whatsapp", null);
+            }
             preview.setNotification(theme, "WhatsApp", 0xFF22C55E,
-                    CoverNotifListener.loadAppIcon(this, "com.whatsapp", null),
+                    cachedDemoIcon,
                     "Plissken", "Cel zlokalizowany. Czekam przy moście 69!", 0, 4, bat);
         } else if (previewMode == 1) {
             preview.setEmptyState(theme, bat);
@@ -1726,6 +1751,21 @@ public class MainActivity extends Activity {
         });
         box.addView(rotBtn);
 
+        final int[] camRotHolder = new int[]{AppConfig.getCameraRotationDeg(this)};
+        final Button camRotBtn = new Button(this);
+        camRotBtn.setText((en ? "Selfie Camera Rot: " : "Obrót kamery Selfie: ")
+                + (camRotHolder[0] < 0 ? "AUTO" : (camRotHolder[0] + "°")) + " ↻");
+        camRotBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int c = camRotHolder[0];
+                camRotHolder[0] = (c < 0) ? 90 : (c == 90 ? 180 : (c == 180 ? 270 : (c == 270 ? 0 : -1)));
+                camRotBtn.setText((en ? "Selfie Camera Rot: " : "Obrót kamery Selfie: ")
+                        + (camRotHolder[0] < 0 ? "AUTO" : (camRotHolder[0] + "°")) + " ↻");
+            }
+        });
+        box.addView(camRotBtn);
+
         new AlertDialog.Builder(this)
                 .setTitle(en ? "External Display Settings" : "Ustawienia ekraniku zewnętrznego")
                 .setView(box)
@@ -1739,6 +1779,7 @@ public class MainActivity extends Activity {
                         AppConfig.setCoverFitMode(MainActivity.this,
                                 stretchCb.isChecked() ? DeviceProfiles.FIT_STRETCH : DeviceProfiles.FIT_SQUARE);
                         AppConfig.setCoverRotationDeg(MainActivity.this, rotHolder[0]);
+                        AppConfig.setCameraRotationDeg(MainActivity.this, camRotHolder[0]);
                         AppConfig.setTargetDisplayId(MainActivity.this, targetDispHolder[0]);
                         CoverPopupController.fullDismiss();
                         refreshUi();

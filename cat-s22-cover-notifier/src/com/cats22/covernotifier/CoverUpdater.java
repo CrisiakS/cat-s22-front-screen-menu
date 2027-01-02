@@ -184,7 +184,8 @@ public class CoverUpdater {
             Intent open = new Intent(app, MainActivity.class);
             open.putExtra("open_update_dialog", true);
             open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            PendingIntent pi = PendingIntent.getActivity(app, 4780, open, PendingIntent.FLAG_UPDATE_CURRENT);
+            int piFlags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent pi = PendingIntent.getActivity(app, 4780, open, piFlags);
 
             String title = AppConfig.tr(app,
                     "Aktualizacja w apce: " + info.tag,
@@ -248,7 +249,17 @@ public class CoverUpdater {
                     }
                 }
             };
-            app.registerReceiver(onComplete, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+            try {
+                if (android.os.Build.VERSION.SDK_INT >= 33) {
+                    java.lang.reflect.Method m = Context.class.getMethod(
+                            "registerReceiver", BroadcastReceiver.class, IntentFilter.class, int.class);
+                    m.invoke(app, onComplete, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), 2); // RECEIVER_EXPORTED
+                } else {
+                    app.registerReceiver(onComplete, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+                }
+            } catch (Throwable t) {
+                try { app.registerReceiver(onComplete, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)); } catch (Throwable ignored) {}
+            }
             return true;
         } catch (Exception e) {
             openUrl(ctx, url);

@@ -16,6 +16,7 @@ public class AppConfig {
     private static final String KEY_CUSTOM_RES_H = "custom_res_h";
     private static final String KEY_COVER_FIT_MODE = "cover_fit_mode";
     private static final String KEY_COVER_ROTATION = "cover_rotation_deg";
+    private static final String KEY_CAM_ROTATION = "cam_rotation_deg"; // -1=AUTO, 0/90/180/270
     private static final String KEY_TARGET_DISPLAY_ID = "target_display_id";
     private static final String KEY_AUTO_UPDATE_MAPS = "auto_update_maps";
     private static final String KEY_CONTROL_MODE = "control_mode"; // 0=AUTO, 1=3-BTN, 2=2-BTN
@@ -167,6 +168,15 @@ public class AppConfig {
 
     public static void setCoverRotationDeg(Context ctx, int deg) {
         if (ctx != null) prefs(ctx).edit().putInt(KEY_COVER_ROTATION, ((deg % 360) + 360) % 360).apply();
+    }
+
+    /** -1 = AUTO (Cat S22 Flip default), or 0 / 90 / 180 / 270 extra camera rotation */
+    public static int getCameraRotationDeg(Context ctx) {
+        return ctx != null ? prefs(ctx).getInt(KEY_CAM_ROTATION, -1) : -1;
+    }
+
+    public static void setCameraRotationDeg(Context ctx, int deg) {
+        if (ctx != null) prefs(ctx).edit().putInt(KEY_CAM_ROTATION, deg < 0 ? -1 : (((deg % 360) + 360) % 360)).apply();
     }
 
     /** -1 = AUTO smart detection, >= 0 = explicit Display ID picked by user */

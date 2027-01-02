@@ -14,7 +14,7 @@ import java.util.List;
 
 public class CoverPopupController {
     private static final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private static CoverNotifPresentation activePresentation;
+    private static CoverWindowHost activePresentation;
     private static PowerManager.WakeLock activeWakeLock;
 
     private static final List<NotifItem> currentItems = new ArrayList<NotifItem>();
@@ -23,6 +23,11 @@ public class CoverPopupController {
     private static boolean confirmDismissArmed = false;
     private static boolean interactiveSession = false;
     private static boolean hiddenForCall = false;
+    private static volatile long forceTestUntilMs = 0L;
+
+    public static boolean isForceTestActive() {
+        return SystemClock.elapsedRealtime() < forceTestUntilMs;
+    }
 
     private static final Runnable disarmDismissTask = new Runnable() {
         @Override
@@ -47,6 +52,11 @@ public class CoverPopupController {
     private static int selfieCountdown = 0;
     private static String selfieBanner = null;
     private static boolean selfieShutterBlink = false;
+
+    // Throttled system IPC cache (prevents 180 Binder IPCs/sec during 60fps cover games -> zero ANR on Android Go!)
+    private static long lastSysPollMs = 0L;
+    private static CoverModules.BatteryInfo cachedBatInfo = null;
+    private static String cachedRingerLabel = "DZWONEK";
 
     public static volatile String lastStatus = "Gotowy";
 
@@ -405,6 +415,9 @@ public class CoverPopupController {
 
                 boolean shouldWake = forceEvenIfOpen || !AppConfig.isManualOnlyMode(appCtx) || interactiveSession;
                 long dur = shouldWake ? (AppConfig.getDurationSec(appCtx) * 1000L) : 0L;
+                if (forceEvenIfOpen) {
+                    forceTestUntilMs = SystemClock.elapsedRealtime() + Math.max(6000L, dur);
+                }
                 ensureAttachedAndDraw(appCtx, shouldWake, dur);
             }
         });
@@ -1090,9 +1103,22 @@ public class CoverPopupController {
         if (activePresentation == null || !activePresentation.isShowing()) return;
         CoverNotifView v = activePresentation.getNotifView();
         int theme = AppConfig.getTheme(appCtx);
-        CoverModules.BatteryInfo bi = CoverModules.readBatteryInfo(appCtx);
-        CoverAlarm.syncFromSystem(appCtx);
-        v.setRingerLabel(CoverModules.getRingerLabel(appCtx));
+
+        long nowMs = SystemClock.elapsedRealtime();
+        boolean needSysPoll = (cachedBatInfo == null)
+                || (nowMs - lastSysPollMs >= 2000L)
+                || currentMode == CoverNotifView.MODE_NOTIFS
+                || currentMode == CoverNotifView.MODE_MENU
+                || currentMode == CoverNotifView.MODE_ALARM
+                || currentMode == CoverNotifView.MODE_TOOLS;
+        if (needSysPoll) {
+            lastSysPollMs = nowMs;
+            cachedBatInfo = CoverModules.readBatteryInfo(appCtx);
+            CoverAlarm.syncFromSystem(appCtx);
+            cachedRingerLabel = CoverModules.getRingerLabel(appCtx);
+        }
+        CoverModules.BatteryInfo bi = cachedBatInfo;
+        v.setRingerLabel(cachedRingerLabel);
         v.setConfirmDismissArmed(confirmDismissArmed);
         v.setBatteryCharging(bi.charging, bi.plugged);
 
@@ -1210,44 +1236,52 @@ public class CoverPopupController {
     }
 
     /**
-     * 3-tier Presentation creation across Android 8-17 & different OEM display drivers:
-     * Tier 1 (API 31+ / Android 12-17, GSI, Samsung, Motorola): createDisplayContext -> createWindowContext(OVERLAY)
-     * Tier 2 (Android 10-11 & OEM fallback): createDisplayContext(cover)
-     * Tier 3 (Legacy Android 8-9 / stock Cat S22): direct outerContext
+     * Multi-tier cover window attachment across Android 8-17 & different OEM display drivers:
+     * - Android 12-17 (API 31+, e.g. ALT MIVE Folder 2, Android 14-17 GSIs):
+     *   Tier 1: DirectOverlayHost via createWindowContext(cover, TYPE_APPLICATION_OVERLAY=2038) + WindowManager.addView()
+     *           (avoids Android 14+ Presentation's internal 2037 vs 2038 IllegalArgumentException!)
+     *   Tier 2: CoverNotifPresentation keeping native TYPE_PRESENTATION (2037)
+     * - Android 8-11 (API 26-30, e.g. stock Cat S22 Flip):
+     *   Tier 1: CoverNotifPresentation(dispCtx / appCtx, cover, TYPE_APPLICATION_OVERLAY)
      */
-    private static CoverNotifPresentation createAndShowPresentation(Context appCtx, Display cover) throws Exception {
+    private static CoverWindowHost createAndShowPresentation(Context appCtx, Display cover) throws Exception {
         Exception lastErr = null;
         if (android.os.Build.VERSION.SDK_INT >= 31) {
             try {
-                Context dispCtx = appCtx.createDisplayContext(cover);
-                Context winCtx = dispCtx.createWindowContext(
-                        android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
-                CoverNotifPresentation p = new CoverNotifPresentation(winCtx, cover);
+                CoverWindowHost host = new CoverWindowHost.DirectOverlayHost(appCtx, cover);
+                CoverLogger.log("COVER", "Attached via Tier1(DirectOverlay API31+) on Display #" + cover.getDisplayId() + " (" + cover.getName() + ")");
+                return host;
+            } catch (Exception e) {
+                lastErr = e;
+                CoverLogger.log("COVER", "Tier1(DirectOverlay) failed: " + e.getClass().getSimpleName() + ": " + e.getMessage() + ", trying Tier2");
+            }
+            try {
+                CoverNotifPresentation p = new CoverNotifPresentation(appCtx, cover, false);
                 p.show();
-                CoverLogger.log("COVER", "Attached via Tier1(WinCtx API31+) on Display #" + cover.getDisplayId() + " (" + cover.getName() + ")");
+                CoverLogger.log("COVER", "Attached via Tier2(NativePresentation 2037) on Display #" + cover.getDisplayId() + " (" + cover.getName() + ")");
                 return p;
             } catch (Exception e) {
                 lastErr = e;
-                CoverLogger.log("COVER", "Tier1(WinCtx) failed: " + e.getClass().getSimpleName() + ", trying Tier2");
+                CoverLogger.log("COVER", "Tier2(NativePresentation) failed: " + e.getClass().getSimpleName() + ": " + e.getMessage() + ", trying Tier3");
             }
         }
         try {
             Context dispCtx = appCtx.createDisplayContext(cover);
-            CoverNotifPresentation p = new CoverNotifPresentation(dispCtx, cover);
+            CoverNotifPresentation p = new CoverNotifPresentation(dispCtx, cover, true);
             p.show();
-            CoverLogger.log("COVER", "Attached via Tier2(DisplayCtx) on Display #" + cover.getDisplayId() + " (" + cover.getName() + ")");
+            CoverLogger.log("COVER", "Attached via Tier3(DisplayCtx Overlay) on Display #" + cover.getDisplayId() + " (" + cover.getName() + ")");
             return p;
         } catch (Exception e) {
             lastErr = e;
-            CoverLogger.log("COVER", "Tier2(DisplayCtx) failed: " + e.getClass().getSimpleName() + ", trying Tier3");
+            CoverLogger.log("COVER", "Tier3(DisplayCtx Overlay) failed: " + e.getClass().getSimpleName() + ", trying Tier4");
         }
         try {
-            CoverNotifPresentation p = new CoverNotifPresentation(appCtx, cover);
+            CoverNotifPresentation p = new CoverNotifPresentation(appCtx, cover, true);
             p.show();
-            CoverLogger.log("COVER", "Attached via Tier3(AppCtx) on Display #" + cover.getDisplayId() + " (" + cover.getName() + ")");
+            CoverLogger.log("COVER", "Attached via Tier4(AppCtx Overlay) on Display #" + cover.getDisplayId() + " (" + cover.getName() + ")");
             return p;
         } catch (Exception e) {
-            if (lastErr != null) CoverLogger.logError("COVER", "All 3 attach tiers failed on Display #" + cover.getDisplayId(), e);
+            if (lastErr != null) CoverLogger.logError("COVER", "All attach tiers failed on Display #" + cover.getDisplayId(), e);
             throw e;
         }
     }

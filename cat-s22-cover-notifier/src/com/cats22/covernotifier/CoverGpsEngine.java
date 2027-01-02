@@ -228,30 +228,24 @@ public class CoverGpsEngine {
 
             List<String> allProvs = locMgr.getAllProviders();
             if (allProvs != null) {
-                java.util.concurrent.Executor mainExec = appCtxRef.getMainExecutor();
-                java.util.function.Consumer<Location> freshCb = new java.util.function.Consumer<Location>() {
-                    @Override public void accept(Location l) {
-                        if (active && l != null) processFix(l, false);
-                    }
-                };
                 if (allProvs.contains(LocationManager.GPS_PROVIDER) && locMgr.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
                     locMgr.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, locListener, Looper.getMainLooper());
-                    try { locMgr.getCurrentLocation(LocationManager.GPS_PROVIDER, null, mainExec, freshCb); } catch (Exception ignored) {}
+                    requestOneShotApi30(LocationManager.GPS_PROVIDER);
                 }
                 if (allProvs.contains("fused")) {
                     try {
                         locMgr.requestLocationUpdates("fused", 1500L, 0f, locListener, Looper.getMainLooper());
-                        locMgr.getCurrentLocation("fused", null, mainExec, freshCb);
-                    } catch (Exception ignored) {}
+                        requestOneShotApi30("fused");
+                    } catch (Throwable ignored) {}
                 }
                 if (allProvs.contains(LocationManager.NETWORK_PROVIDER) && locMgr.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
                     locMgr.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 2500L, 0f, locListener, Looper.getMainLooper());
-                    try { locMgr.getCurrentLocation(LocationManager.NETWORK_PROVIDER, null, mainExec, freshCb); } catch (Exception ignored) {}
+                    requestOneShotApi30(LocationManager.NETWORK_PROVIDER);
                 }
                 if (allProvs.contains(LocationManager.PASSIVE_PROVIDER)) {
                     try {
                         locMgr.requestLocationUpdates(LocationManager.PASSIVE_PROVIDER, 1500L, 0f, locListener, Looper.getMainLooper());
-                    } catch (Exception ignored) {}
+                    } catch (Throwable ignored) {}
                 }
             }
             try {
@@ -261,8 +255,21 @@ public class CoverGpsEngine {
             }
         } catch (SecurityException se) {
             statusMsg = "BRAK UPRAWNIENIA GPS";
-        } catch (Exception e) {
+        } catch (Throwable e) {
             statusMsg = "BŁĄD GPS";
+        }
+    }
+
+    /** API 30+ one-shot fresh fix trigger (safely skipped on Android 8-10 flips to avoid NoSuchMethodError). */
+    private static void requestOneShotApi30(String provider) {
+        if (android.os.Build.VERSION.SDK_INT < 30 || locMgr == null || appCtxRef == null) return;
+        try {
+            locMgr.getCurrentLocation(provider, null, appCtxRef.getMainExecutor(), new java.util.function.Consumer<Location>() {
+                @Override public void accept(Location l) {
+                    if (active && l != null) processFix(l, false);
+                }
+            });
+        } catch (Throwable ignored) {
         }
     }
 
