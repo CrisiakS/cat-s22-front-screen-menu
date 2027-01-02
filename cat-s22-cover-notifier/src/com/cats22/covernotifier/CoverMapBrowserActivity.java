@@ -130,19 +130,19 @@ public class CoverMapBrowserActivity extends Activity {
         bottom.setBackgroundColor(0xE6000A05);
         bottom.setPadding(dp(4), dp(5), dp(4), dp(5));
 
-        Button targetBtn = makeMiniBtn("◆ CEL TU", 0xFF3A0C0E, 0xFFFF8888);
+        Button targetBtn = makeMiniBtn(Lang.t(this, "gps", "browser_btn_target"), 0xFF3A0C0E, 0xFFFF8888);
         targetBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String lbl = !centerStreet.isEmpty() ? centerStreet : "CEL MAPA";
+                String lbl = !centerStreet.isEmpty() ? centerStreet : Lang.t(CoverMapBrowserActivity.this, "gps", "browser_target_default");
                 CoverGpsEngine.setWaypoint(CoverMapBrowserActivity.this, camLat, camLon, lbl);
                 RetroSound.hapticMenu(CoverMapBrowserActivity.this);
-                Toast.makeText(CoverMapBrowserActivity.this, "Ustawiono cel: " + lbl, Toast.LENGTH_SHORT).show();
+                Toast.makeText(CoverMapBrowserActivity.this, Lang.tf(CoverMapBrowserActivity.this, "gps", "browser_target_set", lbl), Toast.LENGTH_SHORT).show();
                 mapView.invalidate();
             }
         });
 
-        Button meBtn = makeMiniBtn("◎ JA", 0xFF0A2414, 0xFF8CFFAA);
+        Button meBtn = makeMiniBtn(Lang.t(this, "gps", "browser_btn_me"), 0xFF0A2414, 0xFF8CFFAA);
         meBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -155,14 +155,14 @@ public class CoverMapBrowserActivity extends Activity {
             }
         });
 
-        Button dlHereBtn = makeMiniBtn("↓ POBIERZ TU", 0xFF0B2230, 0xFF7DD3FC);
+        Button dlHereBtn = makeMiniBtn(Lang.t(this, "gps", "browser_btn_dl"), 0xFF0B2230, 0xFF7DD3FC);
         dlHereBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (busyDl) return;
                 busyDl = true;
-                String name = String.format(Locale.US, "SEKTOR %.2f", camLat);
-                infoBar.setText("POBIERAM MAPĘ 6 km WOKÓŁ CELOWNIKA...");
+                String name = Lang.tf(CoverMapBrowserActivity.this, "gps", "browser_sector", camLat);
+                infoBar.setText(Lang.t(CoverMapBrowserActivity.this, "gps", "browser_dl_6km"));
                 OfflineMapDownloader.downloadAroundPoint(CoverMapBrowserActivity.this, name, camLat, camLon, 6.0,
                         new OfflineMapDownloader.Callback() {
                             @Override
@@ -244,7 +244,7 @@ public class CoverMapBrowserActivity extends Activity {
             Location.distanceBetween(userLat, userLon, camLat, camLon, res);
             dist = " · " + CoverGpsEngine.formatDistance(res[0]);
         }
-        String place = !centerStreet.isEmpty() ? centerStreet : (reg != null ? reg.name : "POZA MAPĄ (kliknij ↓ POBIERZ TU)");
+        String place = !centerStreet.isEmpty() ? centerStreet : (reg != null ? reg.name : Lang.t(this, "gps", "browser_off_map"));
         infoBar.setText("N↑ " + rLabel + dist + "  |  " + place);
     }
 

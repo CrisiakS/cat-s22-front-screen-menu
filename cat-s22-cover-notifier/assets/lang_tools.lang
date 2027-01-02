@@ -1,0 +1,35 @@
+# Tools, Ringer, Walk, Timer, Recorder & System (PL|EN)
+ringer_ring=DZWONEK|RING
+ringer_vibrate=WIBRACJE|VIBRATE
+ringer_silent=CICHY|SILENT
+ringer_short_ring=DZW|RNG
+ringer_short_vib=WIB|VIB
+ringer_short_sil=CCH|MUT
+rec_ready=Gotowy|Ready
+rec_recording=NAGRYWAM...|RECORDING...
+rec_saved=ZAPISANO .M4A|SAVED .M4A
+rec_err_write=BŁĄD ZAPISU|WRITE ERROR
+rec_err_file=BŁĄD PLIKU|FILE ERROR
+rec_err_mic=BŁĄD MIKROFONU|MIC ERROR
+rec_btn_stop=● STOP I ZAPISZ|● STOP & SAVE
+rec_btn_start=● NAGRAJ NOTATKĘ|● RECORD NOTE
+walk_status=Spacer: %d kroków|Walk: %d steps
+walk_steps_on=%d KR ●ON|%d ST ●ON
+walk_steps=%d KROKÓW|%d STEPS
+timer_done=!! KONIEC CZASU !!|!! TIME UP !!
+timer_kitchen=MINUTNIK %d MIN|KITCHEN %d MIN
+timer_pause=● PAUZA|● PAUSE
+timer_start=● START|● START
+timer_hint_run=DŁUGI ● MENU|HOLD ● MENU
+timer_hint_set=VOL± ±1m · DŁUGI ● MENU|VOL± ±1m · HOLD ● MENU
+sys_theme=MOTYW|THEME
+sys_lang=JĘZYK|LANG
+sys_snap=ROAD SNAP|ROAD SNAP
+sys_screen=EKRAN|SCREEN
+sys_info=INFO|INFO
+sys_on=WŁ|ON
+sys_off=WYŁ|OFF
+sys_hint=VOL± WYBÓR · ● ZMIEŃ · MENU|VOL± MOVE · ● SET · HOLD MENU
+
+media_none=Brak odtwarzania|Nothing playing
+media_start=Odpal muzykę|Play music

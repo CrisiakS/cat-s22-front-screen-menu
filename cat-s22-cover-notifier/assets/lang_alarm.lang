@@ -1,0 +1,12 @@
+# Alarm (Google Clock sync) (PL|EN)
+dialog_title=Budziki systemowe (Zegar)|System Alarms (Clock)
+dialog_next=Następny budzik w Zegarze: %s (%s)\nMożesz dodać kolejny albo otworzyć pełną listę w Zegarze.|Next alarm in Clock: %s (%s)\nYou can add another or open the full list in Clock.
+dialog_none=Brak aktywnych budzików w Zegarze systemowym (ikona na klapce jest ukryta).|No active alarms in system Clock (cover bell icon is hidden).
+dialog_add=+ DODAJ BUDZIK|+ ADD ALARM
+dialog_open=Otwórz Zegar|Open Clock
+dialog_close=Zamknij|Close
+dialog_added=⏰ Dodano budzik %s do Zegara!|⏰ Added alarm %s to Clock!
+added_short=DODANO %s ✓|ADDED %s ✓
+clock_err=BŁĄD ZEGARA|CLOCK ERROR
+next_off=WYŁĄCZONO NASTĘPNY|NEXT ALARM OFF
+open_clock=OTWÓRZ ZEGAR|OPEN CLOCK

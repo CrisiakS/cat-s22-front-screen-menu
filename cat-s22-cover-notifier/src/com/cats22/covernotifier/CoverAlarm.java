@@ -112,11 +112,11 @@ public class CoverAlarm {
             i.putExtra(AlarmClock.EXTRA_SKIP_UI, true);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.getApplicationContext().startActivity(i);
-            feedbackMsg = AppConfig.tr(ctx, "DODANO ", "ADDED ") + String.format(Locale.US, "%02d:%02d", hh, mm) + " ✓";
+            feedbackMsg = Lang.tf(ctx, "alarm", "added_short", String.format(Locale.US, "%02d:%02d", hh, mm));
             editField = EDIT_IDLE;
             return true;
         } catch (Exception e) {
-            feedbackMsg = AppConfig.tr(ctx, "BŁĄD ZEGARA", "CLOCK ERROR");
+            feedbackMsg = Lang.t(ctx, "alarm", "clock_err");
             return false;
         }
     }
@@ -130,10 +130,10 @@ public class CoverAlarm {
             i.putExtra(AlarmClock.EXTRA_SKIP_UI, true);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.getApplicationContext().startActivity(i);
-            feedbackMsg = AppConfig.tr(ctx, "WYŁĄCZONO NASTĘPNY", "NEXT ALARM OFF");
+            feedbackMsg = Lang.t(ctx, "alarm", "next_off");
             return true;
         } catch (Exception e) {
-            feedbackMsg = AppConfig.tr(ctx, "OTWÓRZ ZEGAR", "OPEN CLOCK");
+            feedbackMsg = Lang.t(ctx, "alarm", "open_clock");
             return false;
         }
     }

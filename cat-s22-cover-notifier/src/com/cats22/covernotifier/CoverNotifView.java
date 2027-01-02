@@ -144,7 +144,7 @@ public class CoverNotifView extends View {
     private int accentColor = 0xFF22C55E;
     private Bitmap appIcon = null;
     private String sender = "Kuba";
-    private String message = "Będę za 10 min pod dworcem!";
+    private String message = "";
     private int index = 0;
     private int total = 1;
     private int batteryPct = 78;
@@ -899,7 +899,7 @@ public class CoverNotifView extends View {
         }
         switch (idx) {
             case 0: return unreadCount > 0 ? ("[" + unreadCount + "]") : "";
-            case 1: return CoverGpsEngine.hasWaypoint ? "◆CEL" : "N↑";
+            case 1: return CoverGpsEngine.hasWaypoint ? Lang.t(getContext(), "gps", "target_tag") : "N↑";
             case 2: return CoverWeather.hasData ? (CoverWeather.tempC + "°") : "";
             case 3: return CoverAlarm.enabled ? CoverAlarm.getTimeString() : (en ? "OFF" : "WYŁ");
             case 4:
@@ -1085,8 +1085,8 @@ public class CoverNotifView extends View {
             c.drawText(CoverWeather.fetching ? (enW ? "FETCHING METEO..." : "POBIERAM METEO...")
                     : (enW ? "NO WEATHER DATA" : "BRAK DANYCH METEO"), 64, 52, monoP);
             monoP.setColor(muted); monoP.setTextSize(8.5f);
-            c.drawText(clip(CoverWeather.lastError.isEmpty() ? "Wciśnij ŻÓŁTY" : CoverWeather.lastError, monoP, 108), 64, 70, monoP);
-            drawEscapeActionBar(c, 6, 104, 122, 121, selBg, selTxt, acc, "● ODŚWIEŻ POGODĘ");
+            c.drawText(clip(CoverWeather.lastError.isEmpty() ? Lang.t(getContext(), "weather", "press_yellow") : CoverWeather.lastError, monoP, 108), 64, 70, monoP);
+            drawEscapeActionBar(c, 6, 104, 122, 121, selBg, selTxt, acc, Lang.t(getContext(), "weather", "btn_refresh"));
             return;
         }
 
@@ -1105,7 +1105,7 @@ public class CoverNotifView extends View {
             monoP.setTextAlign(Paint.Align.RIGHT);
             c.drawText(CoverWeather.tempC + "°C", 119, 44, monoP);
             monoP.setColor(muted); monoP.setTextSize(8.5f);
-            c.drawText("ODCZ. " + CoverWeather.feelsLikeC + "° · " + CoverWeather.updatedHHmm, 119, 57, monoP);
+            c.drawText(Lang.t(getContext(), "weather", "feels_like") + " " + CoverWeather.feelsLikeC + "° · " + CoverWeather.updatedHHmm, 119, 57, monoP);
 
             // Condition + Wind + Rain + Real Barometer box (y: 66..101)
             strokeP.setColor(muted); strokeP.setStrokeWidth(1f);
@@ -2089,22 +2089,24 @@ public class CoverNotifView extends View {
             }
         } else {
             // Unmistakable live ringer status pill (compact so exact battery % fits cleanly on right!)
-            if ("CICHY".equals(ringerLabel)) {
+            boolean isSil = "CICHY".equals(ringerLabel) || "SILENT".equals(ringerLabel);
+            boolean isVib = "WIBRACJE".equals(ringerLabel) || "VIBRATE".equals(ringerLabel);
+            if (isSil) {
                 p.setColor(RED); c.drawRect(44, 2.5f, 88, 13, p);
                 monoP.setColor(0xFFFFFFFF); monoP.setTextAlign(Paint.Align.CENTER);
-                c.drawText("✕ CICH", 66, 10.8f, monoP);
-            } else if ("WIBRACJE".equals(ringerLabel)) {
+                c.drawText("✕ " + Lang.t(getContext(), "tools", "ringer_short_sil"), 66, 10.8f, monoP);
+            } else if (isVib) {
                 p.setColor(0xFF423200); c.drawRect(44, 2.5f, 88, 13, p);
                 strokeP.setColor(0xFFFACC15); strokeP.setStrokeWidth(0.9f);
                 c.drawRect(44, 2.5f, 88, 13, strokeP);
                 monoP.setColor(0xFFFACC15); monoP.setTextAlign(Paint.Align.CENTER);
-                c.drawText("≋ WIBR", 66, 10.8f, monoP);
+                c.drawText("≋ " + Lang.t(getContext(), "tools", "ringer_short_vib"), 66, 10.8f, monoP);
             } else {
                 p.setColor(0xFF072B14); c.drawRect(44, 2.5f, 88, 13, p);
                 strokeP.setColor(GREEN); strokeP.setStrokeWidth(0.8f);
                 c.drawRect(44, 2.5f, 88, 13, strokeP);
                 monoP.setColor(GREEN); monoP.setTextAlign(Paint.Align.CENTER);
-                c.drawText("♪ DZW", 66, 10.8f, monoP);
+                c.drawText("♪ " + Lang.t(getContext(), "tools", "ringer_short_ring"), 66, 10.8f, monoP);
             }
         }
         drawMiniBattery(c, 105, 4, GREEN, GREEN, batteryPct);

@@ -272,7 +272,35 @@ public class MainActivity extends Activity {
                 startDelayedTest();
             }
         });
-        tabHome.addView(makeTwoColRow(previewModeBtn, 1.15f, testBtn, 0.9f), makeRowLp(dp(8)));
+        tabHome.addView(makeTwoColRow(previewModeBtn, 1.15f, testBtn, 0.9f), makeRowLp(dp(6)));
+
+        LinearLayout fullCard = makeCard(0xFF0A141D, 0xFF1E4D6B);
+        Button fullCoverBtn = makeGridBtn(Lang.t(this, "main", "btn_open_fullscreen"), 0xFF10202C, 0xFF7DD3FC, 0xFF2B6B94);
+        fullCoverBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, CoverScreenActivity.class));
+            }
+        });
+        Button extCoverBtn = makeGridBtn(Lang.t(this, "main", "btn_open_ext_display"), 0xFF0F261F, 0xFF6EE7B7, 0xFF1D6B53);
+        extCoverBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean ok = CoverPopupController.launchCoverActivityOnExternalDisplay(MainActivity.this);
+                Toast.makeText(MainActivity.this,
+                        Lang.t(MainActivity.this, "main", ok ? "toast_launched_ext" : "toast_no_ext_display"),
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
+        fullCard.addView(makeTwoColRow(fullCoverBtn, 1f, extCoverBtn, 1f), makeRowLp(dp(2)));
+
+        TextView fullHint = new TextView(this);
+        fullHint.setText(Lang.t(this, "main", "hint_open_fullscreen"));
+        fullHint.setTextColor(0xFF8AB4D0);
+        fullHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f);
+        fullHint.setPadding(dp(2), dp(5), dp(2), 0);
+        fullCard.addView(fullHint);
+        tabHome.addView(fullCard, makeCardLp());
 
         // Updates & Changelog bar
         updateBtn = makeGridBtn(
@@ -367,6 +395,41 @@ public class MainActivity extends Activity {
         statusText.setPadding(dp(2), dp(6), dp(2), 0);
         permCard.addView(statusText);
         tabHome.addView(permCard, makeCardLp());
+
+        // About & GitHub Card
+        LinearLayout aboutCard = makeCard(0xFF0A0F14, 0xFF263847);
+        aboutCard.addView(makeSectionHeader(Lang.t(this, "main", "about_header")
+                + " · v" + CoverUpdater.getCurrentVersion(this), 0xFF94A3B8));
+
+        TextView aboutBody = new TextView(this);
+        aboutBody.setText(Lang.t(this, "main", "about_body"));
+        aboutBody.setTextColor(0xFFCBD5E1);
+        aboutBody.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        aboutBody.setPadding(dp(2), 0, dp(2), dp(6));
+        aboutCard.addView(aboutBody);
+
+        Button ghBtn = makeCompactBtn(Lang.t(this, "main", "about_btn_github"), 0xFF14202B, 0xFF7DD3FC, 0xFF2B5B78);
+        ghBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW,
+                            Uri.parse("https://github.com/CrisiakS/cat-s22-front-screen-menu")));
+                } catch (Exception ignored) {}
+            }
+        });
+        Button issueBtn = makeCompactBtn(Lang.t(this, "main", "about_btn_issue"), 0xFF24161A, 0xFFFCA5A5, 0xFF6B2D38);
+        issueBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW,
+                            Uri.parse("https://github.com/CrisiakS/cat-s22-front-screen-menu/issues/new/choose")));
+                } catch (Exception ignored) {}
+            }
+        });
+        aboutCard.addView(makeTwoColRow(ghBtn, 1.15f, issueBtn, 1f), makeRowLp(0));
+        tabHome.addView(aboutCard, makeCardLp());
 
         // ============================================================
         // TAB 1: DEVICE (Phone Picker Card + Screen & Keys Grid + Tip + Logs)
@@ -735,50 +798,50 @@ public class MainActivity extends Activity {
         box.setPadding(dp(16), dp(10), dp(16), dp(4));
 
         final EditText input = new EditText(this);
-        input.setHint("np. Kraków, Warszawa, Gdańsk");
+        input.setHint(Lang.t(this, "main", "city_hint"));
         input.setSingleLine(true);
         box.addView(input);
 
         final String[] radiiLabels = new String[]{
-                "3.5 km (ULTRA spacer — budynki, parki, ścieżki)",
-                "7 km (Dzielnica / las — ścieżki, parki, budynki)",
-                "14 km (Duże miasto — drogi, parki, ścieżki)",
-                "22 km (CAŁY REGION 44×44 km — 4 sektory 2×2!)"
+                Lang.t(this, "main", "city_r1"),
+                Lang.t(this, "main", "city_r2"),
+                Lang.t(this, "main", "city_r3"),
+                Lang.t(this, "main", "city_r4")
         };
         final double[] radiiKm = new double[]{3.5, 7.0, 14.0, 22.0};
         final int[] chosen = new int[]{0};
 
         new AlertDialog.Builder(this)
-                .setTitle("Pobierz mapę offline")
+                .setTitle(Lang.t(this, "main", "city_title"))
                 .setView(box)
                 .setSingleChoiceItems(radiiLabels, 0, new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int which) { chosen[0] = which; }
                 })
-                .setPositiveButton("POBIERZ", new DialogInterface.OnClickListener() {
+                .setPositiveButton(Lang.t(this, "main", "city_btn_dl"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
                         String q = input.getText().toString().trim();
                         if (q.isEmpty()) {
-                            Toast.makeText(MainActivity.this, "Wpisz nazwę miejscowości", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(MainActivity.this, Lang.t(MainActivity.this, "main", "city_empty"), Toast.LENGTH_SHORT).show();
                             return;
                         }
-                        startDownloadUi("Szukam " + q + "...");
+                        startDownloadUi(Lang.tf(MainActivity.this, "main", "city_searching", q));
                         OfflineMapDownloader.downloadByCityName(MainActivity.this, q, radiiKm[chosen[0]], mapDlCallback);
                     }
                 })
-                .setNegativeButton("Anuluj", null)
+                .setNegativeButton(Lang.t(this, "main", "city_btn_cancel"), null)
                 .show();
     }
 
     private void showAlarmTimeDialog() {
         CoverAlarm.syncFromSystem(this);
         String msg = CoverAlarm.enabled
-                ? ("Następny budzik w Zegarze: " + CoverAlarm.getTimeString() + " (" + CoverAlarm.nextDayTag + ")\nMożesz dodać kolejny albo otworzyć pełną listę w Zegarze.")
-                : "Brak aktywnych budzików w Zegarze systemowym (ikona na klapce jest ukryta).";
+                ? Lang.tf(this, "alarm", "dialog_next", CoverAlarm.getTimeString(), CoverAlarm.nextDayTag)
+                : Lang.t(this, "alarm", "dialog_none");
         new AlertDialog.Builder(this)
-                .setTitle("Budziki systemowe (Zegar)")
+                .setTitle(Lang.t(this, "alarm", "dialog_title"))
                 .setMessage(msg)
-                .setPositiveButton("+ DODAJ BUDZIK", new DialogInterface.OnClickListener() {
+                .setPositiveButton(Lang.t(this, "alarm", "dialog_add"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int w) {
                         int initH = CoverAlarm.enabled ? CoverAlarm.nextHour : 7;
@@ -788,7 +851,8 @@ public class MainActivity extends Activity {
                                     @Override
                                     public void onTimeSet(android.widget.TimePicker view, int h, int m) {
                                         CoverAlarm.addSystemAlarm(MainActivity.this, h, m);
-                                        mapStatusText.setText("⏰ Dodano budzik " + String.format(Locale.US, "%02d:%02d", h, m) + " do Zegara!");
+                                        mapStatusText.setText(Lang.tf(MainActivity.this, "alarm", "dialog_added",
+                                                String.format(Locale.US, "%02d:%02d", h, m)));
                                         handler.postDelayed(new Runnable() {
                                             @Override public void run() {
                                                 CoverAlarm.syncFromSystem(MainActivity.this);
@@ -799,19 +863,19 @@ public class MainActivity extends Activity {
                                 }, initH, initM, true).show();
                     }
                 })
-                .setNeutralButton("Otwórz Zegar", new DialogInterface.OnClickListener() {
+                .setNeutralButton(Lang.t(this, "alarm", "dialog_open"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int w) {
                         CoverAlarm.openStockClockAlarms(MainActivity.this);
                     }
                 })
-                .setNegativeButton("Zamknij", null)
+                .setNegativeButton(Lang.t(this, "alarm", "dialog_close"), null)
                 .show();
     }
 
     private void showWeatherLocationDialog() {
         final EditText input = new EditText(this);
-        input.setHint("Wpisz miasto (puste = AUTO z GPS)");
+        input.setHint(Lang.t(this, "weather", "dialog_hint"));
         input.setSingleLine(true);
         LinearLayout box = new LinearLayout(this);
         box.setPadding(dp(16), dp(10), dp(16), dp(4));
@@ -819,35 +883,36 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         String cur = CoverWeather.hasData
-                ? ("Teraz: " + CoverWeather.tempC + "°C · " + CoverWeather.conditionLabel + " (" + CoverWeather.locationName + ")")
-                : "Brak zapisanej pogody";
+                ? Lang.tf(this, "weather", "dialog_now", CoverWeather.tempC, CoverWeather.getConditionLabel(this), CoverWeather.locationName)
+                : Lang.t(this, "weather", "dialog_no_data");
 
         new AlertDialog.Builder(this)
-                .setTitle("Pogoda Meteo '97")
+                .setTitle(Lang.t(this, "weather", "dialog_title"))
                 .setMessage(cur)
                 .setView(box)
-                .setPositiveButton("USTAW / ODŚWIEŻ", new DialogInterface.OnClickListener() {
+                .setPositiveButton(Lang.t(this, "weather", "dialog_btn_set"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
                         final String q = input.getText().toString().trim();
                         if (q.isEmpty()) {
                             CoverWeather.useAutoLocation(MainActivity.this);
-                            mapStatusText.setText("Pobieram pogodę (AUTO)...");
+                            mapStatusText.setText(Lang.t(MainActivity.this, "weather", "dialog_fetching_auto"));
                             CoverWeather.refreshIfNeeded(MainActivity.this, true, new CoverWeather.Callback() {
                                 @Override public void onUpdated(final boolean ok) {
                                     runOnUiThread(new Runnable() {
                                         @Override public void run() {
                                             mapStatusText.setText(ok
-                                                    ? ("Pogoda: " + CoverWeather.tempC + "°C · " + CoverWeather.conditionLabel)
-                                                    : ("Błąd pogody: " + CoverWeather.lastError));
+                                                    ? Lang.tf(MainActivity.this, "weather", "dialog_ok",
+                                                            CoverWeather.tempC, CoverWeather.getConditionLabel(MainActivity.this))
+                                                    : Lang.tf(MainActivity.this, "weather", "dialog_err", CoverWeather.lastError));
                                             refreshUi();
                                         }
                                     });
                                 }
                             });
                         } else {
-                            mapStatusText.setText("Szukam miasta pogody: " + q + "...");
-                            OfflineMapDownloader.geocodeTarget(q, new OfflineMapDownloader.TargetCallback() {
+                            mapStatusText.setText(Lang.tf(MainActivity.this, "weather", "dialog_fetching_city", q));
+                            OfflineMapDownloader.geocodeTarget(MainActivity.this, q, new OfflineMapDownloader.TargetCallback() {
                                 @Override
                                 public void onResult(boolean ok, double tLat, double tLon, final String msg) {
                                     if (!ok) {
@@ -862,8 +927,10 @@ public class MainActivity extends Activity {
                                             runOnUiThread(new Runnable() {
                                                 @Override public void run() {
                                                     mapStatusText.setText(wOk
-                                                            ? ("Pogoda " + CoverWeather.locationName + ": " + CoverWeather.tempC + "°C · " + CoverWeather.conditionLabel)
-                                                            : ("Błąd pogody: " + CoverWeather.lastError));
+                                                            ? Lang.tf(MainActivity.this, "weather", "dialog_ok_city",
+                                                                    CoverWeather.locationName, CoverWeather.tempC,
+                                                                    CoverWeather.getConditionLabel(MainActivity.this))
+                                                            : Lang.tf(MainActivity.this, "weather", "dialog_err", CoverWeather.lastError));
                                                     refreshUi();
                                                 }
                                             });
@@ -887,13 +954,13 @@ public class MainActivity extends Activity {
                         });
                     }
                 })
-                .setNegativeButton("Anuluj", null)
+                .setNegativeButton(Lang.t(this, "weather", "dialog_btn_cancel"), null)
                 .show();
     }
 
     private void showSetTargetDialog() {
         final EditText input = new EditText(this);
-        input.setHint("np. Park Poniatowskiego, ul. Piotrkowska...");
+        input.setHint(Lang.t(this, "main", "target_hint"));
         input.setSingleLine(true);
         LinearLayout box = new LinearLayout(this);
         box.setPadding(dp(16), dp(10), dp(16), dp(4));
@@ -901,15 +968,15 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         new AlertDialog.Builder(this)
-                .setTitle("Ustaw cel na mapie GPS '97")
+                .setTitle(Lang.t(this, "main", "target_title"))
                 .setView(box)
-                .setPositiveButton("USTAW CEL", new DialogInterface.OnClickListener() {
+                .setPositiveButton(Lang.t(this, "main", "target_btn_set"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
                         final String q = input.getText().toString().trim();
                         if (q.isEmpty()) return;
-                        mapStatusText.setText("Szukam celu: " + q + "...");
-                        OfflineMapDownloader.geocodeTarget(q, new OfflineMapDownloader.TargetCallback() {
+                        mapStatusText.setText(Lang.tf(MainActivity.this, "main", "target_searching", q));
+                        OfflineMapDownloader.geocodeTarget(MainActivity.this, q, new OfflineMapDownloader.TargetCallback() {
                             @Override
                             public void onResult(final boolean ok, final double tLat, final double tLon, final String msg) {
                                 runOnUiThread(new Runnable() {
@@ -917,7 +984,7 @@ public class MainActivity extends Activity {
                                     public void run() {
                                         if (ok) {
                                             CoverGpsEngine.setWaypoint(MainActivity.this, tLat, tLon, q);
-                                            mapStatusText.setText("◆ CEL USTAWIONY: " + q);
+                                            mapStatusText.setText(Lang.tf(MainActivity.this, "main", "target_set_ok", q));
                                             previewMode = 3;
                                             refreshUi();
                                         } else {
@@ -929,32 +996,33 @@ public class MainActivity extends Activity {
                         });
                     }
                 })
-                .setNeutralButton("Usuń cel", new DialogInterface.OnClickListener() {
+                .setNeutralButton(Lang.t(this, "main", "target_btn_clear"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
                         CoverGpsEngine.clearWaypoint(MainActivity.this);
-                        mapStatusText.setText("Cel usunięty.");
+                        mapStatusText.setText(Lang.t(MainActivity.this, "main", "target_cleared"));
                         refreshUi();
                     }
                 })
-                .setNegativeButton("Anuluj", null)
+                .setNegativeButton(Lang.t(this, "main", "city_btn_cancel"), null)
                 .show();
     }
 
     private void downloadAroundCurrentGps() {
         final LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
         if (lm == null) {
-            mapStatusText.setText("Brak modułu GPS.");
+            mapStatusText.setText(Lang.t(this, "main", "gps_no_module"));
             return;
         }
         try {
+            final String myArea = Lang.t(this, "main", "gps_my_area");
             Location loc = CoverGpsEngine.getBestLastKnownLocation(this);
             if (loc != null && loc.getAccuracy() <= 150f) {
-                startDownloadUi(String.format(Locale.US, "Pobieram mapę spacerową 3.5 km (±%.0fm)...", loc.getAccuracy()));
-                OfflineMapDownloader.downloadAroundPoint(this, "MOJA OKOLICA", loc.getLatitude(), loc.getLongitude(), 3.5, mapDlCallback);
+                startDownloadUi(Lang.tf(this, "main", "gps_dl_walk", loc.getAccuracy()));
+                OfflineMapDownloader.downloadAroundPoint(this, myArea, loc.getLatitude(), loc.getLongitude(), 3.5, mapDlCallback);
                 return;
             }
-            startDownloadUi("Ustalam dokładną pozycję GPS + Fused...");
+            startDownloadUi(Lang.t(this, "main", "gps_fixing"));
             final boolean[] handled = new boolean[]{false};
             LocationListener oneShot = new LocationListener() {
                 @Override
@@ -963,7 +1031,7 @@ public class MainActivity extends Activity {
                     if (fresh.hasAccuracy() && fresh.getAccuracy() > 250f) return;
                     handled[0] = true;
                     try { lm.removeUpdates(this); } catch (Exception ignored) {}
-                    OfflineMapDownloader.downloadAroundPoint(MainActivity.this, "MOJA OKOLICA",
+                    OfflineMapDownloader.downloadAroundPoint(MainActivity.this, myArea,
                             fresh.getLatitude(), fresh.getLongitude(), 3.5, mapDlCallback);
                 }
                 @Override public void onStatusChanged(String p, int s, Bundle e) {}
@@ -984,16 +1052,16 @@ public class MainActivity extends Activity {
                         try { lm.removeUpdates(oneShot); } catch (Exception ignored) {}
                         Location fallback = CoverGpsEngine.getBestLastKnownLocation(MainActivity.this);
                         if (fallback != null) {
-                            OfflineMapDownloader.downloadAroundPoint(MainActivity.this, "MOJA OKOLICA",
+                            OfflineMapDownloader.downloadAroundPoint(MainActivity.this, myArea,
                                     fallback.getLatitude(), fallback.getLongitude(), 3.5, mapDlCallback);
                         } else {
-                            finishDownloadUi("Brak pozycji GPS — użyj opcji WPISZ MIASTO.");
+                            finishDownloadUi(Lang.t(MainActivity.this, "main", "gps_no_fix_use_city"));
                         }
                     }
                 }
             }, 10000L);
         } catch (SecurityException se) {
-            mapStatusText.setText("Brak uprawnienia lokalizacji — włącz GPS dla Cover Notifier.");
+            mapStatusText.setText(Lang.t(this, "main", "gps_no_perm"));
         }
     }
 
@@ -1041,7 +1109,7 @@ public class MainActivity extends Activity {
         List<OfflineVectorMap.MapRegion> regs = OfflineVectorMap.getUserRegions(this);
         if (regs.isEmpty()) {
             TextView tv = new TextView(this);
-            tv.setText("• MANHATTAN '97 (wbudowane demo · drogi + 1762 budynki)\n  Pobierz swoje miasto poniżej!");
+            tv.setText(Lang.t(this, "main", "maps_demo"));
             tv.setTextColor(0xFF9CA3AF);
             tv.setTypeface(Typeface.MONOSPACE);
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
@@ -1050,7 +1118,7 @@ public class MainActivity extends Activity {
             for (final OfflineVectorMap.MapRegion r : regs) {
                 TextView tv = new TextView(this);
                 long kb = Math.max(1L, r.fileSizeBytes / 1024L);
-                tv.setText("✓ " + r.name + " · " + r.wayCount + " dróg · " + kb + " KB  [usuń]");
+                tv.setText(Lang.tf(this, "main", "maps_row", r.name, r.wayCount, kb));
                 tv.setTextColor(0xFF4ADE80);
                 tv.setTypeface(Typeface.MONOSPACE);
                 tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
@@ -1060,8 +1128,8 @@ public class MainActivity extends Activity {
                     public void onClick(View v) {
                         if (r.filePath == null) return;
                         new AlertDialog.Builder(MainActivity.this)
-                                .setTitle("Usunąć mapę " + r.name + "?")
-                                .setPositiveButton("Usuń", new DialogInterface.OnClickListener() {
+                                .setTitle(Lang.tf(MainActivity.this, "main", "maps_del_title", r.name))
+                                .setPositiveButton(Lang.t(MainActivity.this, "main", "maps_del_btn"), new DialogInterface.OnClickListener() {
                                     @Override
                                     public void onClick(DialogInterface d, int w) {
                                         new File(r.filePath).delete();
@@ -1079,7 +1147,7 @@ public class MainActivity extends Activity {
                                         });
                                     }
                                 })
-                                .setNegativeButton("Anuluj", null)
+                                .setNegativeButton(Lang.t(MainActivity.this, "main", "city_btn_cancel"), null)
                                 .show();
                     }
                 });
@@ -1124,7 +1192,7 @@ public class MainActivity extends Activity {
                     testBtn.setText("▶ TEST (4s)");
                     NotifItem demo = new NotifItem(
                             "TEST_1", "com.whatsapp", "WhatsApp", 0xFF22C55E,
-                            "Plissken", "Cel zlokalizowany. Czekam przy moście 69!",
+                            "Plissken", Lang.t(MainActivity.this, "main", "demo_msg"),
                             System.currentTimeMillis(),
                             CoverNotifListener.loadAppIcon(MainActivity.this, "com.whatsapp", null)
                     );
@@ -1193,7 +1261,7 @@ public class MainActivity extends Activity {
             }
             preview.setNotification(theme, "WhatsApp", 0xFF22C55E,
                     cachedDemoIcon,
-                    "Plissken", "Cel zlokalizowany. Czekam przy moście 69!", 0, 4, bat);
+                    "Plissken", Lang.t(this, "main", "demo_msg"), 0, 4, bat);
         } else if (previewMode == 1) {
             preview.setEmptyState(theme, bat);
         } else if (previewMode == 2) {

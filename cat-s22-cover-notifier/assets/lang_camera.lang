@@ -1,0 +1,20 @@
+# Camera / Selfie 5MP localization (PL|EN)
+starting=Uruchamiam...|Starting...
+no_perm=Brak uprawnienia CAMERA|No CAMERA permission
+connecting=Łączę kamerę...|Connecting camera...
+live=LIVE|LIVE
+saved=ZAPISANO!|SAVED!
+save_err=BŁĄD ZAPISU|SAVE ERROR
+cam_err=Błąd kamery (%d)|Camera error (%d)
+no_access=Brak dostępu CAMERA|No CAMERA access
+err_generic=Błąd: %s|Error: %s
+preview_err=Błąd podglądu|Preview error
+session_err=Błąd sesji kamery|Camera session error
+start_err=Błąd startu|Start error
+photo_err=BŁĄD ZDJĘCIA|PHOTO ERROR
+fgs_cam_title=Cover Selfie aktywne|Cover Selfie active
+fgs_cam_text=Podgląd tylnej kamery na klapce|Rear camera viewfinder on cover
+fgs_gps_title=Cover GPS (Escape '97)|Cover GPS (Escape '97)
+fgs_gps_text=Offline mapa wektorowa i GNSS|Offline vector map & GNSS
+fgs_mic_title=Cover Dyktafon|Cover Voice Recorder
+fgs_mic_text=Nagrywanie notatki głosowej|Recording voice note

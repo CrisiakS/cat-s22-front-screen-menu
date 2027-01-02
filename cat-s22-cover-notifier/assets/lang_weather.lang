@@ -1,0 +1,21 @@
+# Weather Meteo '97 (PL|EN)
+feels_like=ODCZ.|FEELS
+no_data=BRAK DANYCH|NO DATA
+loc_local=LOKALNA|LOCAL
+loc_city=MIASTO|CITY
+loc_gps_net=GPS/SIEĆ|GPS/NET
+err_no_loc=BRAK LOKALIZACJI|NO LOCATION
+err_offline=OFFLINE / BŁĄD|OFFLINE / ERR
+press_yellow=Wciśnij ŻÓŁTY|Press ACTION
+btn_refresh=● ODŚWIEŻ POGODĘ|● REFRESH WEATHER
+dialog_title=Pogoda Meteo '97|Weather Meteo '97
+dialog_hint=Wpisz miasto (puste = AUTO z GPS)|Enter city (blank = AUTO from GPS)
+dialog_now=Teraz: %d°C · %s (%s)|Now: %d°C · %s (%s)
+dialog_no_data=Brak zapisanej pogody|No cached weather yet
+dialog_btn_set=USTAW / ODŚWIEŻ|SET / REFRESH
+dialog_btn_cancel=Anuluj|Cancel
+dialog_fetching_auto=Pobieram pogodę (AUTO)...|Fetching weather (AUTO)...
+dialog_fetching_city=Szukam miasta pogody: %s...|Searching weather city: %s...
+dialog_ok=Pogoda: %d°C · %s|Weather: %d°C · %s
+dialog_ok_city=Pogoda %s: %d°C · %s|Weather %s: %d°C · %s
+dialog_err=Błąd pogody: %s|Weather error: %s

@@ -15,7 +15,46 @@ import java.util.List;
 public class CoverPopupController {
     private static final Handler mainHandler = new Handler(Looper.getMainLooper());
     private static CoverWindowHost activePresentation;
+    private static CoverWindowHost activityHost;
     private static PowerManager.WakeLock activeWakeLock;
+
+    public static void attachActivityHost(final Context ctx, final CoverWindowHost host) {
+        final Context appCtx = ctx.getApplicationContext();
+        mainHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                lastAppCtx = appCtx;
+                activityHost = host;
+                activePresentation = host;
+                interactiveSession = true;
+                refreshNotifList(appCtx);
+                renderCurrentScreen(appCtx);
+                mainHandler.removeCallbacks(sleepCoverTask);
+            }
+        });
+    }
+
+    public static void detachActivityHost(final CoverWindowHost host) {
+        mainHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                if (activityHost == host) {
+                    activityHost = null;
+                }
+                if (activePresentation == host) {
+                    activePresentation = null;
+                    interactiveSession = false;
+                    mainHandler.removeCallbacks(liveRefreshTask);
+                    stopSelfieCameraIfActive();
+                    CoverSandEngine.stop();
+                    CoverGpsEngine.stop(lastAppCtx);
+                    CoverTetrisEngine.pause();
+                    CoverPlatformerEngine.pause();
+                    CoverMazeEngine.stop();
+                }
+            }
+        });
+    }
 
     private static final List<NotifItem> currentItems = new ArrayList<NotifItem>();
     private static int currentIndex = 0;
@@ -58,13 +97,14 @@ public class CoverPopupController {
     private static CoverModules.BatteryInfo cachedBatInfo = null;
     private static String cachedRingerLabel = "DZWONEK";
 
-    public static volatile String lastStatus = "Gotowy";
+    public static volatile String lastStatus = "Ready";
 
     /** Releases WakeLock + KEEP_SCREEN_ON after timeout WITHOUT dismissing Presentation -> zero stock-clock flash! */
     private static final Runnable sleepCoverTask = new Runnable() {
         @Override
         public void run() {
             if (CoverCallController.isCallScreenActive()) return;
+            if (activityHost != null && activityHost.isShowing()) return;
             interactiveSession = false;
             disarmConfirm();
             mainHandler.removeCallbacks(liveRefreshTask);
@@ -1032,14 +1072,20 @@ public class CoverPopupController {
 
     private static void ensureAttachedAndDraw(Context appCtx, boolean wakeScreen, long awakeDurMs) {
         lastAppCtx = appCtx;
-        if (!Settings.canDrawOverlays(appCtx)) {
-            lastStatus = "Brak uprawnienia nakładki";
-            return;
-        }
-        Display cover = findCoverDisplay(appCtx);
-        if (cover == null) {
-            lastStatus = "Nie wykryto displayId=1";
-            return;
+        boolean usingActivity = (activityHost != null && activityHost.isShowing());
+        Display cover = null;
+        if (usingActivity) {
+            activePresentation = activityHost;
+        } else {
+            if (!Settings.canDrawOverlays(appCtx)) {
+                lastStatus = Lang.t(appCtx, "menu", "status_no_ovr");
+                return;
+            }
+            cover = findCoverDisplay(appCtx);
+            if (cover == null) {
+                lastStatus = Lang.t(appCtx, "menu", "status_no_disp");
+                return;
+            }
         }
 
         if (wakeScreen && awakeDurMs > 0) {
@@ -1093,9 +1139,33 @@ public class CoverPopupController {
                 mainHandler.postDelayed(liveRefreshTask, 320L);
             }
         } catch (Exception e) {
-            lastStatus = "Błąd ekranu: " + e.getClass().getSimpleName();
+            lastStatus = Lang.tf(appCtx, "menu", "status_disp_err", e.getClass().getSimpleName());
             CoverLogger.logError("COVER", "ensureAttachedAndDraw failed on Display", e);
             fullDismiss();
+            // Tier 5 last-resort fallback: if all overlay/Presentation tiers failed on an exotic ROM,
+            // try launching CoverScreenActivity directly onto the external Display ID (Android 8.0+ API 26)!
+            if (cover != null && launchCoverActivityOnExternalDisplay(appCtx)) {
+                CoverLogger.log("COVER", "Fallback Tier5(CoverScreenActivity) launched on Display #" + cover.getDisplayId());
+            }
+        }
+    }
+
+    /** Launches standalone CoverScreenActivity directly onto the external display (no ADB required!). */
+    public static boolean launchCoverActivityOnExternalDisplay(Context ctx) {
+        if (ctx == null) return false;
+        Display cover = findCoverDisplay(ctx);
+        if (cover == null) return false;
+        try {
+            android.content.Intent i = new android.content.Intent(ctx, CoverScreenActivity.class);
+            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            android.app.ActivityOptions opts = android.app.ActivityOptions.makeBasic();
+            opts.setLaunchDisplayId(cover.getDisplayId());
+            ctx.startActivity(i, opts.toBundle());
+            CoverLogger.log("COVER", "Launched CoverScreenActivity on Display #" + cover.getDisplayId() + " (" + cover.getName() + ")");
+            return true;
+        } catch (Throwable t) {
+            CoverLogger.logError("COVER", "launchCoverActivityOnExternalDisplay failed on Display #" + cover.getDisplayId(), t);
+            return false;
         }
     }
 
@@ -1131,23 +1201,23 @@ public class CoverPopupController {
                 break;
             case CoverNotifView.MODE_WALK:
                 v.setWalkState(theme, walkFrame, bi.pct);
-                lastStatus = "Spacer: " + CoverModules.walkSteps + " kroków";
+                lastStatus = Lang.tf(appCtx, "tools", "walk_status", CoverModules.walkSteps);
                 break;
             case CoverNotifView.MODE_MUSIC:
                 v.setMusicState(theme, CoverModules.getMediaInfo(appCtx), bi.pct);
-                lastStatus = "Muzyka";
+                lastStatus = Lang.t(appCtx, "menu", "status_music");
                 break;
             case CoverNotifView.MODE_STOPWATCH:
                 v.setStopwatchState(theme, bi.pct);
-                lastStatus = "Stoper";
+                lastStatus = Lang.t(appCtx, "menu", "status_timer");
                 break;
             case CoverNotifView.MODE_TOOLS:
                 v.setToolsState(theme, bi, CoverModules.getRingerLabel(appCtx));
-                lastStatus = "Latarka: " + (CoverModules.torchOn ? "WŁ" : "WYŁ") + " · " + CoverModules.getRingerLabel(appCtx);
+                lastStatus = CoverModules.getRingerLabel(appCtx);
                 break;
             case CoverNotifView.MODE_RECORDER:
                 v.setRecorderState(theme, bi.pct);
-                lastStatus = "Dyktafon: " + CoverModules.recStatus;
+                lastStatus = Lang.tf(appCtx, "menu", "status_recorder", CoverModules.recStatus);
                 break;
             case CoverNotifView.MODE_SELFIE:
                 v.setSelfieHud(theme, selfieCountdown, selfieBanner, selfieShutterBlink);
@@ -1155,7 +1225,7 @@ public class CoverPopupController {
                 break;
             case CoverNotifView.MODE_SAND:
                 v.setSandState(theme, bi.pct);
-                lastStatus = "Piasek: " + CoverSandEngine.getHeaderLabel();
+                lastStatus = "Sand 360°: " + CoverSandEngine.getHeaderLabel();
                 break;
             case CoverNotifView.MODE_GPS:
                 v.setGpsState(theme, bi.pct);
@@ -1163,33 +1233,34 @@ public class CoverPopupController {
                 break;
             case CoverNotifView.MODE_WEATHER:
                 v.setWeatherState(theme, bi.pct);
-                lastStatus = "Pogoda: " + (CoverWeather.hasData ? (CoverWeather.tempC + "°C " + CoverWeather.conditionLabel) : "Odczyt");
+                lastStatus = Lang.tf(appCtx, "menu", "status_weather", CoverWeather.hasData ? (CoverWeather.tempC + "°C " + CoverWeather.getConditionLabel(appCtx)) : "...");
                 break;
             case CoverNotifView.MODE_TETRIS:
                 v.setTetrisState(theme, bi.pct);
-                lastStatus = "Tetris '97: " + CoverTetrisEngine.score + " pkt";
+                lastStatus = "Tetris '97: " + CoverTetrisEngine.score;
                 break;
             case CoverNotifView.MODE_PLATFORMER:
                 v.setPlatformerState(theme, bi.pct);
-                lastStatus = "Escape '97: S" + CoverPlatformerEngine.sector + " · " + CoverPlatformerEngine.score + " pkt";
+                lastStatus = "Escape '97: S" + CoverPlatformerEngine.sector + " · " + CoverPlatformerEngine.score;
                 break;
             case CoverNotifView.MODE_MAZE:
                 v.setMazeState(theme, bi.pct);
-                lastStatus = "Labirynt '97: P" + CoverMazeEngine.level + "/" + CoverMazeEngine.NUM_LEVELS;
+                lastStatus = "Maze '97: " + CoverMazeEngine.level + "/" + CoverMazeEngine.NUM_LEVELS;
                 break;
             case CoverNotifView.MODE_ALARM:
                 v.setAlarmState(theme, bi.pct);
-                lastStatus = "Budzik: " + (CoverAlarm.enabled ? CoverAlarm.getTimeString() : "WYŁ");
+                lastStatus = Lang.tf(appCtx, "menu", "status_alarm", CoverAlarm.enabled ? CoverAlarm.getTimeString() : Lang.t(appCtx, "tools", "sys_off"));
                 break;
             case CoverNotifView.MODE_CALL:
                 v.setCallState(theme, bi.pct);
-                lastStatus = (CoverCallController.callState == CoverCallController.STATE_RINGING ? "Połączenie: " : "Rozmowa: ")
-                        + CoverCallController.getDisplayCaller(appCtx);
+                lastStatus = Lang.tf(appCtx, "menu",
+                        CoverCallController.callState == CoverCallController.STATE_RINGING ? "status_call_ring" : "status_call_act",
+                        CoverCallController.getDisplayCaller(appCtx));
                 break;
             default:
                 if (currentItems.isEmpty()) {
                     v.setEmptyState(theme, bi.pct);
-                    lastStatus = "Czuwanie (" + AppConfig.THEME_NAMES[theme] + ")";
+                    lastStatus = Lang.tf(appCtx, "menu", "status_standby", AppConfig.THEME_NAMES[theme]);
                 } else {
                     if (currentIndex < 0 || currentIndex >= currentItems.size()) currentIndex = 0;
                     NotifItem it = currentItems.get(currentIndex);
@@ -1223,6 +1294,9 @@ public class CoverPopupController {
 
     private static void dismissPresentation() {
         if (activePresentation != null) {
+            if (activePresentation == activityHost && activityHost.isShowing()) {
+                return; // Never dismiss user-opened standalone CoverScreenActivity from background lid/screen events
+            }
             try { activePresentation.dismiss(); } catch (Exception ignored) {}
             activePresentation = null;
         }

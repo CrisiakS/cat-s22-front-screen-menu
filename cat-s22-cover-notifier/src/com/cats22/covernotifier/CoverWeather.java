@@ -131,19 +131,19 @@ public class CoverWeather {
                 try {
                     SharedPreferences p = appCtx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
                     double lat = Double.NaN, lon = Double.NaN;
-                    String label = "LOKALNA";
+                    String label = Lang.t(appCtx, "weather", "loc_local");
 
                     if (p.getBoolean("custom_loc", false)) {
                         lat = Double.parseDouble(p.getString("custom_lat", "52.2297"));
                         lon = Double.parseDouble(p.getString("custom_lon", "21.0122"));
-                        label = p.getString("custom_name", "MIASTO");
+                        label = p.getString("custom_name", Lang.t(appCtx, "weather", "loc_city"));
                     } else {
                         // Zero-battery: read best cached Fused/GPS/Network fix, or fallback to user's offline map center!
                         Location cached = CoverGpsEngine.getBestLastKnownLocation(appCtx);
                         if (cached != null) {
                             lat = cached.getLatitude();
                             lon = cached.getLongitude();
-                            label = "GPS/SIEĆ";
+                            label = Lang.t(appCtx, "weather", "loc_gps_net");
                         } else if (CoverGpsEngine.hasFix) {
                             lat = CoverGpsEngine.lat;
                             lon = CoverGpsEngine.lon;
@@ -159,7 +159,7 @@ public class CoverWeather {
                     }
 
                     if (Double.isNaN(lat) || Double.isNaN(lon)) {
-                        lastError = "BRAK LOKALIZACJI";
+                        lastError = Lang.t(appCtx, "weather", "err_no_loc");
                         return;
                     }
 
@@ -211,7 +211,7 @@ public class CoverWeather {
                     saveCache(appCtx);
                     ok = true;
                 } catch (Exception e) {
-                    lastError = "OFFLINE / BŁĄD";
+                    lastError = Lang.t(appCtx, "weather", "err_offline");
                 } finally {
                     fetching = false;
                     if (cb != null) cb.onUpdated(ok);

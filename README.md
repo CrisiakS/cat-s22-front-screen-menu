@@ -2,14 +2,14 @@
 
 > **Turn the tiny 128×128 external cover display of the Cat S22 Flip into a full-featured, 3-button retro CRT Mini-OS** — inspired by *Escape from New York (1981 / USPF-97)*, with offline vector GPS & A\* walking navigation, 3-button & accelerometer arcade games, native Google Clock alarm sync, kitchen timer, weather, 5MP cover selfie camera, voice recorder, and 9 switchable themes.
 
-[![Device](https://img.shields.io/badge/Device-Cat%20S22%20Flip%20%2B%2016%20Keypad%20Flips-33FF66?style=for-the-badge&logo=android&logoColor=000)](APK/CatS22FrontScreenMenu-v4.9.1.apk)
-[![Version](https://img.shields.io/badge/Release-v4.9.1-FF2A2A?style=for-the-badge)](APK/CatS22FrontScreenMenu-v4.9.1.apk)
+[![Device](https://img.shields.io/badge/Device-Cat%20S22%20Flip%20%2B%2017%20Keypad%20Flips-33FF66?style=for-the-badge&logo=android&logoColor=000)](APK/CatS22FrontScreenMenu-v4.9.2.apk)
+[![Version](https://img.shields.io/badge/Release-v4.9.2-FF2A2A?style=for-the-badge)](APK/CatS22FrontScreenMenu-v4.9.2.apk)
 [![Changelog](https://img.shields.io/badge/Changelog-View%20History-38BDF8?style=for-the-badge)](CHANGELOG.md)
 [![Languages](https://img.shields.io/badge/Languages-EN%20%2F%20PL-FACC15?style=for-the-badge)](#-system-settings)
 [![License](https://img.shields.io/badge/License-MIT-2CF2FF?style=for-the-badge)](LICENSE)
 
 > [!TIP]
-> **New in v4.9.1:** Fixed the Android 14+ / **ALT MIVE Style Folder 2** external display crash (`WindowContext 2037 vs 2038` mismatch, verified on Android 14 `284×240`), lowered minimum requirement to **Android 8.0+ (API 26)**, fixed `Selfie 5MP` black overlay + added **Selfie Camera Rotation**, and eliminated UI/ANR stalls during rapid use — see the full [Changelog](CHANGELOG.md).
+> **New in v4.9.2:** Added standalone fullscreen **`CoverScreenActivity`** (launchable right from the Home tab on the current screen, sent directly to the external display without ADB via **On Cover Disp**, or via `adb --display 1`, plus automatic Tier 5 fallback), added **Telstra T-Flip 5G (ZTE Z2338T)** profile, refactored every module into dedicated per-app **`.lang` localization files** for 100% clean EN/PL coverage, and added an **About & GitHub** card — see the full [Changelog](CHANGELOG.md).
 
 > [!NOTE]
 > **100% Vibecoded Personal Project:** This app was 100% vibecoded as a personal side project to cut down on screentime and make it possible to handle most everyday tasks on the Cat S22 Flip **without even opening the phone**. Feel free to download, use, or modify it if it's useful to you — shared as-is!

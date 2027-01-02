@@ -37,7 +37,7 @@ public class OfflineMapDownloader {
         void onResult(boolean ok, double lat, double lon, String msg);
     }
 
-    public static void geocodeTarget(final String query, final TargetCallback cb) {
+    public static void geocodeTarget(final Context ctx, final String query, final TargetCallback cb) {
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -47,17 +47,21 @@ public class OfflineMapDownloader {
                     String jsonStr = httpGet(urlStr, 15000);
                     JSONArray arr = new JSONArray(jsonStr);
                     if (arr.length() == 0) {
-                        cb.onResult(false, 0, 0, "Nie znaleziono miejsca: " + query);
+                        cb.onResult(false, 0, 0, Lang.tf(ctx, "gps", "dl_not_found", query));
                         return;
                     }
                     JSONObject first = arr.getJSONObject(0);
                     cb.onResult(true, Double.parseDouble(first.getString("lat")),
                             Double.parseDouble(first.getString("lon")), "OK");
                 } catch (Exception e) {
-                    cb.onResult(false, 0, 0, "Błąd wyszukiwania: " + e.getMessage());
+                    cb.onResult(false, 0, 0, Lang.tf(ctx, "gps", "dl_search_err", String.valueOf(e.getMessage())));
                 }
             }
         }).start();
+    }
+
+    public static void geocodeTarget(final String query, final TargetCallback cb) {
+        geocodeTarget(null, query, cb);
     }
 
     private static final String[] OVERPASS_MIRRORS = new String[]{
@@ -71,13 +75,13 @@ public class OfflineMapDownloader {
             @Override
             public void run() {
                 try {
-                    cb.onProgress("Szukam: " + query + "...");
+                    cb.onProgress(Lang.tf(ctx, "gps", "dl_searching", query));
                     String urlStr = "https://nominatim.openstreetmap.org/search?format=json&limit=1&q="
                             + URLEncoder.encode(query.trim(), "UTF-8");
                     String jsonStr = httpGet(urlStr, 15000);
                     JSONArray arr = new JSONArray(jsonStr);
                     if (arr.length() == 0) {
-                        cb.onFinished(false, "Nie znaleziono miejscowości: " + query);
+                        cb.onFinished(false, Lang.tf(ctx, "gps", "dl_city_not_found", query));
                         return;
                     }
                     JSONObject first = arr.getJSONObject(0);
@@ -87,7 +91,7 @@ public class OfflineMapDownloader {
                     if (label.length() > 18) label = label.substring(0, 18);
                     downloadAroundInternal(ctx, label, lat, lon, radiusKm, cb);
                 } catch (Exception e) {
-                    cb.onFinished(false, "Błąd wyszukiwania: " + e.getMessage());
+                    cb.onFinished(false, Lang.tf(ctx, "gps", "dl_search_err", String.valueOf(e.getMessage())));
                 }
             }
         }).start();
@@ -147,14 +151,14 @@ public class OfflineMapDownloader {
                             + "way[railway~\"rail|tram\"](" + qb + ");"
                             + extraBldg
                             + ");out geom;";
-                    cb.onProgress("Pobieram duży region: sektor " + (qIdx + 1) + "/4...");
+                    cb.onProgress(Lang.tf(ctx, "gps", "dl_sector", qIdx + 1));
                     String resp = fetchOverpassWithFallback(qStr);
                     if (resp != null && resp.contains("\"elements\"")) {
                         fetchedBatches.add(new JSONObject(resp).getJSONArray("elements"));
                     }
                 }
                 if (fetchedBatches.isEmpty()) {
-                    cb.onFinished(false, "Serwer map zajęty — spróbuj mniejszy promień.");
+                    cb.onFinished(false, Lang.t(ctx, "gps", "dl_busy"));
                     return;
                 }
             } else {
@@ -168,16 +172,16 @@ public class OfflineMapDownloader {
                         + "way[railway~\"rail|tram\"](" + bbox + ");"
                         + "way[building](" + bBbox + ");"
                         + ");out geom;";
-                cb.onProgress("Pobieram drogi, parki i budynki OSM...");
+                cb.onProgress(Lang.t(ctx, "gps", "dl_downloading_osm"));
                 String resp = fetchOverpassWithFallback(overpassQuery);
                 if (resp == null || !resp.contains("\"elements\"")) {
-                    cb.onFinished(false, "Serwer map zajęty (timeout) — spróbuj za chwilę.");
+                    cb.onFinished(false, Lang.t(ctx, "gps", "dl_timeout"));
                     return;
                 }
                 fetchedBatches.add(new JSONObject(resp).getJSONArray("elements"));
             }
 
-            cb.onProgress("Kompiluję mapę binarną v2...");
+            cb.onProgress(Lang.t(ctx, "gps", "dl_compiling"));
             Map<String, Integer> nameMap = new HashMap<String, Integer>();
             List<String> nameList = new ArrayList<String>();
             List<CompiledWay> ways = new ArrayList<CompiledWay>(4096);
@@ -294,7 +298,7 @@ public class OfflineMapDownloader {
             }
 
             if (ways.isEmpty()) {
-                cb.onFinished(false, "Brak dróg w tym obszarze.");
+                cb.onFinished(false, Lang.t(ctx, "gps", "dl_no_roads"));
                 return;
             }
 
@@ -333,15 +337,15 @@ public class OfflineMapDownloader {
             // Atomic swap so the map engine never reads a half-written file
             if (outFile.exists()) outFile.delete();
             if (!tmpFile.renameTo(outFile)) {
-                cb.onFinished(false, "Błąd zapisu mapy (rename)");
+                cb.onFinished(false, Lang.t(ctx, "gps", "dl_rename_err"));
                 return;
             }
 
             OfflineVectorMap.reload(ctx);
             long kb = Math.max(1, outFile.length() / 1024L);
-            cb.onFinished(true, "Zapisano " + label + " (" + ways.size() + " elem., " + bldgCount + " bud., " + kb + " KB)!");
+            cb.onFinished(true, Lang.tf(ctx, "gps", "dl_saved", label, ways.size(), bldgCount, kb));
         } catch (Exception e) {
-            cb.onFinished(false, "Błąd zapisu mapy: " + e.getMessage());
+            cb.onFinished(false, Lang.tf(ctx, "gps", "dl_save_err", String.valueOf(e.getMessage())));
         }
     }
 

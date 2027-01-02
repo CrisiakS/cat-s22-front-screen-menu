@@ -74,7 +74,7 @@ public class CoverCameraController {
         activeCallback = cb;
 
         if (appCtx.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            statusMsg = "Brak uprawnienia CAMERA";
+            statusMsg = Lang.t(appCtx, "camera", "no_perm");
             notifyStatus(statusMsg);
             return;
         }
@@ -94,7 +94,7 @@ public class CoverCameraController {
         camThread.start();
         camHandler = new Handler(camThread.getLooper());
 
-        statusMsg = "Łączę kamerę...";
+        statusMsg = Lang.t(appCtx, "camera", "connecting");
         notifyStatus(statusMsg);
 
         if (textureView.isAvailable()) {
@@ -172,9 +172,9 @@ public class CoverCameraController {
                         byte[] bytes = new byte[buf.remaining()];
                         buf.get(bytes);
                         boolean ok = saveJpegToGallery(bytes);
-                        notifyPhotoSaved(ok, ok ? "ZAPISANO!" : "BŁĄD ZAPISU");
+                        notifyPhotoSaved(ok, ok ? Lang.t(appCtx, "camera", "saved") : Lang.t(appCtx, "camera", "save_err"));
                     } catch (Exception e) {
-                        notifyPhotoSaved(false, "BŁĄD ZAPISU");
+                        notifyPhotoSaved(false, Lang.t(appCtx, "camera", "save_err"));
                     } finally {
                         if (img != null) img.close();
                     }
@@ -206,15 +206,15 @@ public class CoverCameraController {
                     camera.close();
                     cameraDevice = null;
                     isOpen = false;
-                    statusMsg = "Błąd kamery (" + error + ")";
+                    statusMsg = Lang.tf(appCtx, "camera", "cam_err", error);
                     notifyStatus(statusMsg);
                 }
             }, camHandler);
         } catch (SecurityException se) {
-            statusMsg = "Brak dostępu CAMERA";
+            statusMsg = Lang.t(appCtx, "camera", "no_access");
             notifyStatus(statusMsg);
         } catch (Exception e) {
-            statusMsg = "Błąd: " + e.getClass().getSimpleName();
+            statusMsg = Lang.tf(appCtx, "camera", "err_generic", e.getClass().getSimpleName());
             notifyStatus(statusMsg);
         }
     }
@@ -251,21 +251,21 @@ public class CoverCameraController {
                                 statusMsg = "LIVE";
                                 notifyStatus("LIVE");
                             } catch (Exception e) {
-                                statusMsg = "Błąd podglądu";
+                                statusMsg = Lang.t(appCtx, "camera", "preview_err");
                                 notifyStatus(statusMsg);
                             }
                         }
 
                         @Override
                         public void onConfigureFailed(CameraCaptureSession session) {
-                            statusMsg = "Błąd sesji kamery";
+                            statusMsg = Lang.t(appCtx, "camera", "session_err");
                             notifyStatus(statusMsg);
                         }
                     },
                     camHandler
             );
         } catch (Exception e) {
-            statusMsg = "Błąd startu";
+            statusMsg = Lang.t(appCtx, "camera", "start_err");
             notifyStatus(statusMsg);
         }
     }
@@ -329,7 +329,7 @@ public class CoverCameraController {
                 }
             }, camHandler);
         } catch (Exception e) {
-            notifyPhotoSaved(false, "BŁĄD ZDJĘCIA");
+            notifyPhotoSaved(false, Lang.t(appCtx, "camera", "photo_err"));
         }
     }
 

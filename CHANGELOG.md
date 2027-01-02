@@ -2,6 +2,12 @@
 
 All notable changes to **Cat S22 Front-Screen Menu** are documented in this file.
 
+## [v4.9.2] — Standalone Fullscreen Cover Activity, Telstra T-Flip 5G Profile & Complete Per-App `.lang` Localization
+- **Standalone Fullscreen `CoverScreenActivity` (No-Overlay Mode + ADB `--display` Support):** Launch the full interactive cover UI as a regular Android Activity — directly from the Home tab (**On This Screen** for testing/preview, or **On Cover Disp** to push it straight to the external display via `ActivityOptions.setLaunchDisplayId()` without needing ADB!), via `adb shell am start --display 1 -n com.cats22.covernotifier/.CoverScreenActivity`, or automatically as a **Tier 5 fallback** if a ROM blocks all overlay tiers. Supports both hardware buttons and touch zones (top/bottom = scroll, center = OK, hold center = Menu).
+- **Telstra T-Flip 5G (ZTE Z2338T) Device Profile:** Added built-in `128×160` 2-Button profile with auto-detection for `Z2338T` / `T-Flip` / `Telstra`.
+- **100% EN / PL Per-App `.lang` Localization (`Lang.java` + 7 `assets/lang_*.lang` files):** Split all user-facing text into per-module bilingual `.lang` files (`lang_main`, `lang_menu`, `lang_gps`, `lang_camera`, `lang_weather`, `lang_alarm`, `lang_tools`) and eliminated every remaining mixed-language leak (including the Escape '97 ringer pill, Weather refresh screen, Media Remote, Map Browser, OSM downloader, and MainActivity dialogs).
+- **About & GitHub Card:** Added an **About** card on the Home tab with direct links to the GitHub repository and issue templates.
+
 ## [v4.9.1] — Android 12–17 / ALT MIVE 2 Display Fix, Android 8.0+ Support & Stability Hardening
 - **Android 12–17 / ALT MIVE Style Folder 2 Cover Overlay Fix (`CoverWindowHost`):** Fixed `IllegalArgumentException: Window type mismatch (2037 vs 2038)` on Android 14+ by introducing `DirectOverlayHost` using `createWindowContext(display, TYPE_APPLICATION_OVERLAY)` + `WindowManager.addView()` directly (verified live on Android 14 `284×240` secondary display!).
 - **Eliminated 60 FPS Binder IPC Stalls / ANRs:** Throttled battery/alarm/ringer system polls to 2-second intervals during high-FPS cover games (`Sand 360°`, `Escape '97`, `Maze '97`, `Tetris '97`) and cached preview icons in `MainActivity` to prevent "app busy / not responding" on low-RAM Android Go phones.

@@ -1,0 +1,40 @@
+# Main Companion App Dialogs & Map Manager (PL|EN)
+city_title=Pobierz mapę offline|Download Offline Map
+city_hint=np. Kraków, Warszawa, Gdańsk|e.g. London, New York, Krakow
+city_r1=3.5 km (ULTRA spacer — budynki, parki, ścieżki)|3.5 km (ULTRA walk — buildings, parks, footpaths)
+city_r2=7 km (Dzielnica / las — ścieżki, parki, budynki)|7 km (District / park — footpaths, parks, buildings)
+city_r3=14 km (Duże miasto — drogi, parki, ścieżki)|14 km (Large city — roads, parks, footpaths)
+city_r4=22 km (CAŁY REGION 44×44 km — 4 sektory 2×2!)|22 km (FULL REGION 44×44 km — 4 sectors 2×2!)
+city_btn_dl=POBIERZ|DOWNLOAD
+city_btn_cancel=Anuluj|Cancel
+city_empty=Wpisz nazwę miejscowości|Enter a city name
+city_searching=Szukam %s...|Searching %s...
+target_title=Ustaw cel na mapie GPS '97|Set Target on GPS '97 Map
+target_hint=np. Rynek Główny, ul. Piotrkowska...|e.g. Central Park, Main St...
+target_btn_set=USTAW CEL|SET TARGET
+target_btn_clear=Usuń cel|Clear target
+target_cleared=Cel usunięty.|Target cleared.
+target_searching=Szukam celu: %s...|Searching target: %s...
+target_set_ok=◆ CEL USTAWIONY: %s|◆ TARGET SET: %s
+maps_demo=• MANHATTAN '97 (wbudowane demo · drogi + 1762 budynki)\n  Pobierz swoje miasto poniżej!|• MANHATTAN '97 (built-in demo · roads + 1762 buildings)\n  Download your own city below!
+maps_row=✓ %s · %d dróg · %d KB  [usuń]|✓ %s · %d ways · %d KB  [del]
+maps_del_title=Usunąć mapę %s?|Delete map %s?
+maps_del_btn=Usuń|Delete
+gps_no_module=Brak modułu GPS.|No GPS module found.
+gps_dl_walk=Pobieram mapę spacerową 3.5 km (±%.0fm)...|Downloading 3.5 km walk map (±%.0fm)...
+gps_fixing=Ustalam dokładną pozycję GPS + Fused...|Acquiring accurate GPS + Fused fix...
+gps_no_fix_use_city=Brak pozycji GPS — użyj opcji WPISZ MIASTO.|No GPS fix — use ENTER CITY instead.
+gps_no_perm=Brak uprawnienia lokalizacji — włącz GPS dla Cover Notifier.|Missing location permission — enable GPS for Cover Notifier.
+gps_my_area=MOJA OKOLICA|MY AREA
+demo_msg=Cel zlokalizowany. Czekam przy moście 69!|Target acquired. Waiting at 69th St Bridge!
+
+btn_open_fullscreen=⊞ W TYM OKNIE|⊞ ON THIS SCREEN
+btn_open_ext_display=⊞ NA EKRANIKU|⊞ ON COVER DISP
+toast_no_ext_display=Nie wykryto zewnętrznego ekranu!|No external display detected!
+toast_launched_ext=Wysłano ekranik na wyświetlacz zewnętrzny!|Launched cover UI on external display!
+hint_open_fullscreen=Uruchamia ekranik jako zwykłą aplikację — tutaj (test) lub na zewnętrznym ekranie bez ADB (gdy telefon blokuje nakładki). Dotyk: góra/dół = przewijaj · środek = OK · długi środek = Menu.|Launches cover UI as a regular app — here (test) or directly on the external display without ADB (if overlays are blocked). Touch: top/bottom = scroll · center = OK · hold center = Menu.
+
+about_header=O APLIKACJI|ABOUT
+about_body=Stworzone przez CrisiakS — osobisty, w 100% darmowy projekt open-source dla klapkowców z Androidem (mniej screentime, obsługa bez otwierania klapki).|Made by CrisiakS — a free, open-source personal project for Android flip phones (less screen time, use your phone without flipping it open).
+about_btn_github=↗ GITHUB REPO|↗ GITHUB REPO
+about_btn_issue=🐛 ZGŁOŚ BŁĄD|🐛 REPORT BUG

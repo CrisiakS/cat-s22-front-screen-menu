@@ -63,7 +63,7 @@ public class CoverModules {
     // --- Voice Recorder state ---
     public static volatile boolean recording = false;
     public static volatile long recStartElapsedMs = 0L;
-    public static volatile String recStatus = "GOTOWY";
+    public static volatile String recStatus = "OK";
     public static volatile int recAmpLevel = 0; // 0..8 VU bars
     private static MediaRecorder mediaRecorder = null;
     private static ParcelFileDescriptor recPfd = null;
@@ -280,8 +280,8 @@ public class CoverModules {
 
     // --- Media Remote (ReVanced YT Music, Spotify, etc.) ---
     public static class MediaInfo {
-        public String title = "Brak odtwarzania";
-        public String artist = "Odpal muzykę";
+        public String title = "";
+        public String artist = "";
         public boolean playing = false;
         public boolean hasSession = false;
     }
@@ -305,6 +305,8 @@ public class CoverModules {
 
     public static MediaInfo getMediaInfo(Context ctx) {
         MediaInfo info = new MediaInfo();
+        info.title = Lang.t(ctx, "tools", "media_none");
+        info.artist = Lang.t(ctx, "tools", "media_start");
         MediaController mc = getActiveController(ctx);
         if (mc == null) return info;
         info.hasSession = true;
@@ -367,11 +369,20 @@ public class CoverModules {
     // --- Quick Ringer Mode Toggle (Ring -> Vibrate -> Silent) ---
     public static String getRingerLabel(Context ctx) {
         AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
-        if (am == null) return "DZWONEK";
+        if (am == null) return Lang.t(ctx, "tools", "ringer_ring");
         int m = am.getRingerMode();
-        if (m == AudioManager.RINGER_MODE_SILENT) return "CICHY";
-        if (m == AudioManager.RINGER_MODE_VIBRATE) return "WIBRACJE";
-        return "DZWONEK";
+        if (m == AudioManager.RINGER_MODE_SILENT) return Lang.t(ctx, "tools", "ringer_silent");
+        if (m == AudioManager.RINGER_MODE_VIBRATE) return Lang.t(ctx, "tools", "ringer_vibrate");
+        return Lang.t(ctx, "tools", "ringer_ring");
+    }
+
+    public static String getRingerShort(Context ctx) {
+        AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+        if (am == null) return Lang.t(ctx, "tools", "ringer_short_ring");
+        int m = am.getRingerMode();
+        if (m == AudioManager.RINGER_MODE_SILENT) return Lang.t(ctx, "tools", "ringer_short_sil");
+        if (m == AudioManager.RINGER_MODE_VIBRATE) return Lang.t(ctx, "tools", "ringer_short_vib");
+        return Lang.t(ctx, "tools", "ringer_short_ring");
     }
 
     public static void cycleRingerMode(Context ctx) {
@@ -431,13 +442,13 @@ public class CoverModules {
                 ContentResolver cr = appCtx.getContentResolver();
                 recUri = cr.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, cv);
                 if (recUri == null) {
-                    recStatus = "BŁĄD ZAPISU";
+                    recStatus = Lang.t(appCtx, "tools", "rec_err_write");
                     cleanupRecorder(appCtx, false);
                     return;
                 }
                 recPfd = cr.openFileDescriptor(recUri, "w");
                 if (recPfd == null) {
-                    recStatus = "BŁĄD PLIKU";
+                    recStatus = Lang.t(appCtx, "tools", "rec_err_file");
                     cleanupRecorder(appCtx, false);
                     return;
                 }
@@ -453,10 +464,10 @@ public class CoverModules {
 
             recording = true;
             recStartElapsedMs = SystemClock.elapsedRealtime();
-            recStatus = "NAGRYWAM...";
+            recStatus = Lang.t(appCtx, "tools", "rec_recording");
             recAmpLevel = 1;
         } catch (Exception e) {
-            recStatus = "BŁĄD MIKROFONU";
+            recStatus = Lang.t(appCtx, "tools", "rec_err_mic");
             cleanupRecorder(appCtx, false);
         }
     }

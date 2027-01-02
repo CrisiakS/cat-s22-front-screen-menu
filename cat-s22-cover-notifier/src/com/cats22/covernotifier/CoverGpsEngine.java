@@ -54,7 +54,7 @@ public class CoverGpsEngine {
     public static volatile boolean waitingFreshFix = false;
     private static volatile long gpsStartedElapsedMs = 0L;
     public static volatile boolean isGpsLocked = false;
-    public static volatile String fixSource = "SZUKAM";
+    public static volatile String fixSource = "GPS";
     public static volatile double rawLat = 40.7128;
     public static volatile double rawLon = -74.0060;
     public static volatile double lat = 40.7128; // Displayed lat (snapped to road if snapToRoadEnabled)
@@ -70,7 +70,7 @@ public class CoverGpsEngine {
     public static volatile String nearestStreet = "";
     public static volatile String activeRegionName = "MANHATTAN '97";
     public static volatile boolean usingDemoMap = true;
-    public static volatile String statusMsg = "SZUKAM SATELITÓW...";
+    public static volatile String statusMsg = "GPS...";
 
     public static volatile int zoomIndex = 1; // 95m default walking scale
     public static volatile int viewPage = PAGE_MAP_NORTH;
@@ -158,7 +158,7 @@ public class CoverGpsEngine {
         SharedPreferences p = ctx.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         snapToRoadEnabled = p.getBoolean("snap_road", true);
         hasWaypoint = p.getBoolean("has_wp", false);
-        wpLabel = p.getString("wp_lbl", "CEL");
+        wpLabel = p.getString("wp_lbl", Lang.t(ctx, "gps", "target_default"));
         try {
             wpLat = Double.parseDouble(p.getString("wp_lat", "0"));
             wpLon = Double.parseDouble(p.getString("wp_lon", "0"));
@@ -186,7 +186,8 @@ public class CoverGpsEngine {
         isGpsLocked = false;
         waitingFreshFix = true;
         gpsStartedElapsedMs = SystemClock.elapsedRealtime();
-        statusMsg = AppConfig.tr(appCtxRef, "SZUKAM GPS + SIEĆ...", "SEARCHING GPS...");
+        statusMsg = Lang.t(appCtxRef, "gps", "searching_gps");
+        fixSource = Lang.t(appCtxRef, "gps", "searching");
 
         try {
             Intent svc = new Intent(appCtxRef, CoverCameraService.class);
@@ -197,7 +198,7 @@ public class CoverGpsEngine {
 
         locMgr = (LocationManager) appCtxRef.getSystemService(Context.LOCATION_SERVICE);
         if (locMgr == null) {
-            statusMsg = "BRAK MODUŁU GPS";
+            statusMsg = Lang.t(appCtxRef, "gps", "no_gps_module");
             return;
         }
 
@@ -254,9 +255,9 @@ public class CoverGpsEngine {
             } catch (Exception ignored) {
             }
         } catch (SecurityException se) {
-            statusMsg = "BRAK UPRAWNIENIA GPS";
+            statusMsg = Lang.t(appCtxRef, "gps", "no_gps_perm");
         } catch (Throwable e) {
-            statusMsg = "BŁĄD GPS";
+            statusMsg = Lang.t(appCtxRef, "gps", "gps_err");
         }
     }
 
@@ -487,7 +488,7 @@ public class CoverGpsEngine {
                 nearestStreet = OfflineVectorMap.findNearestStreet(reg, lat, lon, 75.0);
             }
         } else {
-            activeRegionName = "BRAK MAPY";
+            activeRegionName = Lang.t(ctx, "gps", "no_map");
             usingDemoMap = false;
             nearestStreet = "";
         }

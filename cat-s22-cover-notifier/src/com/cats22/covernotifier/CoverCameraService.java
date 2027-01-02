@@ -37,19 +37,19 @@ public class CoverCameraService extends Service {
             nm.createNotificationChannel(ch);
         }
 
-        String title = "Cover Selfie aktywne";
-        String text = "Podgląd tylnej kamery na klapce";
+        String title = Lang.t(this, "camera", "fgs_cam_title");
+        String text = Lang.t(this, "camera", "fgs_cam_text");
         int icon = android.R.drawable.ic_menu_camera;
         int fgType = ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA;
 
         if (ACTION_GPS.equals(action)) {
-            title = "Cover GPS (Escape '97)";
-            text = "Offline mapa wektorowa i GNSS";
+            title = Lang.t(this, "camera", "fgs_gps_title");
+            text = Lang.t(this, "camera", "fgs_gps_text");
             icon = android.R.drawable.ic_menu_mylocation;
             fgType = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION;
         } else if (ACTION_MIC.equals(action)) {
-            title = "Cover Dyktafon";
-            text = "Nagrywanie notatki głosowej";
+            title = Lang.t(this, "camera", "fgs_mic_title");
+            text = Lang.t(this, "camera", "fgs_mic_text");
             icon = android.R.drawable.ic_btn_speak_now;
             fgType = ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
         }

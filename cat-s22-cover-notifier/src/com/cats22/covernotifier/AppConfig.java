@@ -76,7 +76,7 @@ public class AppConfig {
             new AppEntry("SMS", "SMS", 0xFF38BDF8, true, "com.google.android.apps.messaging", "com.android.messaging"),
             new AppEntry("Teams", "TEAM", 0xFF818CF8, true, "com.microsoft.teams"),
             new AppEntry("Gmail", "MAIL", 0xFFEA4335, true, "com.google.android.gm"),
-            new AppEntry("Połączenia", "CALL", 0xFFF59E0B, true, "com.android.server.telecom", "org.codeaurora.dialer", "com.android.dialer")
+            new AppEntry("Phone / Calls", "CALL", 0xFFF59E0B, true, "com.android.server.telecom", "org.codeaurora.dialer", "com.android.dialer")
     };
 
     private static SharedPreferences prefs(Context ctx) {

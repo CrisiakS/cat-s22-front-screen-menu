@@ -1,0 +1,19 @@
+# Cover Menu, Status & Idle HUD (PL|EN)
+status_ready=Gotowy|Ready
+status_no_ovr=Brak uprawnienia nakładki|Missing Overlay permission
+status_no_disp=Nie wykryto ekranu zewnętrznego|No external display detected
+status_disp_err=Błąd ekranu: %s|Display error: %s
+status_standby=Czuwanie (%s)|Standby (%s)
+status_music=Muzyka|Music
+status_timer=Minutnik|Timer
+status_recorder=Dyktafon: %s|Recorder: %s
+status_weather=Pogoda: %s|Weather: %s
+status_alarm=Budzik: %s|Alarm: %s
+status_call_ring=Połączenie: %s|Incoming: %s
+status_call_act=Rozmowa: %s|In call: %s
+update_checking=SPRAWDZAM...|CHECKING...
+update_offline=BRAK SIECI|OFFLINE
+update_in_app=AKTUALIZUJ W APCE|UPDATE IN MAIN APP
+update_up_to_date=AKTUALNA v%s|UP TO DATE v%s
+update_new_tag=★NOWA!|★NEW!
+demo_msg=Cel zlokalizowany. Czekam przy moście 69!|Target located. Waiting at 69th St Bridge!
